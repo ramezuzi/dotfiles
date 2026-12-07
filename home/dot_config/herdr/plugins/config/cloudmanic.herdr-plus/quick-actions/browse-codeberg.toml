@@ -1,0 +1,2 @@
+name = "🌐 codeberg"
+command = "xdg-open https://codeberg.org"

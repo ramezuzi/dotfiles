@@ -1,0 +1,12 @@
+[Unit]
+Description=Music Player Daemon
+After=network.target pipewire.service wireplumber.service
+
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=/usr/bin/env mpd --no-daemon %h/.config/mpd/mpd.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

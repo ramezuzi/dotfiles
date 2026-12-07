@@ -1,0 +1,37 @@
+[general]
+import = [
+    "~/.config/alacritty/repothemes/themes/rose-pine.toml"
+]
+
+[env]
+TERM = "xterm-256color"
+
+[window]
+padding.x = 10
+padding.y = 10
+
+decorations = "None"
+
+opacity = 0.95
+dynamic_padding = true
+
+[mouse]
+hide_when_typing = true
+
+[font]
+normal.family = "JetBrainsMono Nerd Font"
+
+size = 16
+
+[keyboard]
+bindings = [
+  { key = "Left",  mods = "Alt",   chars = "\u001bB"   }, # Skip word left
+  { key = "Right", mods = "Alt",   chars = "\u001bF"   }, # Skip word right
+  { key = "Left",  mods = "Super", chars = "\u001bOH"  }, # jump word start
+  { key = "Right", mods = "Super", chars = "\u001bOF"  }, # jump word end
+  { key = "Back",  mods = "Super", chars = "\u0015"    }, # Delete line
+]
+
+[colors]
+draw_bold_text_with_bright_colors = false
+transparent_background_colors = true

@@ -1,0 +1,10 @@
+name = "Note"
+description = "Obsidian sethVault (New Workspace)"
+working_dir = "~/Documents"
+
+[[tabs]]
+name = "1"
+command = "nvim ."
+
+[[tabs]]
+name = "2"

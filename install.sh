@@ -1,0 +1,289 @@
+#!/usr/bin/env bash
+# Install the Arch Linux port of these dotfiles.
+#
+#   ./install.sh                # packages (paru + AUR) and dotfiles
+#   ./install.sh --no-packages  # only apply dotfiles
+#   ./install.sh --no-dotfiles  # only install packages
+#   ./install.sh --no-aur       # skip paru and the AUR packages
+#
+# Run as your normal user, not root: this script calls sudo itself.
+
+set -euo pipefail
+
+# Prefer user-space fallbacks installed by bootstrap-user.sh.
+export PATH="$HOME/.local/bin:$PATH"
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DO_PACKAGES=1
+DO_DOTFILES=1
+DO_AUR=1
+
+for arg in "$@"; do
+  case "$arg" in
+    --no-packages) DO_PACKAGES=0 ;;
+    --no-dotfiles) DO_DOTFILES=0 ;;
+    --no-aur)      DO_AUR=0 ;;
+    --no-stow)     DO_DOTFILES=0 ;; # kept as an alias for older notes
+    -h|--help)
+      sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *) echo "Unknown option: $arg" >&2; exit 1 ;;
+  esac
+done
+
+if [ "$EUID" -eq 0 ]; then
+  echo "Run ./install.sh as your normal user; it calls sudo where needed." >&2
+  exit 1
+fi
+
+log()  { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
+
+# ---------------------------------------------------------------- packages ---
+# Everything the shell, terminals, Neovim, tmux, MPD and the helper scripts
+# call at runtime. pacman pulls each package's own dependencies in.
+PACMAN_PKGS=(
+  # shell, prompt, history, version managers
+  zsh zsh-autosuggestions zsh-syntax-highlighting starship atuin fnm
+  # CLI tools used by zsh / tmux / scripts / Neovim
+  fzf fd bat eza zoxide fastfetch ripgrep less man-db tealdeer
+  github-cli git-delta git lazygit superfile yazi tree gum jq unzip wget curl openssh
+  wl-clipboard xdg-utils chezmoi
+  # editors, terminals, multiplexer
+  neovim neovide opencode zed tmux
+  alacritty ghostty kitty wezterm
+  # music
+  mpd mpc rmpc
+  # audio stack (MPD output, herdr status, fzf audio/mic switchers)
+  pipewire pipewire-pulse pipewire-alsa pipewire-jack wireplumber
+  libpulse gst-plugin-pipewire
+  # media, documents, archives
+  chafa imagemagick ffmpeg poppler 7zip tectonic tree-sitter-cli
+  # language runtimes and build tools for LSPs, Treesitter and AUR builds
+  base-devel go rust nodejs npm python python-pip deno
+  # fonts and icons (Ghostty, Kitty, terminals, Neovim)
+  ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
+  noto-fonts noto-fonts-emoji
+)
+
+# AUR packages used by the configs (plus paru itself, bootstrapped below).
+AUR_PKGS=(
+  sesh-bin workmux-bin herdr-bin zsh-vi-mode
+  bun-bin wtp-bin carapace-bin
+)
+
+install_paru() {
+  if command -v paru >/dev/null 2>&1; then
+    return 0
+  fi
+
+  log "Installing paru (AUR helper, no yay needed)"
+  local tmp
+  tmp="$(mktemp -d)"
+
+  # paru-bin ships the prebuilt release binary, so no Rust build is needed.
+  if git clone --depth=1 https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"; then
+    if ( cd "$tmp/paru-bin" && makepkg -si --noconfirm ); then
+      rm -rf "$tmp"
+      if command -v paru >/dev/null 2>&1; then
+        return 0
+      fi
+    fi
+  fi
+
+  warn "paru-bin failed; building paru from source instead"
+  rm -rf "$tmp"
+  tmp="$(mktemp -d)"
+  if git clone --depth=1 https://aur.archlinux.org/paru.git "$tmp/paru"; then
+    ( cd "$tmp/paru" && makepkg -si --noconfirm ) || true
+  fi
+  rm -rf "$tmp"
+  command -v paru >/dev/null 2>&1
+}
+
+if (( DO_PACKAGES )); then
+  log "Installing repository packages"
+  sudo pacman -S --needed --noconfirm "${PACMAN_PKGS[@]}"
+
+  if (( DO_AUR )); then
+    if install_paru; then
+      log "Installing AUR packages"
+      for pkg in "${AUR_PKGS[@]}"; do
+        paru -S --needed --noconfirm "$pkg" \
+          || warn "Could not install $pkg (retry later with: paru -S $pkg)"
+      done
+    else
+      warn "Could not install paru. Install it, then re-run: ./install.sh --no-packages"
+      warn "AUR packages still missing: ${AUR_PKGS[*]}"
+    fi
+  fi
+fi
+
+# -------------------------------------------------------------- user setup ---
+log "Creating runtime directories"
+mkdir -p \
+  "$HOME/.local/bin" \
+  "$HOME/.local/share/mpd/playlists" \
+  "$HOME/.local/share/tmux/plugins" \
+  "$HOME/.config" "$HOME/.config/systemd/user" \
+  "$HOME/Music" "$HOME/Projects" "$HOME/dev" "$HOME/Documents"
+
+log "Installing Oh My Zsh (if missing)"
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+  git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
+fi
+
+log "Installing tmux plugin manager (tpm)"
+if [ ! -d "$HOME/.local/share/tmux/plugins/tpm" ]; then
+  git clone --depth=1 https://github.com/tmux-plugins/tpm \
+    "$HOME/.local/share/tmux/plugins/tpm"
+fi
+
+log "Installing zsh-vi-mode fallback (if the AUR package is missing)"
+if [ ! -d /usr/share/zsh/plugins/zsh-vi-mode ] \
+   && [ ! -d "$HOME/.local/share/zsh/plugins/zsh-vi-mode" ]; then
+  git clone --depth=1 https://github.com/jeffreytse/zsh-vi-mode.git \
+    "$HOME/.local/share/zsh/plugins/zsh-vi-mode"
+fi
+
+log "Refreshing font cache"
+fc-cache -f >/dev/null 2>&1 || true
+
+log "Installing mermaid-cli for Neovim markdown diagrams (mmdc)"
+if command -v npm >/dev/null 2>&1; then
+  npm install -g --prefix "$HOME/.local" @mermaid-js/mermaid-cli \
+    >/dev/null 2>&1 || warn "Could not install @mermaid-js/mermaid-cli"
+  puppeteer_cli="$HOME/.local/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/puppeteer/lib/puppeteer/node/cli.js"
+  if [ -f "$puppeteer_cli" ]; then
+    node "$puppeteer_cli" browsers install chrome-headless-shell \
+      >/dev/null 2>&1 || warn "Could not download chrome-headless-shell for mmdc"
+  fi
+fi
+
+# --------------------------------------------------------------- dotfiles ---
+if (( DO_DOTFILES )); then
+  if ! command -v chezmoi >/dev/null 2>&1; then
+    warn "chezmoi is not installed."
+    warn "Run ./bootstrap-user.sh for a no-sudo install, or run without --no-packages."
+    exit 1
+  fi
+
+  # Targets this repo manages. Used to clean up old GNU Stow links and to
+  # back up pre-existing files on the first chezmoi apply.
+  targets=(
+    "$HOME/.zshrc" "$HOME/.zprofile"
+    "$HOME/.config/nvim" "$HOME/.config/tmux" "$HOME/.config/starship"
+    "$HOME/.config/fastfetch" "$HOME/.config/atuin" "$HOME/.config/alacritty"
+    "$HOME/.config/ghostty" "$HOME/.config/kitty" "$HOME/.config/superfile"
+    "$HOME/.config/mpd" "$HOME/.config/rmpc" "$HOME/.config/zed"
+    "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
+    "$HOME/.config/zsh"
+    "$HOME/.config/systemd/user/mpd.service"
+    "$HOME/scripts"
+  )
+
+  log "Removing old GNU Stow symlinks owned by this repo"
+  for target in "${targets[@]}" "$HOME/.config/systemd" "$HOME/.config/systemd/user"; do
+    [ -L "$target" ] || continue
+    link="$(readlink "$target")"
+    case "$link" in
+      /*) resolved="$link" ;;
+      *)  resolved="$(realpath -m "$(dirname "$target")/$link")" ;;
+    esac
+    case "$resolved" in
+      "$REPO_DIR"|"$REPO_DIR"/*) rm -f "$target" ;;
+    esac
+  done
+
+  cfg="$HOME/.config/chezmoi/chezmoi.toml"
+  first_apply=1
+  if [ -f "$cfg" ] && grep -qF "sourceDir = \"$REPO_DIR\"" "$cfg"; then
+    first_apply=0
+  fi
+
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  if (( first_apply )); then
+    log "Backing up conflicting files"
+    for target in "${targets[@]}"; do
+      if [ -e "$target" ] && [ ! -L "$target" ]; then
+        mv "$target" "$target.pre-dotfiles.$stamp"
+        printf '    backed up %s\n' "$target"
+      fi
+    done
+  fi
+
+  log "Pointing chezmoi at $REPO_DIR"
+  mkdir -p "$HOME/.config/chezmoi"
+  if [ -f "$cfg" ] && ! grep -qF "sourceDir = \"$REPO_DIR\"" "$cfg"; then
+    mv "$cfg" "$cfg.pre-dotfiles.$stamp"
+  fi
+  if [ ! -f "$cfg" ]; then
+    cat > "$cfg" <<EOF
+# Generated by dotfiles-arch/install.sh
+# The source tree lives in the checked-out repository. Edit files there, or
+# use: chezmoi edit <target>, chezmoi cd, chezmoi diff, chezmoi apply.
+sourceDir = "$REPO_DIR"
+EOF
+  fi
+
+  log "Applying dotfiles with chezmoi"
+  chezmoi --source "$REPO_DIR" apply --force
+  printf '    %s files applied from %s/home\n' \
+    "$(chezmoi --source "$REPO_DIR" managed --include=files | wc -l)" \
+    "$REPO_DIR"
+fi
+
+# --------------------------------------------------------------- tmux -------
+if [ -x "$HOME/.local/share/tmux/plugins/tpm/bin/install_plugins" ]; then
+  log "Installing tmux plugins with tpm"
+  "$HOME/.local/share/tmux/plugins/tpm/bin/install_plugins" >/dev/null 2>&1 \
+    || warn "tmux plugin install reported an error (prefix + I retries inside tmux)"
+fi
+
+# ---------------------------------------------------------------- tldr -------
+if command -v tldr >/dev/null 2>&1; then
+  log "Refreshing the tldr page cache"
+  tldr --update >/dev/null 2>&1 || warn "Could not update the tldr cache"
+fi
+
+# ------------------------------------------------------------- neovim ------
+if command -v nvim >/dev/null 2>&1; then
+  log "Bootstrapping Neovim plugins (vim.pack)"
+  nvim --headless +qa || warn "vim.pack plugin install reported an error"
+
+  log "Installing Mason tools and LSP servers"
+  nvim --headless "+MasonToolsInstallSync" +qa || warn "Mason install reported an error"
+
+  log "Building Neovim native helpers"
+  nvim --headless "+lua require('sethy.plugins.native-build').ensure()" +qa \
+    || warn "Native helper build reported an error"
+fi
+
+# ------------------------------------------------------------------- mpd ----
+if command -v systemctl >/dev/null 2>&1 && command -v mpd >/dev/null 2>&1; then
+  log "Enabling MPD user service"
+  systemctl --user daemon-reload 2>/dev/null || true
+  systemctl --user enable --now mpd.service 2>/dev/null \
+    || warn "Could not start mpd.service (start it later with: systemctl --user enable --now mpd)"
+fi
+
+log "Done"
+cat <<'EOF'
+
+Next steps:
+  * Open a new terminal (or run: exec zsh)
+  * Neovim plugins/LSPs, tmux plugins, fonts, MPD, and tldr are already set up
+  * In Neovim, try :LspGuide, s (Flash jump), and visual <leader>sr (SnipRun)
+  * Check configs with: nvim, tmux, ghostty, kitty, fastfetch, atuin
+
+Dotfiles are managed by chezmoi from home/ in this repository:
+  chezmoi diff          # preview changes
+  chezmoi edit ~/.zshrc # edit the source file
+  chezmoi apply         # write the source state to $HOME
+  chezmoi cd            # shell in the source directory
+
+Window managers are intentionally not part of this setup. macOS-only files
+(aerospace, sketchybar, karabiner, mactop) stay under macos/ for reference and
+are not applied on Linux.
+EOF

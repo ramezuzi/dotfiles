@@ -1,0 +1,189 @@
+# Arch Linux dotfiles (chezmoi)
+
+Arch Linux port of the macOS dotfiles in `~/src/dotfiles`. The original repo is
+kept untouched.
+
+- Dotfiles are managed with **chezmoi**, not GNU Stow.
+- The source state lives in `home/`; `.chezmoiroot` points chezmoi at it.
+- macOS-only files stay under `macos/` for reference and are never applied on
+  Linux.
+- Window managers are intentionally **not** part of this setup.
+
+## Install
+
+On a new Arch machine, clone this repo and run the installer:
+
+```bash
+git clone <your-repo-url> ~/src/dotfiles-arch
+cd ~/src/dotfiles-arch
+chmod +x install.sh
+./install.sh
+```
+
+`install.sh` must be run as your normal user (it calls `sudo` itself, so do not
+run it with `sudo`). It:
+
+- installs every official-repo package the dotfiles need (shell, terminals,
+  Neovim, tmux, MPD, audio stack, fonts, language runtimes, build tools)
+- bootstraps `paru` from `paru-bin` if no AUR helper exists (no `yay` needed)
+- installs the AUR packages the configs use
+- points chezmoi at this checkout and applies every dotfile
+- installs Oh My Zsh, tpm and tmux plugins, Neovim plugins/LSP servers, Mermaid
+  support, and the tldr cache
+- creates runtime dirs, enables MPD, and finishes with next steps
+
+The exact package lists live in `packages.txt`. Base-system packages (kernel,
+firmware, bootloader, NetworkManager, hardware drivers) and desktop/window
+manager packages are deliberately not installed; the Arch install handles the
+former and you choose the latter.
+
+Useful flags:
+
+```bash
+./install.sh --no-packages   # only apply dotfiles (packages already installed)
+./install.sh --no-dotfiles   # only install packages
+./install.sh --no-aur        # skip paru and AUR packages
+```
+
+On the first run, pre-existing files that this repo manages (for example a
+skeleton `~/.zshrc`) are moved to `<path>.pre-dotfiles.<timestamp>`. Re-running
+the installer does not re-back them up.
+
+### No sudo?
+
+Run the user-space bootstrap first:
+
+```bash
+./bootstrap-user.sh
+```
+
+It installs the same CLI tools (including `chezmoi`) into a private pacman root
+at `~/.local/archroot`, puts wrappers in `~/.local/bin`, and fetches the AUR-only
+tools from their upstream releases. The wrappers automatically defer to the real
+`/usr/bin/<tool>` once `install.sh` installs the system package, so you can run
+both in either order.
+
+## Daily use with chezmoi
+
+The installer writes `~/.config/chezmoi/chezmoi.toml` with:
+
+```toml
+sourceDir = "/home/<you>/src/dotfiles-arch"
+```
+
+That means plain `chezmoi` commands work from anywhere. The source of truth is
+always `home/` in this repo; the files under `$HOME` are copies written by
+chezmoi.
+
+| Task | Command |
+| --- | --- |
+| Preview differences | `chezmoi diff` |
+| Apply source to `$HOME` | `chezmoi apply` |
+| See what is managed | `chezmoi managed` |
+| Status of managed files | `chezmoi status` |
+| Edit a file in the source | `chezmoi edit ~/.zshrc` |
+| Add a new file to the source | `chezmoi add ~/.config/foo` |
+| Shell in the source directory | `chezmoi cd` |
+| Re-read an edited live file | `chezmoi re-add ~/.zshrc` |
+
+Editing `~/.config/nvim/init.lua` directly edits the applied copy, not the
+repo. Use `chezmoi edit ~/.config/nvim/init.lua`, or `chezmoi cd` and edit the
+file in `home/dot_config/nvim/`, then run `chezmoi apply`.
+
+## Source layout
+
+Chezmoi encodes file names in the source tree:
+
+- `home/dot_zshrc` is applied as `~/.zshrc`
+- `home/dot_config/nvim/` is applied as `~/.config/nvim/`
+- `home/dot_config/nvim/dot_luarc.json` is applied as `~/.config/nvim/.luarc.json`
+- `home/scripts/executable_fzf-git.sh` is applied as an executable `~/scripts/fzf-git.sh`
+
+Rules used here:
+
+| Attribute | Meaning |
+| --- | --- |
+| `dot_` | The target name starts with a dot |
+| `executable_` | The target file gets executable permissions |
+| `.chezmoiroot` | Tells chezmoi the source tree is `home/` |
+
+`macos/`, `install.sh`, `bootstrap-user.sh`, `packages.txt`, and this README sit
+outside the source tree, so chezmoi ignores them.
+
+## What maps to what
+
+| Source | Target | Arch package(s) | Notes |
+| --- | --- | --- | --- |
+| `home/dot_zshrc`, `home/dot_zprofile`, `home/dot_config/zsh` | `~/.zshrc`, `~/.zprofile`, `~/.config/zsh` | `zsh`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-vi-mode` (AUR), `carapace-bin` (AUR), `fnm`, `starship`, `zoxide`, `atuin`, `fzf`, `eza` | Homebrew paths removed; Carapace completions enabled; block cursor in all vi modes; eza aliases include icons, octal permissions, and Git status. |
+| `home/dot_config/nvim` | `~/.config/nvim` | `neovim`, `ripgrep`, `fd`, `nodejs`, `python`, `go`, `rust`, `tree-sitter`, `unzip`, `tectonic` | Native `vim.pack` (Neovim 0.12); automatic Mason LSPs for common languages; Oil/devicons, Flash, SnipRun, Neoscroll, and quiet one-time LSP-ready notifications. `:LspGuide` explains the setup. `tectonic` renders LaTeX math in markdown. |
+| `home/dot_config/tmux` | `~/.config/tmux` | `tmux`, `fzf`, `gum`, `sesh-bin` (AUR), `yazi`, `lazygit`, `rmpc` | tpm plugins moved to `~/.local/share/tmux/plugins` so they do not pollute the repo. |
+| `home/dot_config/starship` | `~/.config/starship` | `starship` | Unchanged. |
+| `home/dot_config/fastfetch` | `~/.config/fastfetch` | `fastfetch` | macOS image logo replaced with the builtin Arch logo. |
+| `home/dot_config/atuin` | `~/.config/atuin` | `atuin` | Unchanged. |
+| `home/dot_config/alacritty` | `~/.config/alacritty` | `alacritty` | Added the missing Rosé Pine theme; `Command` keys became `Super`; macOS blur removed. |
+| `home/dot_config/ghostty` | `~/.config/ghostty` | `ghostty` | macOS titlebar/blur/option-as-alt options removed; super keybind became ctrl. |
+| `home/dot_config/kitty` | `~/.config/kitty` | `kitty` | Mirrors the Ghostty config: same Rosé Pine theme, font, padding, block cursor, ctrl+space leader, and split/tab keys. |
+| `home/dot_config/wezterm` | `~/.config/wezterm` | `wezterm` | `/Library/Fonts`, macOS blur removed; Wayland enabled. |
+| `home/dot_config/superfile` | `~/.config/superfile` | `superfile` | Editor changed from the `nvim-pack` appname to plain `nvim`. |
+| `home/dot_config/mpd`, `home/dot_config/systemd/user/mpd.service` | `~/.config/mpd`, `~/.config/systemd/user/mpd.service` | `mpd`, `mpc`, `rmpc` | macOS CoreAudio output replaced with PulseAudio/PipeWire; DB/log/state moved to `~/.local/share/mpd`; user service added and enabled. |
+| `home/dot_config/rmpc` | `~/.config/rmpc` | `rmpc` | Unchanged. |
+| `home/scripts` | `~/scripts` | `fd`, `fzf`, `bat`, `zoxide`, `eza` | Sessionizer search paths changed to `~/src`, `~/Projects`, `~/dev`, `~/Documents`; added PipeWire audio/mic switchers. |
+| `home/dot_config/zed` | `~/.config/zed` | `zed` | Unchanged. |
+| `home/dot_config/workmux` | `~/.config/workmux` | `workmux-bin` (AUR) | Unchanged. |
+| `home/dot_config/herdr` | `~/.config/herdr` | `herdr-bin` (AUR) | macOS paths removed; `open` became `xdg-open`; audio/mic quick actions rewritten for PipeWire; added `executable_status.sh`. |
+
+## macOS-only (not applied)
+
+These live under `macos/` for reference only:
+
+- `aerospace` — macOS tiling window manager.
+- `sketchybar` — macOS status bar.
+- `karabiner` — macOS keyboard remapping.
+- `mactop` — Apple Silicon system monitor.
+
+No window manager is installed or configured by this repo. Add one separately
+if you want one.
+
+## Main changes vs. the macOS repo
+
+- No Homebrew, `/Users/personal`, `/opt/homebrew`, `/Applications`, or `/Library` paths.
+- No `brew`/`gdircolors`/`xcode-select` assumptions; GNU coreutils are native on Arch.
+- `dircolors -b` with a `gdircolors` fallback.
+- `fnm`, `wtp`, `but`, `sesh`, `starship`, `zoxide`, `fzf`, `atuin` are only
+  initialized when installed, so a partial install still gives a usable shell.
+- Clipboard works through `wl-clipboard` (`unnamedplus` in Neovim).
+- Terminal configs target Wayland first (Ghostty and Kitty native;
+  Alacritty/WezTerm work through their Wayland/X11 backends).
+- AUR packages: `sesh-bin`, `workmux-bin`, `herdr-bin`, `zsh-vi-mode`,
+  `bun-bin`, `wtp-bin`, `carapace-bin`. The installer bootstraps `paru` from
+  `paru-bin` first, so no AUR helper or `yay` is required beforehand.
+- Official-repo dependencies are complete for the shipped configs: audio
+  (`pipewire`, `wireplumber`, `libpulse`), fonts/icons, `git-delta`, `less`,
+  `xdg-utils`, `python-pip` for Mason, `tree-sitter-cli`, `neovide`, and
+  `opencode`. See `packages.txt`.
+- Base-system and desktop/window-manager packages are not installed. That is
+  intentional: the Arch install handles the base system, and window managers
+  are out of scope.
+- `~/.local/bin` is first in `PATH`; `bootstrap-user.sh` can install the tools
+  there without sudo, and the wrappers hand off to system packages later.
+- Mermaid diagrams use `mmdc` (`@mermaid-js/mermaid-cli`), installed with
+  `npm install -g --prefix ~/.local @mermaid-js/mermaid-cli`.
+- The installer refreshes the `tldr` cache and installs tmux plugins automatically.
+- Neovim extras: Flash (`s`/`S`), SnipRun (`<leader>sr` selection,
+  `<leader>sf` whole file), Neoscroll smooth scrolling (disabled inside
+  Neovide), and `:LspGuide` for the simplified LSP guide.
+- Dotfiles are applied with chezmoi; `~/.config` entries are real files rather
+  than symlinks into the repo.
+
+## Troubleshooting
+
+```bash
+chezmoi doctor        # environment and config checks
+chezmoi status        # what differs between source and $HOME
+chezmoi diff          # full diff before applying
+chezmoi apply -v      # verbose apply
+```
+
+If `chezmoi` complains that it does not know the source directory, re-run
+`./install.sh --no-packages` or set `sourceDir` in
+`~/.config/chezmoi/chezmoi.toml` to this checkout.

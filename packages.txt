@@ -1,0 +1,91 @@
+# Packages installed by install.sh
+
+Everything below is what the dotfiles actually use. `pacman` and `paru`
+resolve each package's own dependencies automatically.
+
+## Official repositories (pacman)
+
+### Shell, prompt, history
+zsh zsh-autosuggestions zsh-syntax-highlighting starship atuin fnm
+
+### CLI tools used by zsh, tmux, scripts and Neovim
+fzf fd bat eza zoxide fastfetch ripgrep less man-db tealdeer
+github-cli git-delta git lazygit superfile yazi tree gum jq unzip wget curl openssh
+wl-clipboard xdg-utils chezmoi
+
+### Editors, terminals, multiplexer
+neovim neovide opencode zed tmux
+alacritty ghostty kitty wezterm
+
+### Music
+mpd mpc rmpc
+
+### Audio stack (MPD output, herdr status, fzf audio/mic switchers)
+pipewire pipewire-pulse pipewire-alsa pipewire-jack wireplumber
+libpulse gst-plugin-pipewire
+
+### Media, documents, archives
+chafa imagemagick ffmpeg poppler 7zip tectonic tree-sitter-cli
+
+### Language runtimes and build tools (LSPs, Treesitter, AUR builds)
+base-devel go rust nodejs npm python python-pip deno
+
+### Fonts and icons
+ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
+noto-fonts noto-fonts-emoji
+
+## AUR (installed with paru)
+
+paru itself is bootstrapped by install.sh from `paru-bin`, so no AUR helper
+has to exist beforehand and `yay` is not required.
+
+sesh-bin workmux-bin herdr-bin zsh-vi-mode bun-bin wtp-bin carapace-bin
+
+## Installed outside pacman
+
+- chezmoi source state: `home/` in this repository (see `.chezmoiroot`)
+- Oh My Zsh: https://github.com/ohmyzsh/ohmyzsh -> ~/.oh-my-zsh
+- tmux plugin manager: https://github.com/tmux-plugins/tpm -> ~/.local/share/tmux/plugins/tpm
+- tmux plugins: installed automatically with tpm (prefix + I retries)
+- Neovim plugins: native vim.pack -> ~/.local/share/nvim/site/pack/core/opt
+- Neovim LSP/tools: Mason -> ~/.local/share/nvim/mason
+- Neovim native helpers: LuaSnip jsregexp, blink.cmp fuzzy matcher, SnipRun backend
+- Mermaid CLI: `npm install -g --prefix ~/.local @mermaid-js/mermaid-cli`
+- tldr cache: `tldr --update`
+
+## Not installed: handled by the Arch install / chosen separately
+
+These are present on the current machine but are deliberately **not** part of
+this repo's installer. They are either base-system/hardware decisions made
+during the Arch install, or desktop/window-manager choices.
+
+### Base system and hardware (Arch installer handles these)
+base linux linux-lts linux-firmware mkinitcpio sudo efibootmgr intel-ucode
+zram-generator networkmanager wpa_supplicant bluez bluez-utils smartmontools
+sof-firmware intel-media-driver libva-intel-driver libvpl vpl-gpu-rt
+vulkan-intel vulkan-nouveau vulkan-radeon
+xf86-video-amdgpu xf86-video-ati xf86-video-nouveau ufw
+
+### Desktop / window managers (intentionally excluded)
+awesome awww cava cliphist dmenu dolphin dunst feh foot fuzzel grim
+gpu-screen-recorder hypridle hyprland hyprlock hyprsunset i3-wm i3blocks
+i3lock i3status lightdm lightdm-gtk-greeter ly mako mangowm matugen mpvpaper
+niri pavucontrol quickshell rofi shader-slang slock slurp sway swaybg
+swayidle swaylock wmenu wofi wlr-randr xorg-xinit xorg-xlsclients xorg-xrandr
+xorg-xwayland xwayland-satellite qt5-wayland qt6-wayland polkit-kde-agent
+power-profiles-daemon xdg-desktop-portal-gnome xdg-desktop-portal-hyprland
+uwsm xsel xss-lock xterm zenity brightnessctl ddcutil libnotify
+
+### Extra fonts
+gnu-free-fonts terminus-font ttf-dejavu ttf-liberation
+
+### Browsers, cursors, work tools, misc
+helium-browser-bin zen-browser-bin bibata-cursor-git
+authentik-agent-bin authentik-cli-bin authentik-sysd-bin
+htop nano qrencode vim
+
+## No-sudo fallback
+
+`bootstrap-user.sh` installs the same CLI tools into a private pacman root at
+`~/.local/archroot` and puts wrappers in `~/.local/bin`. The wrappers defer to
+the real `/usr/bin` package once `install.sh` has run with sudo.

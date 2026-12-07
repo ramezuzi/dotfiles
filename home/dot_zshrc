@@ -1,0 +1,212 @@
+# ====================== Environment & PATH ======================
+typeset -U PATH
+export PATH="$HOME/.local/bin:$HOME/scripts:$HOME/.local/share/nvim/mason/bin:$HOME/.cargo/bin:$HOME/go/bin:$HOME/.bun/bin:$PATH"
+
+# Config locations
+export ZSH="$HOME/.oh-my-zsh"
+export TMUX_CONF="$HOME/.config/tmux/tmux.conf" # tmux
+export TEALDEER_CONFIG_DIR="$HOME/.config/tealdeer/" # tldr
+export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml" # starship
+export MANPATH="$HOME/.local/share/man"
+
+# ====================== Completions ======================
+[ -d "$HOME/.config/zsh/completions" ] && fpath=("$HOME/.config/zsh/completions" $fpath)
+
+# ====================== zsh-vi-mode ======================
+# Loaded before Oh My Zsh so its widgets/keys win.
+[ -f "$HOME/.config/zsh/zvm-config.zsh" ] && source "$HOME/.config/zsh/zvm-config.zsh"
+
+for _zvm in \
+  "$HOME/.local/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh" \
+  /usr/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh \
+  /usr/share/zsh/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh \
+  "$ZSH/custom/plugins/zsh-vi-mode/zsh-vi-mode.plugin.zsh"
+do
+  if [ -f "$_zvm" ]; then
+    source "$_zvm"
+    break
+  fi
+done
+unset _zvm
+
+# Fallback when zsh-vi-mode is not installed
+if ! (( ${+functions[zvm_init]} )); then
+  set -o vi
+fi
+
+# ====================== Oh My Zsh ======================
+# Install: https://github.com/ohmyzsh/ohmyzsh
+plugins=(
+    git
+)
+
+if [ -d "$ZSH" ]; then
+    source "$ZSH/oh-my-zsh.sh"
+fi
+
+# ====================== Extra Completions ======================
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+# ====================== System zsh plugins ======================
+# autosuggestions must load before syntax-highlighting
+for _p in \
+  /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+do
+  [ -f "$_p" ] && source "$_p" && break
+done
+for _p in \
+  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+do
+  [ -f "$_p" ] && source "$_p" && break
+done
+unset _p
+
+#============ Editors ===========
+export EDITOR=nvim
+export VISUAL=nvim
+
+# ====================== FZF conf ======================
+# Keymaps for this are available at https://github.com/junegunn/fzf-git.sh
+export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
+
+export FZF_DEFAULT_OPTS="--height 50% --layout=default --border --color=hl:#2dd4bf"
+
+# Setup fzf previews
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always -n --line-range :500 {}'"
+export FZF_ALT_C_OPTS="--preview 'eza --icons=always --tree --color=always {} | head -200'"
+
+# fzf preview for tmux
+export FZF_TMUX_OPTS=" -p90%,70% "
+
+# ================ Initializers and Sources ==============
+# GNU coreutils colors (dircolors is part of coreutils on Arch)
+if command -v dircolors >/dev/null 2>&1; then
+    eval "$(dircolors -b)"
+elif command -v gdircolors >/dev/null 2>&1; then
+    eval "$(gdircolors)"
+fi
+
+# wtp (git worktree plus)
+command -v wtp >/dev/null 2>&1 && eval "$(wtp shell-init zsh)"
+
+# gitbutler
+command -v but >/dev/null 2>&1 && eval "$(but completions zsh)"
+
+# starship
+command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+
+# zoxide
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
+
+# fzf
+command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"
+
+# fzf git bindings
+[ -f "$HOME/scripts/fzf-git.sh" ] && source "$HOME/scripts/fzf-git.sh"
+
+# Atuin configs
+export ATUIN_NOBIND="true"
+if command -v atuin >/dev/null 2>&1; then
+    eval "$(atuin init zsh)"
+    if (( ${+widgets[atuin-search-viins]} )); then
+        bindkey '^r' atuin-search-viins
+    fi
+fi
+
+# fnm (node version manager)
+command -v fnm >/dev/null 2>&1 && eval "$(fnm env --use-on-cd --shell zsh)"
+
+# Carapace: completions for hundreds of CLI tools
+if command -v carapace >/dev/null 2>&1; then
+    export CARAPACE_BRIDGES='zsh,bash'
+    zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
+    source <(carapace _carapace zsh)
+fi
+
+# ============= Sesh Tmux conf ==============
+if command -v sesh >/dev/null 2>&1; then
+    function sesh-sessions() {
+        {
+            exec </dev/tty
+            exec <&1
+            local session
+            session=$(
+                sesh list -t -c | fzf --height 50% --border-label ' sesh ' --border --prompt '🛸  '
+            )
+            zle reset-prompt > /dev/null 2>&1 || true
+            [[ -z "$session" ]] && return
+            sesh connect $session
+        }
+    }
+
+    zle -N sesh-sessions
+    bindkey -M emacs '\es' sesh-sessions
+    bindkey -M vicmd '\es' sesh-sessions
+    bindkey -M viins '\es' sesh-sessions
+fi
+
+# ================= ALIAS ===================
+# For Running Go Server using Air
+alias air='$(go env GOPATH)/bin/air'
+
+# other Aliases shortcuts
+alias c="clear"
+alias e="exit"
+alias vim="nvim"
+
+# Tmux
+alias tmux="tmux -f $TMUX_CONF"
+alias a="attach"
+# calls the tmux new session script
+alias tns="~/scripts/tmux-sessionizer.sh"
+
+# fzf
+# called from ~/scripts/
+alias nlof="~/scripts/fzf_listoldfiles.sh"
+# opens documentation through fzf (eg: git,zsh etc.)
+fman() { print -l ${(k)commands} | fzf | xargs man }
+
+# zoxide (called from ~/scripts/)
+alias nzo="~/scripts/zoxide_openfiles_nvim.sh"
+
+# eza: icons, octal + symbolic permissions, and per-file Git status
+alias ls="eza --long --color=always --icons=always --no-user --no-filesize --header --octal-permissions --git --group-directories-first"
+alias ll="eza --long --color=always --icons=always --header --octal-permissions --git --group-directories-first"
+alias la="eza --long --all --color=always --icons=always --header --octal-permissions --git --group-directories-first"
+alias lt="eza --tree --level=2 --color=always --icons=always --git-ignore --group-directories-first"
+
+# tree
+alias tree="tree -L 3 -a -I '.git' --charset X "
+alias dtree="tree -L 3 -a -d -I '.git' --charset X "
+
+# lstr
+alias lstr="lstr --icons"
+
+# git aliases
+alias gt="git"
+alias ga="git add ."
+alias gs="git status -s"
+alias gc='git commit -m'
+alias glog='git log --oneline --graph --all'
+alias gh-create='gh repo create --private --source=. --remote=origin && git push -u --all && gh browse'
+
+alias nvim-scratch="NVIM_APPNAME=nvim-scratch nvim"
+alias nvimn="NVIM_APPNAME=nvim-nightly $HOME/.local/nvim-nightly/bin/nvim"
+alias nvimmin="NVIM_APPNAME=nvim-min nvim"
+alias nvimpack="NVIM_APPNAME=nvim-pack nvim"
+
+# lazygit
+alias lg="lazygit"
+
+# superfile
+alias spf="superfile"
+
+# mpd start alias
+alias mpds="mpd ~/.config/mpd/mpd.conf"
+
+# rsync
+alias rsynct="rsync -avh --progress --partial"

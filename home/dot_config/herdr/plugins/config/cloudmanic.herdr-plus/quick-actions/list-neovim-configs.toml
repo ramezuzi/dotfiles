@@ -1,0 +1,8 @@
+name = "Edit Neovim Configs"
+description = "Select which nvim config to edit"
+type = "select"
+command = "nvim ~/.{{.Value}}"
+
+[[options]]
+label = "nvim main"
+value = "config/nvim/"

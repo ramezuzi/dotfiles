@@ -1,0 +1,3 @@
+name = "📜 output audio switch"
+description = "Switch PipeWire/PulseAudio output device"
+command = "~/scripts/fzf-switch-audio.sh"
