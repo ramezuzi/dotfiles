@@ -1,12 +1,9 @@
 # Arch Linux dotfiles (chezmoi)
 
-Arch Linux port of the macOS dotfiles in `~/src/dotfiles`. The original repo is
-kept untouched.
+Arch Linux dotfiles managed with **chezmoi**. This repository targets Arch
+Linux only; there is no macOS configuration in it.
 
-- Dotfiles are managed with **chezmoi**, not GNU Stow.
 - The source state lives in `home/`; `.chezmoiroot` points chezmoi at it.
-- macOS-only files stay under `macos/` for reference and are never applied on
-  Linux.
 - Window managers are intentionally **not** part of this setup.
 
 ## Install
@@ -107,7 +104,7 @@ Rules used here:
 | `executable_` | The target file gets executable permissions |
 | `.chezmoiroot` | Tells chezmoi the source tree is `home/` |
 
-`macos/`, `install.sh`, `bootstrap-user.sh`, `packages.txt`, and this README sit
+`install.sh`, `bootstrap-user.sh`, `packages.txt`, and this README sit
 outside the source tree, so chezmoi ignores them.
 
 ## What maps to what
@@ -132,19 +129,12 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/workmux` | `~/.config/workmux` | `workmux-bin` (AUR) | Unchanged. |
 | `home/dot_config/herdr` | `~/.config/herdr` | `herdr-bin` (AUR) | macOS paths removed; `open` became `xdg-open`; audio/mic quick actions rewritten for PipeWire; added `executable_status.sh`. |
 
-## macOS-only (not applied)
-
-These live under `macos/` for reference only:
-
-- `aerospace` — macOS tiling window manager.
-- `sketchybar` — macOS status bar.
-- `karabiner` — macOS keyboard remapping.
-- `mactop` — Apple Silicon system monitor.
+## Window managers
 
 No window manager is installed or configured by this repo. Add one separately
 if you want one.
 
-## Main changes vs. the macOS repo
+## Arch-specific changes
 
 - No Homebrew, `/Users/personal`, `/opt/homebrew`, `/Applications`, or `/Library` paths.
 - No `brew`/`gdircolors`/`xcode-select` assumptions; GNU coreutils are native on Arch.

@@ -283,7 +283,6 @@ Dotfiles are managed by chezmoi from home/ in this repository:
   chezmoi apply         # write the source state to $HOME
   chezmoi cd            # shell in the source directory
 
-Window managers are intentionally not part of this setup. macOS-only files
-(aerospace, sketchybar, karabiner, mactop) stay under macos/ for reference and
-are not applied on Linux.
+Window managers are intentionally not part of this setup. This repository
+targets Arch Linux only; there are no macOS configs in it.
 EOF
