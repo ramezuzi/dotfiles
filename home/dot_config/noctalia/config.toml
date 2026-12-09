@@ -1,5 +1,6 @@
 # Noctalia — YASB "i3 WinBars" theme
-# Flat black bar, #c8c8c8 text/icons, #707070 inactive workspaces.
+# Matched to the reference PNG: 30 px flat black bar, #c8c8c8 text/icons,
+# #707070 inactive workspaces, Nerd Font glyphs.
 
 [theme]
 mode = "dark"
@@ -16,7 +17,7 @@ screen_time_colorize_icons = false
 panel_anchor_bar = "default"
 
 [plugins]
-enabled = [ "noctalia/wallhaven", "dotnetrob/cat", "noctalia/umbriel-companion", "prponkshe/umbriel-displays" ]
+enabled = [ "noctalia/wallhaven", "dotnetrob/cat", "noctalia/umbriel-companion", "prponkshe/umbriel-displays", "noctalia/notes" ]
 
 [bar]
 order = ["default"]
@@ -28,7 +29,7 @@ auto_hide = false
 reserve_space = true
 layer = "top"
 
-thickness = 30
+thickness = 24
 background_opacity = 1.0
 compositor_blur = false
 border = "#000000"
@@ -44,21 +45,21 @@ concave_edge_corners = false
 margin_edge = 0
 margin_ends = 0
 margin_opposite_edge = 0
-padding = 2
+padding = 6
 widget_spacing = 6
 hover_highlight = false
 show_tooltip = false
-scale = 1.0
-font_scale = 0.93
+scale = 0.75
+font_scale = 1.0
 font_weight = 750
 font_family = "JetBrainsMono Nerd Font"
 color = "#c8c8c8"
 icon_color = "#c8c8c8"
 capsule = false
 
-start = ["session", "media", "workspaces"]
+start = ["power", "media_icon", "workspaces"]
 center = ["active_window"]
-end = ["tray", "battery", "network", "volume", "sep1", "disk", "memory", "cpu", "notifications", "weather", "wallpaper", "clock"]
+end = ["tray", "sep0", "battery", "wifi", "volume", "sep1", "sysinfo", "notifications", "weather", "wallpaper", "notes", "clock"]
 
 [widget.workspaces]
 style = "minimal"
@@ -73,21 +74,38 @@ change_color_on_hover = false
 
 [widget.active_window]
 colorize_icons = false
-icon_size = 14
+display = "text_only"
 min_length = 80
 max_length = 260
 
-[widget.session]
-glyph = "layout-grid"
+[widget.power]
+type = "text"
+text = " "
 
-[widget.media]
-album_art_only = true
-art_size = 16
-hide_when_no_media = false
+[widget.power.actions]
+left = "exec noctalia msg panel-open session"
+
+[widget.media_icon]
+type = "text"
+text = "󰎆"
+
+[widget.media_icon.actions]
+left = "exec noctalia msg panel-open control-center media"
+right = "exec noctalia msg media play-pause"
 
 [widget.tray]
 colorize_icons = false
 hide_passive = true
+
+[widget.sep0]
+type = "text"
+text = "|"
+color = "#7d7d7d"
+
+[widget.sep1]
+type = "text"
+text = "|"
+color = "#7d7d7d"
 
 [widget.battery]
 display_mode = "glyph"
@@ -95,8 +113,13 @@ show_label = true
 label_content = "percent"
 glyph_position = "before"
 
-[widget.network]
-show_label = false
+[widget.wifi]
+type = "text"
+text = ""
+tooltip = "Network"
+
+[widget.wifi.actions]
+left = "exec noctalia msg panel-open control-center network"
 
 [widget.volume]
 device = "output"
@@ -104,32 +127,16 @@ show_glyph = true
 show_label = true
 glyph_position = "before"
 
-[widget.sep1]
+[widget.sysinfo]
 type = "text"
-text = "|"
-color = "#7d7d7d"
+text = "󰋽"
+tooltip = "System"
 
-[widget.disk]
-type = "sysmon"
-stat = "disk_used_pct"
-path = "/"
-visualization = "none"
-show_value = true
-
-[widget.memory]
-type = "sysmon"
-stat = "ram_pct"
-visualization = "none"
-show_value = true
-
-[widget.cpu]
-type = "sysmon"
-stat = "cpu_usage"
-visualization = "none"
-show_value = true
+[widget.sysinfo.actions]
+left = "exec noctalia msg panel-open control-center system"
 
 [widget.notifications]
-hide_when_no_unread = false
+hide_when_no_unread = true
 
 [widget.weather]
 show_condition = false
@@ -137,7 +144,20 @@ show_temperature = true
 glyph_position = "before"
 
 [widget.wallpaper]
-glyph = "photo"
+type = "text"
+text = "󰸉"
+tooltip = "Wallpaper"
+
+[widget.wallpaper.actions]
+left = "exec noctalia msg panel-open wallpaper"
+
+[widget.notes]
+type = "text"
+text = "󰺿"
+tooltip = "Notes"
+
+[widget.notes.actions]
+left = "exec noctalia msg panel-toggle noctalia/notes:panel"
 
 [widget.clock]
 format = "{:%H:%M}"
