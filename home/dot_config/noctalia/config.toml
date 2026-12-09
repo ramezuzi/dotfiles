@@ -1,0 +1,77 @@
+# Noctalia — flat pure-black/white, i3status-style bar
+
+[theme]
+mode = "dark"
+shell_mode = "dark"
+source = "custom"
+custom_palette = "Black"
+pure_black_dark = true
+
+[shell]
+font_family = "JetBrainsMono Nerd Font"
+app_icon_color = "#ffffff"
+polkit_colorize_icons = false
+screen_time_colorize_icons = false
+panel_anchor_bar = "default"
+
+[plugins]
+enabled = [ "noctalia/wallhaven", "dotnetrob/cat", "noctalia/umbriel-companion", "prponkshe/umbriel-displays" ]
+
+[bar]
+order = ["default"]
+
+[bar.default]
+position = "top"
+enabled = true
+auto_hide = false
+reserve_space = true
+layer = "top"
+
+thickness = 26
+background_opacity = 1.0
+compositor_blur = false
+border = "#000000"
+border_width = 0.0
+shadow = false
+contact_shadow = false
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+concave_edge_corners = false
+margin_edge = 0
+margin_ends = 0
+margin_opposite_edge = 0
+padding = 8
+widget_spacing = 10
+hover_highlight = false
+show_tooltip = true
+scale = 1.0
+font_scale = 1.0
+font_weight = 400
+font_family = "JetBrainsMono Nerd Font"
+color = "#ffffff"
+icon_color = "#ffffff"
+capsule = false
+
+start = ["workspaces", "active_window"]
+center = ["cat"]
+end = ["media", "sysmon", "weather", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "keyboard_layout", "battery", "clock", "control-center", "session", "bar"]
+
+[widget.workspaces]
+style = "minimal"
+label_source = "id"
+show_labels = true
+capsule_radius = 0.0
+
+[widget.active_window]
+colorize_icons = true
+min_length = 80
+max_length = 320
+
+[widget.bar]
+type = "prponkshe/umbriel-displays:bar"
+
+[widget.cat]
+type = "dotnetrob/cat:cat"
