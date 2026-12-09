@@ -64,6 +64,11 @@ style = "minimal"
 label_source = "id"
 show_labels = true
 capsule_radius = 0.0
+focused_color = "#ffffff"
+occupied_color = "#9a9a9a"
+empty_color = "#9a9a9a"
+urgent_color = "#ffffff"
+change_color_on_hover = false
 
 [widget.active_window]
 colorize_icons = true
