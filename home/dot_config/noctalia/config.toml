@@ -59,7 +59,7 @@ capsule = false
 
 start = ["power", "media_icon", "workspaces"]
 center = ["active_window"]
-end = ["tray_toggle", "tray", "sep0", "battery", "wifi", "volume", "sep1", "sysinfo", "notifications", "weather", "wallpaper", "notes", "clock"]
+end = ["tray_toggle", "apps", "sep0", "battery", "wifi", "volume", "sep1", "sysinfo", "notifications", "weather", "wallpaper", "notes", "clock"]
 
 [widget.workspaces]
 style = "minimal"
@@ -102,7 +102,21 @@ type = "text"
 text = ""
 
 [widget.tray_toggle.actions]
-left = "exec noctalia msg panel-toggle tray-drawer"
+left = "exec umbriel msg overview-toggle"
+
+[widget.apps]
+type = "taskbar"
+show_all_outputs = false
+show_window_title = false
+show_running = true
+pinned = []
+item_spacing = 6
+icon_scale = 1.0
+prefer_symbolic_icons = false
+colorize_icons = false
+show_active_indicator = false
+active_opacity = 1.0
+inactive_opacity = 1.0
 
 [widget.sep0]
 type = "text"
