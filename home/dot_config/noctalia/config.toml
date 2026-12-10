@@ -59,7 +59,7 @@ capsule = false
 
 start = ["power", "media_icon", "workspaces"]
 center = ["active_window"]
-end = ["tray", "sep0", "battery", "wifi", "volume", "sep1", "sysinfo", "notifications", "weather", "wallpaper", "notes", "clock"]
+end = ["tray_toggle", "tray", "sep0", "battery", "wifi", "volume", "sep1", "sysinfo", "notifications", "weather", "wallpaper", "notes", "clock"]
 
 [widget.workspaces]
 style = "minimal"
@@ -97,6 +97,13 @@ right = "exec noctalia msg media play-pause"
 colorize_icons = false
 hide_passive = true
 
+[widget.tray_toggle]
+type = "text"
+text = ""
+
+[widget.tray_toggle.actions]
+left = "exec noctalia msg panel-toggle tray-drawer"
+
 [widget.sep0]
 type = "text"
 text = "|"
@@ -116,7 +123,6 @@ glyph_position = "before"
 [widget.wifi]
 type = "text"
 text = ""
-tooltip = "Network"
 
 [widget.wifi.actions]
 left = "exec noctalia msg panel-open control-center network"
@@ -130,7 +136,6 @@ glyph_position = "before"
 [widget.sysinfo]
 type = "text"
 text = "󰋽"
-tooltip = "System"
 
 [widget.sysinfo.actions]
 left = "exec noctalia msg panel-open control-center system"
@@ -146,7 +151,6 @@ glyph_position = "before"
 [widget.wallpaper]
 type = "text"
 text = "󰸉"
-tooltip = "Wallpaper"
 
 [widget.wallpaper.actions]
 left = "exec noctalia msg panel-open wallpaper"
@@ -154,7 +158,6 @@ left = "exec noctalia msg panel-open wallpaper"
 [widget.notes]
 type = "text"
 text = "󰺿"
-tooltip = "Notes"
 
 [widget.notes.actions]
 left = "exec noctalia msg panel-toggle noctalia/notes:panel"
