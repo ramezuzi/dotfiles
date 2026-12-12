@@ -1,0 +1,5 @@
+# Workspace numbering kept out of the generated outputs.toml.
+# Global numbering: Super+N creates/switches to workspace N on demand.
+# The output name is machine-specific; find yours with `umbriel outputs`.
+[output."InfoVision Optoelectronics (Kunshan) Co.,Ltd China 0x3D40 0x00000004"]
+workspaces = "global"

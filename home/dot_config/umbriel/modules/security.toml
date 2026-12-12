@@ -1,0 +1,13 @@
+# Umbriel - Security context rules
+#
+# Grant sandboxed applications access to globals they are normally denied.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/security/
+
+# [[security_context_rule]]
+# allow_globals = []
+
+# [security_context_rule.match]
+# app_id = ""  # regex
+# sandbox_engine = ""  # regex

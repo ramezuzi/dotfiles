@@ -34,12 +34,28 @@ base-devel go rust nodejs npm python python-pip deno
 ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
 noto-fonts noto-fonts-emoji
 
+### Desktop session
+noctalia ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
+ddcutil brightnessctl
+
+`noctalia` is the shell (bar, panels, notifications, session menu). `ly` is
+the login manager and `umbriel.desktop` is its Wayland session entry. The two
+portals provide the desktop portal stack; `ddcutil` and `brightnessctl` back
+brightness keys for external and internal displays.
+
 ## AUR (installed with paru)
 
 paru itself is bootstrapped by install.sh from `paru-bin`, so no AUR helper
 has to exist beforehand and `yay` is not required.
 
 sesh-bin workmux-bin herdr-bin zsh-vi-mode bun-bin wtp-bin carapace-bin
+umbriel-git luciole-git xdg-desktop-portal-umbriel-git
+
+`umbriel-git` is the Wayland compositor. It depends on `wlroots0.20`, which is
+in the official repositories. `luciole-git` is the file manager and is opened
+with `Super+B`; it also ships the Luciole file chooser portal.
+`xdg-desktop-portal-umbriel-git` is Umbriel's portal backend and is a
+dependency of the compositor (listed explicitly for clarity).
 
 ## Installed outside pacman
 
@@ -52,6 +68,13 @@ sesh-bin workmux-bin herdr-bin zsh-vi-mode bun-bin wtp-bin carapace-bin
 - Neovim native helpers: LuaSnip jsregexp, blink.cmp fuzzy matcher, SnipRun backend
 - Mermaid CLI: `npm install -g --prefix ~/.local @mermaid-js/mermaid-cli`
 - tldr cache: `tldr --update`
+- ly: enabled by `install.sh`; the Umbriel session entry comes from `umbriel-git`
+- Noctalia plugins: managed at runtime in `~/.local/state/noctalia/plugins`
+- Umbriel display config: `~/.config/umbriel/outputs.toml`, created once by
+  chezmoi (`create_outputs.toml`) and then rewritten by the Noctalia display
+  plugin
+- Luciole palette: Noctalia's built-in Luciole template writes
+  `~/.config/luciole/colors.toml`; Luciole's Settings write `settings.toml`
 
 ## Not installed: handled by the Arch install / chosen separately
 
@@ -66,15 +89,19 @@ sof-firmware intel-media-driver libva-intel-driver libvpl vpl-gpu-rt
 vulkan-intel vulkan-nouveau vulkan-radeon
 xf86-video-amdgpu xf86-video-ati xf86-video-nouveau ufw
 
-### Desktop / window managers (intentionally excluded)
+### Other desktop / window managers (not used by this setup)
+The Umbriel + Noctalia + Luciole stack is installed by `install.sh` (see the
+sections above). These alternatives are present on some machines but are not
+managed here:
+
 awesome awww cava cliphist dmenu dolphin dunst feh foot fuzzel grim
 gpu-screen-recorder hypridle hyprland hyprlock hyprsunset i3-wm i3blocks
-i3lock i3status lightdm lightdm-gtk-greeter ly mako mangowm matugen mpvpaper
+i3lock i3status lightdm lightdm-gtk-greeter mako mangowm matugen mpvpaper
 niri pavucontrol quickshell rofi shader-slang slock slurp sway swaybg
 swayidle swaylock wmenu wofi wlr-randr xorg-xinit xorg-xlsclients xorg-xrandr
 xorg-xwayland xwayland-satellite qt5-wayland qt6-wayland polkit-kde-agent
 power-profiles-daemon xdg-desktop-portal-gnome xdg-desktop-portal-hyprland
-uwsm xsel xss-lock xterm zenity brightnessctl ddcutil libnotify
+uwsm xsel xss-lock xterm zenity libnotify
 
 ### Extra fonts
 gnu-free-fonts terminus-font ttf-dejavu ttf-liberation

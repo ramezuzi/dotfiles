@@ -1,0 +1,10 @@
+# Umbriel - Environment
+#
+# Environment variables exported to clients and autostarted programs.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/configuration/#environment
+
+[environment]
+# MOZ_ENABLE_WAYLAND = "1"
+# QT_QPA_PLATFORM = "wayland"

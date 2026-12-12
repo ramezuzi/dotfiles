@@ -1,0 +1,13 @@
+# Umbriel - Screencast
+#
+# Screen-share confirmation behavior while casting.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/configuration/#screencast
+
+# Screen-share safety. While a cast is active, changing the cast target asks
+# for confirmation by default.
+# https://docs.noctalia.dev/umbriel/configuration/#screencast
+
+# [screencast]
+# disable_dynamic_confirmation = false

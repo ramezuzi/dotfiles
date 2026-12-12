@@ -1,0 +1,143 @@
+# Luciole file manager configuration (base settings)
+#
+# These values sit on top of Luciole's built-in defaults. Luciole never writes
+# this file: the Settings window stores its own overrides in settings.toml next
+# to it. When both files set a key, settings.toml wins, so a base change hidden
+# by an override takes effect after resetting that setting.
+#
+# Palette: Noctalia's built-in "Luciole" template writes colors.toml here.
+# Validate: luciole config validate ~/.config/luciole/config.toml
+# Docs:     https://docs.noctalia.dev/luciole/
+
+schema_version = 1
+
+[browser]
+# ---------------------------------------------------------------- views ---
+view_mode = "list"                  # list, grid, miller (columns)
+remember_folder_views = false       # sort/view changes apply to the current folder only
+grid_icon_size = 96                 # 32, 48, 64, 80, 96, 128, 160, 192, 256
+list_icon_size = 0                  # 0 = default 32; or 16, 20, 24, 28, 32, 40, 48, 64
+miller_icon_size = 0                # 0 = density default; otherwise as list_icon_size
+density = "compact"                 # compact, comfortable
+filename_truncation = "middle"      # middle keeps both ends, end keeps the beginning
+date_format = "iso"                 # iso, friendly, relative
+time_format = "24h"                 # 24h, 12h
+show_size_caption = false           # Grid view captions
+show_type_caption = false
+show_modified_caption = false
+show_emblems = true                 # file emblems
+selection_gutters = true            # gaps between selected tiles
+show_hidden = false                 # hidden entries
+show_backups = true                 # non-directory names ending in ~
+always_show_tab_bar = true
+center_tabs = false
+always_show_status_bar = false      # keep item count / free space visible when idle
+compact_menus = true                # shorter context menu rows
+context_menu_icons = true
+show_close_buttons = true           # tabs, dialogs, panes, preview, archives
+show_sidebar_button = true
+show_parent_button = true
+show_new_folder_button = true
+show_sort_button = true
+show_view_switch = true
+operations_button = "always"        # always, busy, never
+toolbar_order = [
+  "sidebar", "back", "forward", "parent", "location", "search",
+  "new_folder", "empty_trash", "sort", "view", "operations", "menu",
+]
+reduce_animations = false
+use_ssd = true                      # let the compositor draw title bars and borders
+show_folder_in_title = true         # title windows after the active folder
+color_scheme = "auto"               # auto (Noctalia palette), dark, light
+background_opacity = 1.0            # 0.0 transparent .. 1.0 opaque
+corner_radius_scale = 1.0           # 0.0 square .. 2.0 extra rounded
+activation_mode = "double_click"    # single_click, double_click
+typing_mode = "search"              # search (recursive), filter (folder), typeahead
+drop_action = "menu"                # menu, copy, move (modifiers take priority)
+always_show_full_path = false
+single_click_location_edit = false
+browse_archives = true              # false opens archives in the default app
+confirm_permanent_deletion = true
+confirm_drive_removal = true
+show_permanent_deletion = false
+switch_to_new_tab = true
+restore_last_window = false
+single_window = false
+terminal_command = ""               # empty = $TERMINAL, then auto-discovery
+
+# --------------------------------------------------------------- sorting ---
+sort_by = "name"                    # name, type, size, modified, accessed, created,
+                                    # owner, group, permissions, location, items
+group_by = "none"                   # none, type, modified
+sort_descending = false
+directories_first = true
+hidden_last = false
+
+# --------------------------------------------------------------- sidebar ---
+show_sidebar = true
+sidebar_width = 206                 # 160..400
+sidebar_tree = false
+show_drives = true
+show_network = true
+show_recent = true
+remember_recent = true
+expandable_folders = false
+
+# --------------------------------------------------------------- preview ---
+show_preview = true
+preview_width = 320                 # 208..800
+miller_column_width = 260           # 180..800
+miller_show_parents = true
+
+# ------------------------------------------------------------ file sizes ---
+calculate_folder_sizes = true
+folder_size_limit = 1000000         # 10000, 100000, 1000000, 10000000, 0 = no limit
+disk_usage_limit = 2000000          # 10000, 100000, 1000000, 2000000, 10000000, 0
+
+# --------------------------------------------------------- file pickers ---
+# Kept separate from the browser settings above.
+chooser_show_preview = false
+chooser_start_folder = "home"       # home, last
+chooser_view_mode = "list"          # list, grid, miller
+chooser_sort_by = "name"
+chooser_sort_descending = false
+chooser_directories_first = true
+chooser_hidden_last = false
+chooser_show_hidden = false
+chooser_grid_icon_size = 96
+chooser_list_icon_size = 0
+
+# --------------------------------------------------------- list columns ---
+# Name is always shown. Type, Size and Modified are visible by default.
+show_type_column = true
+show_size_column = true
+show_modified_column = true
+show_accessed_column = false
+show_created_column = false
+show_owner_column = false
+show_group_column = false
+show_permissions_column = false
+show_location_column = false
+show_items_column = false
+
+# Must include "type", "size" and "modified". Optional names are appended in
+# this order when omitted: accessed, created, owner, group, permissions,
+# location, items.
+column_order = ["type", "size", "modified"]
+
+name_column_width = 0               # 0 = automatic; or 160..16384
+type_column_width = 152             # 64..2048
+size_column_width = 118
+modified_column_width = 156
+accessed_column_width = 156
+created_column_width = 156
+owner_column_width = 128
+group_column_width = 128
+permissions_column_width = 112
+location_column_width = 260
+items_column_width = 96
+
+# ------------------------------------------------------------ thumbnails ---
+thumbnail_policy = "local"          # never, local, all
+thumbnail_max_file_mib = 64         # 1..1024 (images and PDFs)
+thumbnail_cache_mib = 1024          # 16..8192

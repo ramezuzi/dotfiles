@@ -1,0 +1,22 @@
+# Umbriel - General session
+#
+# Startup, XWayland, modifier key and session-wide toggles.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/configuration/#general
+
+# Session-wide behavior: autostart, XWayland, modifier key, lid policy.
+# https://docs.noctalia.dev/umbriel/configuration/#general
+
+[general]
+# attach_modal_dialogs = true
+autostart = ["noctalia"]
+# focus_on_activate = false
+# honor_restored_maximize = false
+# mod_key = "Super"  # one of: Super, Alt, Ctrl, Shift
+# nvidia_sync_workaround = true
+# show_cheatsheet = true
+# xwayland = true
+# xwayland_native_resolution = false
+# xwayland_primary_output = ""
+# xwayland_xsettings = true

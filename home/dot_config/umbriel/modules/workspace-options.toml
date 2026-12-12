@@ -1,0 +1,77 @@
+# Umbriel - Workspaces (declarative options)
+#
+# Navigation behavior plus the full [[workspace]] reference. The live mode is
+# `workspaces = "global"` in workspaces.toml.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/workspaces-configuration/
+
+# Declarative named workspaces pin a workspace to an output with its own layout:
+# [[workspace]]
+# name = "WEB"
+# output = "eDP-1"
+# layout = "scrolling"
+# Workspace navigation behavior.
+# https://docs.noctalia.dev/umbriel/workspaces/
+
+# [workspaces]
+# back_and_forth = false
+# cross_output_switch = "focus"  # one of: focus, pull
+# empty_above = false
+
+# [[workspace]]
+# home_output = ""
+# index = 0  # 1..64
+# name = ""
+# order = 0  # -100000..100000
+# output = ""
+# persistent = true
+
+# [workspace.layout]
+# client_maximize = "column"  # one of: column, edges
+# extent_presets = []
+# gap = 0  # 0..500
+# mode = "scrolling"  # one of: scrolling, dwindle, master, stacking
+# new_exits_fullscreen = []
+
+# [workspace.layout.dwindle]
+# new_toward_cursor = true
+# preserve_split = true
+
+# [workspace.layout.master]
+# default_width_fraction = 0.0  # 0.1..0.9
+# new_becomes_master = true
+# new_on_top = true
+# position = "left"  # one of: left, right, center
+
+# [workspace.layout.scrolling]
+# center_focused = "never"  # one of: never, always, on_overflow
+# center_on_overview_select = true
+# center_underfull_strip = true
+# default_extent_fraction = 0.0  # 0.1..4.0
+
+# [workspace.layout.stacking]
+# drop_zones = true
+
+# [workspace.layout.struts]
+# bottom = 0  # -65535..65535
+# left = 0  # -65535..65535
+# right = 0  # -65535..65535
+# top = 0  # -65535..65535
+
+# [workspace.layout.tabs]
+# default_display = "normal"  # one of: normal, tabbed
+# middle_click_closes = true
+# new_tab_position = "end"  # one of: end, after_active
+# scroll_switches_tabs = true
+# wrap_focus = true
+
+# [workspace.layout.stacking.drop_zone_actions]
+# bottom = "region"  # one of: region, maximize, none
+# bottom_left = "region"  # one of: region, maximize, none
+# bottom_right = "region"  # one of: region, maximize, none
+# left = "region"  # one of: region, maximize, none
+# right = "region"  # one of: region, maximize, none
+# top = "region"  # one of: region, maximize, none
+# top_left = "region"  # one of: region, maximize, none
+# top_right = "region"  # one of: region, maximize, none

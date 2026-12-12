@@ -1,0 +1,20 @@
+# Umbriel - Appearance
+#
+# Window borders, corners, frame behavior and transparency.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/appearance/
+
+# Window decoration: borders, corners and drag transparency.
+# https://docs.noctalia.dev/umbriel/appearance/
+
+[appearance]
+border_width = 0
+corner_radius = 0
+drag_opacity = 1.0
+# opaque_fullscreen = true
+outer_border_width = 0
+# prefer_no_csd = true
+
+# Blur lives in blur.toml, shadows in shadow.toml,
+# title bars in title-bar.toml and tab bars in tab-bar.toml.

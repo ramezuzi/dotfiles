@@ -1,0 +1,48 @@
+# Umbriel - Effects
+#
+# Shader effect pools and presets. Include bundled effect files from the main config first.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/effects/
+
+# Shader effects. Every effect stays off until a preset is selected. Bundled
+# presets live in /usr/share/umbriel/effects; include the ones you want in the
+# main include list, then select them by name.
+# https://docs.noctalia.dev/umbriel/effects/
+
+# [effects]
+# border = ""  # effect name
+# border_unfocused = false
+# cursor = ""  # effect name
+# in_capture = false
+# max_fps = 0  # 0..240
+# screen = ""  # effect name
+# screen_cast = ""  # effect name
+# window = ""  # effect name
+
+# Bundled effects live in /usr/share/umbriel/effects/<kind>/<name>/effect.toml.
+# Add any of them to the main include list, for example:
+#   "/usr/share/umbriel/effects/border/pulse/effect.toml"
+#   "/usr/share/umbriel/effects/cursor/trail/effect.toml"
+#   "/usr/share/umbriel/effects/screen/vignette/effect.toml"
+
+# Pool: pick one preset per window or layer.
+# [effects.pool.borders]
+# kind = "border"              # border, window, screen, cursor
+# choose = ["pulse"]
+# selection = "unused_first"   # unused_first, round_robin, random
+
+# Preset: one configured shader.
+# [effects.preset.glass]
+# kind = "backdrop"            # animation, border, window, backdrop, screen, cursor
+# shader = "glass.glsl"
+# overlay = ""
+# palette = false
+# padding = 0
+# radius = 0
+# speed = 1.0
+# animated = false
+# [effects.preset.glass.light]
+# intensity = 1.0
+# spread = 1
+# threshold = 0.0

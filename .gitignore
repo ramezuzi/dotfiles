@@ -1,2 +1,7 @@
 .DS_Store
 *.pre-dotfiles.*
+
+# Runtime-generated desktop state (not part of the source state)
+home/dot_config/umbriel/outputs.toml
+home/dot_config/luciole/colors.toml
+home/dot_config/luciole/settings.toml

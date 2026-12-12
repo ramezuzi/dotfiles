@@ -1,0 +1,27 @@
+# Umbriel - Overview
+#
+# Workspace overview and window spread preferences.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/workspaces-overview/
+
+# Workspace overview and window overview (spread).
+# https://docs.noctalia.dev/umbriel/workspaces-overview/
+# https://docs.noctalia.dev/umbriel/spread-overview/
+
+# [overview]
+# background_blur = true
+# close_buttons = true
+# scroll_factor_horizontal = 1.0  # 0.1..10.0
+# scroll_factor_vertical = 1.0  # 0.1..10.0
+# shortcut_keys = "1234567890"
+# shortcuts = true
+# titles = true
+# workspace_wallpaper = true
+# zoom = 0.5  # 0.1..0.75
+
+# Window overview preferences.
+
+# [overview.spread]
+# all_outputs = true
+# all_workspaces = true

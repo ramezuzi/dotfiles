@@ -65,12 +65,17 @@ PACMAN_PKGS=(
   # fonts and icons (Ghostty, Kitty, terminals, Neovim)
   ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
   noto-fonts noto-fonts-emoji
+  # desktop session: Umbriel compositor, Noctalia shell, Luciole file manager
+  # (the compositor and file manager themselves are AUR packages below)
+  noctalia ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
+  ddcutil brightnessctl
 )
 
 # AUR packages used by the configs (plus paru itself, bootstrapped below).
 AUR_PKGS=(
   sesh-bin workmux-bin herdr-bin zsh-vi-mode
   bun-bin wtp-bin carapace-bin
+  umbriel-git luciole-git xdg-desktop-portal-umbriel-git
 )
 
 install_paru() {
@@ -118,6 +123,12 @@ if (( DO_PACKAGES )); then
       warn "AUR packages still missing: ${AUR_PKGS[*]}"
     fi
   fi
+
+  if command -v ly >/dev/null 2>&1; then
+    log "Enabling ly display manager"
+    sudo systemctl enable ly.service 2>/dev/null \
+      || warn "Could not enable ly.service (run: sudo systemctl enable ly.service)"
+  fi
 fi
 
 # -------------------------------------------------------------- user setup ---
@@ -127,6 +138,7 @@ mkdir -p \
   "$HOME/.local/share/mpd/playlists" \
   "$HOME/.local/share/tmux/plugins" \
   "$HOME/.config" "$HOME/.config/systemd/user" \
+  "$HOME/.config/umbriel" \
   "$HOME/Music" "$HOME/Projects" "$HOME/dev" "$HOME/Documents"
 
 log "Installing Oh My Zsh (if missing)"
@@ -179,6 +191,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/mpd" "$HOME/.config/rmpc" "$HOME/.config/zed"
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
     "$HOME/.config/zsh"
+    "$HOME/.config/noctalia" "$HOME/.config/umbriel" "$HOME/.config/luciole"
     "$HOME/.config/systemd/user/mpd.service"
     "$HOME/scripts"
   )
@@ -283,6 +296,14 @@ Dotfiles are managed by chezmoi from home/ in this repository:
   chezmoi apply         # write the source state to $HOME
   chezmoi cd            # shell in the source directory
 
-Window managers are intentionally not part of this setup. This repository
-targets Arch Linux only; there are no macOS configs in it.
+This is a complete Wayland desktop: Umbriel is the compositor, Noctalia is
+the shell (bar, panels, notifications), and Luciole is the file manager.
+Log in through ly and choose the Umbriel session.
+
+Desktop configs live in:
+  ~/.config/umbriel/     compositor (config.toml includes modules/*.toml)
+  ~/.config/noctalia/    shell and bar
+  ~/.config/luciole/     file manager base settings
+
+This repository targets Arch Linux only; there are no macOS configs in it.
 EOF

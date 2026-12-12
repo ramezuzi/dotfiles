@@ -1,0 +1,17 @@
+# Umbriel - Tablet
+#
+# Tablet mapping, handedness and calibration.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/#tablet
+
+
+# Graphics tablet mapping and calibration.
+
+# [input.tablet]
+# calibration_matrix = []
+# enabled = true
+# left_handed = false
+# map_to_focused_output = false
+# map_to_focused_window = false
+# map_to_output = ""

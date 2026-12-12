@@ -1,0 +1,14 @@
+# Umbriel - Lid events
+#
+# Commands run when the lid closes or opens.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/configuration/#events
+
+# Commands run on lid events. Replace eDP-1 with the connector from
+# `umbriel outputs`.
+# https://docs.noctalia.dev/umbriel/configuration/#events
+
+# [events]
+# lid_close = ""
+# lid_open = ""

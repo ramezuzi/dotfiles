@@ -1,0 +1,23 @@
+# Umbriel - Mouse
+#
+# Pointer speed, acceleration, scrolling and button behavior.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/#mouse
+
+
+# Mouse defaults; per-device overrides live in devices.toml.
+
+# [input.mouse]
+# accel_profile = ""  # one of: flat, adaptive
+# left_handed = true
+# natural_scroll = true
+# scroll_button = "MouseLeft"  # one of: MouseLeft, MouseRight, MouseMiddle, MouseBack, MouseForward
+# scroll_button_lock = true
+# scroll_factor = 1.0  # number or { horizontal = 1.0, vertical = 1.0 }
+# sensitivity = 0.0  # -1.0..1.0
+
+# scroll_factor can also be a per-axis table:
+# [input.mouse.scroll_factor]
+# horizontal = 1.0
+# vertical = 1.0

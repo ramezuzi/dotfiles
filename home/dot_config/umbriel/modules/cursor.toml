@@ -1,0 +1,19 @@
+# Umbriel - Cursor
+#
+# Cursor theme, size, hiding and warp behavior.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/#cursor
+
+
+# Cursor theme, size and hiding behavior.
+
+# [input.cursor]
+# follows_focus = false
+# hardware_cursor = true
+# hide_on_touch = true
+# hide_timeout_ms = 0  # 0..3600000
+# hide_when_typing = false
+# size = 24  # 1..512
+# theme = ""
+# warp_on_open = false

@@ -1,0 +1,14 @@
+# Umbriel - DRM devices
+#
+# GPU/DRM device exclusions for hybrid graphics.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/configuration/#drm-devices
+
+# DRM device policy. Useful on hybrid systems where one GPU should never be
+# opened by the compositor. Run `ls /dev/dri/by-path` for device paths.
+# https://docs.noctalia.dev/umbriel/configuration/#drm-devices
+
+# [drm]
+# ignored_devices = []  # path
+# ignored_pci_addresses = []  # PCI address

@@ -1,0 +1,30 @@
+# Umbriel - Devices
+#
+# Per-device overrides matched by device name (see `libinput list-devices`).
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/#per-device-settings
+
+# Complete field reference for one [[input.device]] entry:
+# [[input.device]]
+# accel_profile = ""  # one of: flat, adaptive
+# click_method = "button_areas"  # one of: button_areas, clickfinger
+# disable_while_typing = true
+# drag_lock = "off"  # one of: off, timeout, sticky
+# enabled = true
+# layout = ""
+# left_handed = true
+# model = ""
+# name = ""
+# natural_scroll = true
+# options = ""
+# repeat_delay = 0  # 0..10000
+# repeat_rate = 0  # 0..1000
+# scroll_button = "MouseLeft"  # one of: MouseLeft, MouseRight, MouseMiddle, MouseBack, MouseForward
+# scroll_button_lock = true
+# scroll_method = "two_finger"  # one of: two_finger, edge, none
+# sensitivity = 0.0  # -1.0..1.0
+# tap = true
+# tap_and_drag = true
+# tap_button_map = "left_right_middle"  # one of: left_right_middle, left_middle_right
+# variant = ""

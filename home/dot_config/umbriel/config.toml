@@ -1,0 +1,52 @@
+# Umbriel configuration (main file)
+#
+# This file only lists modules. Each area lives in its own file under modules/,
+# so you can edit keyboard, appearance, layout, blur, shadows and so on without
+# touching anything else. Included files are merged in order; later files and
+# this file override earlier ones. Active settings stay active; every other
+# option is a commented default you can uncomment in its module.
+#
+# Validate: umbriel config validate
+# Docs:     https://docs.noctalia.dev/umbriel/
+
+[include]
+files = [
+  "outputs.toml",  # machine display config, written by the Noctalia display plugin
+  "workspaces.toml",  # active workspace mode: global numbering, create on demand
+  "modules/general.toml",  # session startup and toggles
+  "modules/environment.toml",  # exported environment variables
+  "modules/drm.toml",  # GPU/DRM exclusions
+  "modules/events.toml",  # lid open/close commands
+  "modules/screencast.toml",  # screen-share confirmation
+  "modules/outputs-options.toml",  # commented reference for every output key
+  "modules/appearance.toml",  # borders, corners, drag opacity
+  "modules/blur.toml",  # blur settings
+  "modules/shadow.toml",  # shadow settings
+  "modules/title-bar.toml",  # title bars
+  "modules/tab-bar.toml",  # tab bars
+  "modules/colors.toml",  # color palette
+  "modules/animation.toml",  # animation curves and timelines
+  "modules/effects.toml",  # shader effects
+  "modules/input.toml",  # shared input behavior
+  "modules/keyboard.toml",  # keyboard layout and repeat
+  "modules/mouse.toml",  # mouse
+  "modules/touchpad.toml",  # touchpad and gestures
+  "modules/tablet.toml",  # tablet
+  "modules/touch.toml",  # touchscreen
+  "modules/cursor.toml",  # cursor
+  "modules/focus.toml",  # pointer focus
+  "modules/devices.toml",  # per-device overrides
+  "modules/keybinds.toml",  # compositor keybindings
+  "modules/global-shortcuts.toml",  # application global shortcut overrides
+  "modules/layout.toml",  # tiling layouts
+  "modules/workspace-options.toml",  # workspace navigation and declarative workspaces
+  "modules/window-rules.toml",  # window rules
+  "modules/layer-rules.toml",  # layer-shell rules
+  "modules/scratchpads.toml",  # scratchpads
+  "modules/overview.toml",  # overview and spread
+  "modules/hot-corners.toml",  # hot corners
+  "modules/security.toml",  # sandbox security context rules
+]
+
+[include.optional]
+files = []

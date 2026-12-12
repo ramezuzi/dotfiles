@@ -1,0 +1,15 @@
+# Umbriel - Shadows
+#
+# Window drop-shadow offset, softness and color.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/appearance/#shadow
+
+# Drop shadow behind windows. Off in this theme.
+# https://docs.noctalia.dev/umbriel/appearance/#shadow
+
+[appearance.shadow]
+enabled = false
+# offset_x = 2  # -200..200
+# offset_y = 2  # -200..200
+# softness = 10  # 0..200

@@ -1,0 +1,19 @@
+# Umbriel - Keyboard
+#
+# Layout, model, variant, options, repeat rate and NumLock.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/#keyboard
+
+
+# Keyboard layout, repeat and NumLock.
+
+[input.keyboard]
+layout = "us"
+# model = ""
+numlock_toggle = true
+options = "caps:escape"
+repeat_delay = 200
+repeat_rate = 25
+# track_layout = "global"  # one of: global, window
+variant = "colemak_dh_ortho"

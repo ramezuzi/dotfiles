@@ -1,0 +1,56 @@
+# Umbriel - Colors
+#
+# Full color palette for borders, overview, tab bars and title bars.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/appearance/#colors
+
+# Colors are #RRGGBB or #RRGGBBAA. The palette below matches the built-in
+# dark theme; uncomment any role you want to override.
+
+# [colors]
+# accent_primary = "#7aa3ffff"  # #RRGGBBAA
+# accent_secondary = "#f5c96bff"  # #RRGGBBAA
+# backdrop = "#000000ff"  # #RRGGBBAA
+# background = "#141419ff"  # #RRGGBBAA
+# error = "#ff6b6bff"  # #RRGGBBAA
+# insert_hint = "#7fc8ff80"  # #RRGGBBAA
+# shadow = "#0000007f"  # #RRGGBBAA
+# text_muted = "#8a8a92ff"  # #RRGGBBAA
+# text_primary = "#e8e8eaff"  # #RRGGBBAA
+# warning = "#f5c96bff"  # #RRGGBBAA
+
+# [colors.border]
+# focused = "#7aa3ffff"  # #RRGGBBAA
+# outer = "#1a1a1fff"  # #RRGGBBAA
+# unfocused = "#292933ff"  # #RRGGBBAA
+
+# [colors.overview]
+# background_tint = "#10101430"  # #RRGGBBAA
+# badge = "#7aa3ffff"  # #RRGGBBAA
+# workspace_background = "#00000044"  # #RRGGBBAA
+
+# [colors.tab_bar]
+# active = "#7aa3ffff"  # #RRGGBBAA
+# active_text = "#141419ff"  # #RRGGBBAA
+# active_unfocused = "#292933ff"  # #RRGGBBAA
+# active_unfocused_text = "#e8e8eaff"  # #RRGGBBAA
+# background = "#1a1a1fff"  # #RRGGBBAA
+# text = "#8a8a92ff"  # #RRGGBBAA
+# urgent = "#ff6b6bff"  # #RRGGBBAA
+# urgent_text = "#141419ff"  # #RRGGBBAA
+
+# [colors.title_bar]
+# background = "#292933ff"  # #RRGGBBAA
+# background_unfocused = "#1a1a1fff"  # #RRGGBBAA
+# close = "#ff6b6bff"  # #RRGGBBAA
+# close_glyph = "#141419ff"  # #RRGGBBAA
+# close_glyph_hover = "#141419ff"  # #RRGGBBAA
+# maximize = "#7aa3ffff"  # #RRGGBBAA
+# maximize_glyph = "#141419ff"  # #RRGGBBAA
+# maximize_glyph_hover = "#141419ff"  # #RRGGBBAA
+# minimize = "#ffd166ff"  # #RRGGBBAA
+# minimize_glyph = "#141419ff"  # #RRGGBBAA
+# minimize_glyph_hover = "#141419ff"  # #RRGGBBAA
+# text = "#e8e8eaff"  # #RRGGBBAA
+# text_unfocused = "#8a8a92ff"  # #RRGGBBAA

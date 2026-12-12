@@ -1,0 +1,38 @@
+# Umbriel - Outputs reference
+#
+# Every per-output key; the live values are kept in outputs.toml by the display plugin.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/outputs/
+
+# Actual output values live in outputs.toml, which the Noctalia umbriel-displays
+# plugin rewrites on every change. This file is a complete commented reference;
+# to hardcode a value here instead, remove it from outputs.toml (or the plugin
+# will overwrite it again). Keys in config.toml would override every include.
+
+# [output."DP-1"]
+# enabled = true
+# mode = ""  # WxH@Hz
+# position = []
+# scale = 0.0  # 0.25..4.0
+# transform = "normal"  # one of: normal, 90, 180, 270, flipped, flipped-90, flipped-180, flipped-270
+# vrr = "disabled"  # one of: disabled, always, fullscreen, fullscreen_any
+# hdr = "off"  # one of: off, on, auto, fullscreen
+# sdr_transfer = "gamma22"  # one of: gamma22, srgb
+# sdr_gamut = "native"  # one of: srgb, native
+# sdr_white = 203.0  # 80.0..1000.0
+# bit_depth = 8  # 8..10
+# color_profile = "none"  # one of: none, edid
+# direct_scanout = true
+# tearing = false
+# workspace_axis = "vertical"  # one of: vertical, horizontal
+# workspaces = "dynamic"  # one of: dynamic, global
+# min_workspaces = 1  # 1..64
+# cyclic_workspaces = false
+# focus_at_startup = false
+# screen_effect = ""  # effect name
+# screen_cast_effect = ""  # effect name
+# [output."DP-1".layout]
+# mode = "scrolling"  # one of: scrolling, dwindle, master, stacking
+# [output."DP-1".layout.scrolling]
+# default_extent_fraction = 1.0  # 0.1..4.0

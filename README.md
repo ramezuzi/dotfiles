@@ -4,7 +4,8 @@ Arch Linux dotfiles managed with **chezmoi**. This repository targets Arch
 Linux only; there is no macOS configuration in it.
 
 - The source state lives in `home/`; `.chezmoiroot` points chezmoi at it.
-- Window managers are intentionally **not** part of this setup.
+- The desktop stack is **Umbriel** (Wayland compositor), **Noctalia** (shell,
+  bar and panels) and **Luciole** (file manager), installed and configured here.
 
 ## Install
 
@@ -22,17 +23,21 @@ run it with `sudo`). It:
 
 - installs every official-repo package the dotfiles need (shell, terminals,
   Neovim, tmux, MPD, audio stack, fonts, language runtimes, build tools)
+- installs the desktop session: Noctalia shell, the ly login manager, portals,
+  and brightness tools
 - bootstraps `paru` from `paru-bin` if no AUR helper exists (no `yay` needed)
-- installs the AUR packages the configs use
+- installs the AUR packages the configs use, including the Umbriel compositor
+  and Luciole file manager
 - points chezmoi at this checkout and applies every dotfile
 - installs Oh My Zsh, tpm and tmux plugins, Neovim plugins/LSP servers, Mermaid
   support, and the tldr cache
-- creates runtime dirs, enables MPD, and finishes with next steps
+- creates runtime dirs, enables MPD and `ly.service`, and finishes with next
+  steps
 
 The exact package lists live in `packages.txt`. Base-system packages (kernel,
-firmware, bootloader, NetworkManager, hardware drivers) and desktop/window
-manager packages are deliberately not installed; the Arch install handles the
-former and you choose the latter.
+firmware, bootloader, NetworkManager, hardware drivers) are deliberately not
+installed; the Arch install handles those. The Wayland desktop stack and its
+login manager are installed by this repo; alternative window managers are not.
 
 Useful flags:
 
@@ -128,11 +133,61 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/zed` | `~/.config/zed` | `zed` | Unchanged. |
 | `home/dot_config/workmux` | `~/.config/workmux` | `workmux-bin` (AUR) | Unchanged. |
 | `home/dot_config/herdr` | `~/.config/herdr` | `herdr-bin` (AUR) | macOS paths removed; `open` became `xdg-open`; audio/mic quick actions rewritten for PipeWire; added `executable_status.sh`. |
+| `home/dot_config/umbriel` | `~/.config/umbriel` | `umbriel-git` (AUR), `xdg-desktop-portal-umbriel-git` (AUR), `wlroots0.20`, `xorg-xwayland` | Modular compositor config: root `config.toml` only lists includes, and every area has its own file under `modules/`. Global numbered workspaces with create-on-demand; flat zero-radius look; starts Noctalia on login. |
+| `home/dot_config/noctalia` | `~/.config/noctalia` | `noctalia` | Monochrome i3/WinBars-style bar: flat black 28 px bar, Nerd Font glyphs, icon-only open-app taskbar, separators, 12-hour clock. `palettes/Black.json` is the custom palette. |
+| `home/dot_config/luciole` | `~/.config/luciole` | `luciole-git` (AUR) | Base `config.toml` with active defaults and every option documented. `settings.toml` and `colors.toml` are runtime files; Noctalia's built-in Luciole template generates the palette. |
 
-## Window managers
+## Desktop session
 
-No window manager is installed or configured by this repo. Add one separately
-if you want one.
+The repo installs a complete Wayland desktop:
+
+- **Umbriel** — compositor, started by the `umbriel` Wayland session from ly.
+- **Noctalia** — shell: bar, launcher, control center, notifications, session menu.
+- **Luciole** — file manager (`Super+B`); it also provides the file chooser portal.
+- **ly** — login manager; `install.sh` enables `ly.service`.
+
+At login pick the **Umbriel** session. Useful binds: `Super+Return` opens Kitty,
+`Super+B` opens Luciole, `Super+Space` opens the Noctalia launcher, and
+`Super+1`…`Super+9` switches to a numbered workspace, creating it on demand.
+
+### Umbriel modules
+
+`~/.config/umbriel/config.toml` contains only `[include]`. Included files merge
+in order and later files override earlier ones, so each area lives in its own
+module:
+
+- Input: `input.toml`, `keyboard.toml`, `mouse.toml`, `touchpad.toml`,
+  `tablet.toml`, `touch.toml`, `devices.toml`, `cursor.toml`, `focus.toml`
+- Look: `appearance.toml`, `blur.toml`, `shadow.toml`, `title-bar.toml`,
+  `tab-bar.toml`, `colors.toml`, `animation.toml`, `effects.toml`
+- Behavior: `layout.toml`, `keybinds.toml`, `global-shortcuts.toml`,
+  `window-rules.toml`, `layer-rules.toml`, `scratchpads.toml`,
+  `overview.toml`, `hot-corners.toml`, `security.toml`
+- Session: `general.toml`, `environment.toml`, `drm.toml`, `events.toml`,
+  `screencast.toml`, `workspace-options.toml`
+- Output reference: `outputs-options.toml` documents every output key; live
+  display values live in `outputs.toml`
+
+Edit only the module you need; Umbriel hot-reloads the merged config. Check it
+with `umbriel config validate`.
+
+`workspaces.toml` is managed here; `outputs.toml` is runtime state. The
+Noctalia “Umbriel Displays” plugin rewrites it when display settings change, so
+`create_outputs.toml` makes chezmoi create an empty placeholder only when the
+file does not exist and never overwrite it afterwards. Until the plugin writes
+a layout, Umbriel uses each output's defaults. Keeping workspaces in their own
+file means the plugin cannot overwrite the workspace mode.
+
+### Noctalia and Luciole files
+
+- `~/.config/noctalia/config.toml` holds the bar, widgets and enabled plugins.
+  `palettes/Black.json` is the monochrome palette used by `custom_palette`.
+- `~/.config/luciole/config.toml` is the base file managed here. Luciole’s
+  Settings window writes `settings.toml` beside it; overrides there win over
+  the base until reset. `colors.toml` is generated by Noctalia’s built-in
+  Luciole template (enable it in Noctalia → Templates).
+- Noctalia plugins are materialized at runtime under
+  `~/.local/state/noctalia/plugins`.
 
 ## Arch-specific changes
 
@@ -145,15 +200,17 @@ if you want one.
 - Terminal configs target Wayland first (Ghostty and Kitty native;
   Alacritty/WezTerm work through their Wayland/X11 backends).
 - AUR packages: `sesh-bin`, `workmux-bin`, `herdr-bin`, `zsh-vi-mode`,
-  `bun-bin`, `wtp-bin`, `carapace-bin`. The installer bootstraps `paru` from
+  `bun-bin`, `wtp-bin`, `carapace-bin`, `umbriel-git`, `luciole-git`,
+  `xdg-desktop-portal-umbriel-git`. The installer bootstraps `paru` from
   `paru-bin` first, so no AUR helper or `yay` is required beforehand.
 - Official-repo dependencies are complete for the shipped configs: audio
   (`pipewire`, `wireplumber`, `libpulse`), fonts/icons, `git-delta`, `less`,
-  `xdg-utils`, `python-pip` for Mason, `tree-sitter-cli`, `neovide`, and
-  `opencode`. See `packages.txt`.
-- Base-system and desktop/window-manager packages are not installed. That is
-  intentional: the Arch install handles the base system, and window managers
-  are out of scope.
+  `xdg-utils`, `python-pip` for Mason, `tree-sitter-cli`, `neovide`,
+  `opencode`, and the desktop session packages (`noctalia`, `ly`, portals).
+  See `packages.txt`.
+- Base-system packages are not installed; the Arch install handles the kernel,
+  firmware, bootloader, NetworkManager and hardware drivers. Alternative
+  window managers are out of scope.
 - `~/.local/bin` is first in `PATH`; `bootstrap-user.sh` can install the tools
   there without sudo, and the wrappers hand off to system packages later.
 - Mermaid diagrams use `mmdc` (`@mermaid-js/mermaid-cli`), installed with

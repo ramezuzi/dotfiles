@@ -1,0 +1,13 @@
+# Umbriel - Touch
+#
+# Touchscreen mapping.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/#touch
+
+
+# Touch input mapping.
+
+# [input.touch]
+# enabled = true
+# map_to_output = ""

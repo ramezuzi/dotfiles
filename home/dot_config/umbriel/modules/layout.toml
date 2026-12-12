@@ -1,0 +1,74 @@
+# Umbriel - Layout
+#
+# Shared layout geometry and every tiling layout.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/layout/
+
+# Tiling layouts and their shared geometry.
+# https://docs.noctalia.dev/umbriel/layout/
+
+[layout]
+# client_maximize = "column"  # one of: column, edges
+extent_presets = [0.333, 0.5, 0.667]
+gap = 0
+# mode = "scrolling"  # one of: scrolling, dwindle, master, stacking
+# new_exits_fullscreen = []
+
+# Dwindle layout: every new window splits the focused one.
+# https://docs.noctalia.dev/umbriel/layout-dwindle/
+
+# [layout.dwindle]
+# new_toward_cursor = false
+# preserve_split = false
+
+# Master layout: a main column plus a stack.
+# https://docs.noctalia.dev/umbriel/layout-master/
+
+# [layout.master]
+# default_width_fraction = 0.55  # 0.1..0.9
+# new_becomes_master = false
+# new_on_top = true
+# position = "left"  # one of: left, right, center
+
+# Scrolling layout: columns move horizontally.
+# https://docs.noctalia.dev/umbriel/layout-scrolling/
+
+[layout.scrolling]
+# center_focused = "never"  # one of: never, always, on_overflow
+# center_on_overview_select = false
+# center_underfull_strip = true
+default_extent_fraction = 1
+# scroll_step = 60  # 1..1000
+
+# Stacking layout: windows fill the screen and split on drop zones.
+# https://docs.noctalia.dev/umbriel/layout-stacking/
+
+[layout.stacking]
+# drop_zones = true
+
+# [layout.stacking.drop_zone_actions]
+# bottom = "region"  # one of: region, maximize, none
+# bottom_left = "region"  # one of: region, maximize, none
+# bottom_right = "region"  # one of: region, maximize, none
+# left = "region"  # one of: region, maximize, none
+# right = "region"  # one of: region, maximize, none
+# top = "region"  # one of: region, maximize, none
+# top_left = "region"  # one of: region, maximize, none
+# top_right = "region"  # one of: region, maximize, none
+
+# [layout.struts]
+# bottom = 0  # -65535..65535
+# left = 0  # -65535..65535
+# right = 0  # -65535..65535
+# top = 0  # -65535..65535
+
+# Defaults for new tab groups.
+# https://docs.noctalia.dev/umbriel/tab-groups/
+
+# [layout.tabs]
+# default_display = "normal"  # one of: normal, tabbed
+# middle_click_closes = false
+# new_tab_position = "end"  # one of: end, after_active
+# scroll_switches_tabs = true
+# wrap_focus = true

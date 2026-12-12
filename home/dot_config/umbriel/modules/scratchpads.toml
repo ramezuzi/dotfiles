@@ -1,0 +1,66 @@
+# Umbriel - Scratchpads
+#
+# Named scratchpad spaces and their full field reference.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/scratchpad/
+
+# Named scratchpads toggle a floating or tiled space and can launch an app.
+# https://docs.noctalia.dev/umbriel/scratchpad/
+
+# [[scratchpad]]
+# hide_when_empty = false
+# modal = true
+# name = ""
+# proportional_size = false
+# spawn_when_empty = ""
+# sticky = false
+
+# [scratchpad.layout]
+# client_maximize = "column"  # one of: column, edges
+# extent_presets = []
+# gap = 0  # 0..500
+# mode = "scrolling"  # one of: scrolling, dwindle, master, stacking
+# new_exits_fullscreen = []
+
+# [scratchpad.layout.dwindle]
+# new_toward_cursor = true
+# preserve_split = true
+
+# [scratchpad.layout.master]
+# default_width_fraction = 0.0  # 0.1..0.9
+# new_becomes_master = true
+# new_on_top = true
+# position = "left"  # one of: left, right, center
+
+# [scratchpad.layout.scrolling]
+# center_focused = "never"  # one of: never, always, on_overflow
+# center_on_overview_select = true
+# center_underfull_strip = true
+# default_extent_fraction = 0.0  # 0.1..4.0
+
+# [scratchpad.layout.stacking]
+# drop_zones = true
+
+# [scratchpad.layout.struts]
+# bottom = 0  # -65535..65535
+# left = 0  # -65535..65535
+# right = 0  # -65535..65535
+# top = 0  # -65535..65535
+
+# [scratchpad.layout.tabs]
+# default_display = "normal"  # one of: normal, tabbed
+# middle_click_closes = true
+# new_tab_position = "end"  # one of: end, after_active
+# scroll_switches_tabs = true
+# wrap_focus = true
+
+# [scratchpad.layout.stacking.drop_zone_actions]
+# bottom = "region"  # one of: region, maximize, none
+# bottom_left = "region"  # one of: region, maximize, none
+# bottom_right = "region"  # one of: region, maximize, none
+# left = "region"  # one of: region, maximize, none
+# right = "region"  # one of: region, maximize, none
+# top = "region"  # one of: region, maximize, none
+# top_left = "region"  # one of: region, maximize, none
+# top_right = "region"  # one of: region, maximize, none

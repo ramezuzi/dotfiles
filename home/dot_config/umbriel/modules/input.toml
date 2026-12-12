@@ -1,0 +1,26 @@
+# Umbriel - Input (shared)
+#
+# Input behavior shared by all devices, plus edge auto-scroll.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/
+
+# Input devices and pointer/focus behavior. Keyboard, mouse, touchpad, tablet,
+# touch, cursor and focus each have their own module file.
+# https://docs.noctalia.dev/umbriel/input/
+
+[input]
+# client_window_drag = true
+# middle_click_paste = true
+# mod_right_double_click = "none"  # one of: none, maximize
+# tiled_edge_resize = false
+# window_drag_toggle = "none"  # one of: none, floating, pinned
+# x11_input_allow = false
+
+# Auto-scroll while dragging a window to the edge of an output.
+
+# [input.drag_edge_scroll]
+# delay_ms = 100  # 0..10000
+# enabled = true
+# max_speed = 1500.0  # 1.0..100000.0
+# trigger_zone = 30  # 1..1000

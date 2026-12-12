@@ -1,0 +1,47 @@
+# Umbriel - Touchpad
+#
+# Tap, scroll, click and gesture behavior.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/input/#touchpad
+
+
+# Touchpad defaults; per-device overrides live in devices.toml.
+
+# [input.touchpad]
+# accel_profile = ""  # one of: flat, adaptive
+# click_method = "button_areas"  # one of: button_areas, clickfinger
+# disable_on_external_mouse = true
+# disable_while_typing = true
+# drag_lock = "off"  # one of: off, timeout, sticky
+# enabled = true
+# left_handed = true
+# natural_scroll = true
+# scroll_factor = 1.0  # number or { horizontal = 1.0, vertical = 1.0 }
+# scroll_method = "two_finger"  # one of: two_finger, edge, none
+# sensitivity = 0.0  # -1.0..1.0
+# tap = true
+# tap_and_drag = true
+# tap_button_map = "left_right_middle"  # one of: left_right_middle, left_middle_right
+
+# Swipes per finger count: "workspaces", "overview", "overview_spread",
+# or "none". https://docs.noctalia.dev/umbriel/input/#touchpad-gestures
+
+# [input.touchpad.gestures]
+
+# [input.touchpad.gestures.four_finger]
+# down = "overview_spread"  # one of: none, workspaces, overview, overview_spread
+# left = "none"  # one of: none, workspaces, overview, overview_spread
+# right = "none"  # one of: none, workspaces, overview, overview_spread
+# up = "overview"  # one of: none, workspaces, overview, overview_spread
+
+# [input.touchpad.gestures.three_finger]
+# down = "workspaces"  # one of: none, workspaces, overview, overview_spread
+# left = "workspaces"  # one of: none, workspaces, overview, overview_spread
+# right = "workspaces"  # one of: none, workspaces, overview, overview_spread
+# up = "workspaces"  # one of: none, workspaces, overview, overview_spread
+
+# scroll_factor can also be a per-axis table:
+# [input.touchpad.scroll_factor]
+# horizontal = 1.0
+# vertical = 1.0

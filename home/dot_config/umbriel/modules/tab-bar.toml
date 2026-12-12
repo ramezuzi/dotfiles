@@ -1,0 +1,25 @@
+# Umbriel - Tab bars
+#
+# Defaults for the bar above tab groups.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/tab-groups/
+
+# Tab groups: one window visible below a bar of titles.
+# https://docs.noctalia.dev/umbriel/tab-groups/
+
+# [appearance.tab_bar]
+# corner_radius = -1  # -1..100
+# font = "sans 10"
+# gap = -1  # -1..500
+# height = 24  # 2..400
+# hide_when_single = false
+# max_tabs = 0  # 0..64
+# overflow = "scroll"  # one of: scroll, shrink
+# padding = 8  # 0..64
+# position = "top"  # one of: top, bottom, left, right
+# style = "titles"  # one of: titles, indicator
+# tab_gap = 2  # 0..64
+# title_align = "center"  # one of: left, center, right
+# title_format = "{title}"
+# visible = true

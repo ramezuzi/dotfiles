@@ -1,0 +1,25 @@
+# Umbriel - Title bars
+#
+# Optional title bars: buttons, font, height and alignment.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/title-bars/
+
+# Optional title bar with modifier-free dragging and frame resizing.
+# https://docs.noctalia.dev/umbriel/title-bars/
+
+# [appearance.title_bar]
+# button_background = true
+# button_corner_radius = -1  # -1..100
+# button_gap = 8  # 0..100
+# button_glyph = "hover"  # one of: always, hover, never
+# button_glyph_size = -1  # -1..128
+# button_glyph_stroke = -1.0  # -1.0..16.0
+# button_padding = -1  # -1..100
+# button_position = "right"  # one of: left, right
+# button_size = -1  # -1..128
+# buttons = ["minimize", "maximize", "close"]  # one of: minimize, maximize, close
+# font = "sans 10"
+# height = 28  # 16..128
+# mode = "off"  # one of: forced, off, on, negotiated
+# title_align = "left"  # one of: left, center, right

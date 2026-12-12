@@ -1,0 +1,21 @@
+# Umbriel - Blur
+#
+# Blur radius, passes, contrast and client blur requests.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/appearance/#blur
+
+# Blur behind windows and layer surfaces. This module matches the flat, opaque
+# look: blur is off and only per-layer rules may enable it.
+# https://docs.noctalia.dev/umbriel/appearance/#blur
+
+[appearance.blur]
+# brightness = 0.9  # 0.0..2.0
+# client_requests = true
+# contrast = 0.9  # 0.0..2.0
+enabled = false
+# noise = 0.02  # 0.0..1.0
+# optimized = true
+# passes = 2  # 0..8
+radius = 3
+# saturation = 1.1  # 0.0..2.0

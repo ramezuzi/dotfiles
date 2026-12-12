@@ -1,0 +1,13 @@
+# Umbriel - Global shortcuts
+#
+# Overrides for application global shortcuts, keyed by application and shortcut id.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/configuration/#global-shortcuts
+
+# An empty value disables a shortcut; new ids still require physical approval.
+# Run `umbriel global-shortcuts` to list live and remembered shortcuts.
+
+# [global_shortcuts."org.example.App"]
+# "push-to-talk" = "Mod+Shift+M"
+# "toggle-overlay" = ""

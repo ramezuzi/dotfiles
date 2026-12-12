@@ -1,0 +1,118 @@
+# Umbriel - Animation
+#
+# Animation timelines plus named bezier curves and springs.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/animation/
+
+# Animation timelines. Each block has its own enabled flag, curve, duration,
+# optional effect and geometry knobs. `animation.enabled = false` turns every
+# animation off while leaving the per-block settings intact.
+# https://docs.noctalia.dev/umbriel/animation/
+
+[animation]
+# curve = ""  # curve
+# duration_ms = 250  # 1..10000
+enabled = false
+
+# [animation.border]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+
+# [animation.dialogs]
+# curve = ""  # curve
+# dim = 0.3  # 0.0..1.0
+# duration_ms = 250  # 1..10000
+# enabled = true
+
+# [animation.dim_unfocused]
+# curve = ""  # curve
+# dim = 0.0  # 0.0..1.0
+# duration_ms = 250  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+
+# [animation.layers]
+# curve = ""  # curve
+# duration_ms = 250  # 1..10000
+# effect = ""  # effect name
+# enabled = false
+
+# [animation.overview]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+# workspace_curve = ""  # curve
+
+# [animation.scratchpad]
+# blur = false
+# curve = ""  # curve
+# dim = 0.8  # 0.0..1.0
+# duration_ms = 0  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+
+# [animation.windows_drag]
+# coupling = 100.0  # 0.0..10000.0
+# damping = 6.5  # 1.0..100.0
+# max_displacement_px = 200.0  # 1.0..4000.0
+# physics = false
+# pointer_response = 2.0  # 0.0..10.0
+# settle_after_pause_s = 0.25  # 0.1..5.0
+# stiffness = 36.0  # 1.0..10000.0
+
+# [animation.windows_in]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+# scale = 0.5  # 0.1..1.0
+# style = "popin"  # one of: popin, zoom, slide, fade, none
+
+# [animation.windows_minimize]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# enabled = true
+# scale = 0.5  # 0.1..1.0
+
+# [animation.windows_move]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+
+# [animation.windows_opacity]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# enabled = true
+
+# [animation.windows_out]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+# scale = 0.8  # 0.1..1.0
+# style = "popin"  # one of: fade, slide, popin, zoom
+
+# [animation.windows_resize]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# enabled = true
+
+# [animation.workspaces]
+# curve = ""  # curve
+# duration_ms = 0  # 1..10000
+# effect = ""  # effect name
+# enabled = true
+# style = "slide"  # one of: slide, reveal
+
+# Named cubic-bezier curves: [x1, y1, x2, y2].
+# [animation.beziers]
+# smooth = [0.25, 0.1, 0.25, 1.0]
+
+# Named springs: stiffness and damping.
+# [animation.springs]
+# soft = { stiffness = 200.0, damping = 20.0 }

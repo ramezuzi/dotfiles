@@ -1,0 +1,31 @@
+# Umbriel - Hot corners
+#
+# Actions triggered by resting the pointer in a corner.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/actions/
+
+# Hot corners trigger an action after the pointer rests there.
+# https://docs.noctalia.dev/umbriel/actions/
+
+[hot_corners]
+
+# [hot_corners.bottom_left]
+# action = ""  # action
+# delay_ms = 500  # 0..10000
+# enabled = false
+
+# [hot_corners.bottom_right]
+# action = ""  # action
+# delay_ms = 500  # 0..10000
+# enabled = false
+
+[hot_corners.top_left]
+action = "overview-open"
+delay_ms = 500
+enabled = true
+
+# [hot_corners.top_right]
+# action = ""  # action
+# delay_ms = 500  # 0..10000
+# enabled = false

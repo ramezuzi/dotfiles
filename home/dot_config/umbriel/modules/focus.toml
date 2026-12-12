@@ -1,0 +1,17 @@
+# Umbriel - Focus
+#
+# Follows-mouse mode, hover raise and refocus behavior.
+# Included from config.toml; umbriel merges it in include order and
+# reloads when any loaded file is saved.
+# Docs: https://docs.noctalia.dev/umbriel/pointer-and-focus/
+
+
+# Pointer focus, hover raise and refocus behavior.
+# https://docs.noctalia.dev/umbriel/pointer-and-focus/
+
+# [input.focus]
+# follows_mouse = "off"  # one of: off, sloppy, always
+# follows_mouse_max_scroll = 0.0  # 0.0..100.0
+# hover_raise_delay_ms = 0  # 0..10000
+# hover_raises = true
+# refocus_raises = true
