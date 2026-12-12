@@ -68,7 +68,8 @@ dependency of the compositor (listed explicitly for clarity).
 - Neovim native helpers: LuaSnip jsregexp, blink.cmp fuzzy matcher, SnipRun backend
 - Mermaid CLI: `npm install -g --prefix ~/.local @mermaid-js/mermaid-cli`
 - tldr cache: `tldr --update`
-- ly: enabled by `install.sh`; the Umbriel session entry comes from `umbriel-git`
+- ly: `ly@tty1.service` is enabled by `install.sh`; the Umbriel session entry
+  comes from `umbriel-git`
 - Noctalia plugins: managed at runtime in `~/.local/state/noctalia/plugins`
 - Umbriel display config: `~/.config/umbriel/outputs.toml`, created once by
   chezmoi (`create_outputs.toml`) and then rewritten by the Noctalia display

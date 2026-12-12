@@ -31,8 +31,8 @@ run it with `sudo`). It:
 - points chezmoi at this checkout and applies every dotfile
 - installs Oh My Zsh, tpm and tmux plugins, Neovim plugins/LSP servers, Mermaid
   support, and the tldr cache
-- creates runtime dirs, enables MPD and `ly.service`, and finishes with next
-  steps
+- creates runtime dirs, enables MPD and `ly@tty1.service`, and finishes with
+  next steps
 
 The exact package lists live in `packages.txt`. Base-system packages (kernel,
 firmware, bootloader, NetworkManager, hardware drivers) are deliberately not
@@ -144,7 +144,7 @@ The repo installs a complete Wayland desktop:
 - **Umbriel** — compositor, started by the `umbriel` Wayland session from ly.
 - **Noctalia** — shell: bar, launcher, control center, notifications, session menu.
 - **Luciole** — file manager (`Super+B`); it also provides the file chooser portal.
-- **ly** — login manager; `install.sh` enables `ly.service`.
+- **ly** — login manager; `install.sh` enables `ly@tty1.service`.
 
 At login pick the **Umbriel** session. Useful binds: `Super+Return` opens Kitty,
 `Super+B` opens Luciole, `Super+Space` opens the Noctalia launcher, and

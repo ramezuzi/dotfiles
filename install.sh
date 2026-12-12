@@ -125,9 +125,9 @@ if (( DO_PACKAGES )); then
   fi
 
   if command -v ly >/dev/null 2>&1; then
-    log "Enabling ly display manager"
-    sudo systemctl enable ly.service 2>/dev/null \
-      || warn "Could not enable ly.service (run: sudo systemctl enable ly.service)"
+    log "Enabling ly display manager on tty1"
+    sudo systemctl enable ly@tty1.service 2>/dev/null \
+      || warn "Could not enable ly@tty1.service (run: sudo systemctl enable ly@tty1.service)"
   fi
 fi
 
