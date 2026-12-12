@@ -29,7 +29,7 @@ auto_hide = false
 reserve_space = true
 layer = "top"
 
-thickness = 24
+thickness = 28
 background_opacity = 1.0
 compositor_blur = false
 border = "#000000"
@@ -111,7 +111,7 @@ show_window_title = false
 show_running = true
 pinned = []
 item_spacing = 6
-icon_scale = 1.0
+icon_scale = 1.4
 prefer_symbolic_icons = false
 colorize_icons = false
 show_active_indicator = false
@@ -177,7 +177,7 @@ text = "󰺿"
 left = "exec noctalia msg panel-toggle noctalia/notes:panel"
 
 [widget.clock]
-format = "{:%H:%M}"
+format = "{:%-I:%M}"
 
 [widget.bar]
 type = "prponkshe/umbriel-displays:bar"
