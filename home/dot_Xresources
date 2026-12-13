@@ -20,6 +20,7 @@ XTerm*utf8Title: true
 ! Ctrl + plus/minus/0 zoom, same muscle memory as kitty and ghostty.
 ! #override is required: with #augment the generic key binding wins first.
 XTerm*vt100.translations: #override \
+    <Key>BackSpace: string(0x7f) \n\
     Ctrl <Key> plus: larger-vt-font() \n\
     Ctrl <Key> equal: larger-vt-font() \n\
     Ctrl <Key> underscore: smaller-vt-font() \n\
@@ -58,6 +59,12 @@ XTerm*highlightTextColor: #e0def4
 XTerm*metaSendsEscape: true
 XTerm*altSendsEscape: true
 XTerm*eightBitInput: false
+
+! Editing keys like kitty/ghostty: Backspace sends DEL (bound in the
+! translations above; xterm default sends ^H, which shells and Neovim do
+! not read as erase) and Delete sends ESC [ 3 ~ (deleteIsDEL governs the
+! Delete key only).
+XTerm*deleteIsDEL: false
 
 ! Smooth scrolling like the GPU terminals.
 XTerm*scrollTtyOutput: false

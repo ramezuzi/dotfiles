@@ -30,6 +30,17 @@ running_on_display "polybar.*dwm/polybar.ini" || \
 running_on_display "dwm/scripts/hotcorner.sh" || \
   "$DWM_DIR/scripts/hotcorner.sh" &
 
+# Tap-to-click on the touchpad (libinput defaults to off under X11). The
+# ELAN touchpad registers as several devices; enable it on whichever one
+# exposes the Tapping property.
+if command -v xinput >/dev/null 2>&1; then
+  for id in $(xinput list --id-only 2>/dev/null); do
+    if xinput list-props "$id" 2>/dev/null | grep -q "libinput Tapping Enabled"; then
+      xinput set-prop "$id" "libinput Tapping Enabled" 1 2>/dev/null || true
+    fi
+  done
+fi
+
 # Use the last wallpaper chosen in the bar menu, else the first image in
 # ~/Pictures/Wallpapers, else a solid black root window.
 wallpaper=
