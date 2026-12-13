@@ -28,7 +28,7 @@ XTerm*vt100.translations: #override \
     Ctrl <Key> parenright: set-vt-font(d)
 
 ! Same font and size as kitty/ghostty (font_size 12).
-XTerm*faceName: JetBrainsMonoNL Nerd Font
+XTerm*faceName: JetBrainsMono Nerd Font Mono
 XTerm*faceSize: 12
 XTerm*faceNameDoublesize: Noto Sans Mono
 

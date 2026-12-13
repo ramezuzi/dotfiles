@@ -8,7 +8,7 @@
 /* 20px at the X11 session's 120 DPI = the old 12pt size, and matches
  * kitty/xterm on this display. pixelsize is used so zoom can shift every
  * fallback font by the same number of pixels. */
-static char *font = "JetBrainsMonoNL Nerd Font:pixelsize=20:antialias=true:autohint=false";
+static char *font = "JetBrainsMono Nerd Font Mono:pixelsize=20:antialias=true:autohint=false";
 /* Spare fonts */
 static char *font2[] = {
 	"Symbols Nerd Font Mono:pixelsize=20:antialias=true:autohint=false",
