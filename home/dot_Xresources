@@ -1,4 +1,4 @@
-! X11 terminal profile: mirrors kitty/ghostty (vague palette, JetBrains Mono NL,
+! X11 terminal profile: mirrors kitty/ghostty (Rose Pine Main, JetBrains Mono NL,
 ! block cursor, 10 px padding, 10k scrollback).
 ! Loaded by ~/.config/dwm/xinitrc through xrdb -merge.
 
@@ -51,8 +51,8 @@ XTerm*bellVolume: 0
 XTerm*selectToClipboard: true
 XTerm*highlightSelection: true
 XTerm*trimSelection: true
-XTerm*highlightColor: #252530
-XTerm*highlightTextColor: #cdcdcd
+XTerm*highlightColor: #2a2837
+XTerm*highlightTextColor: #e0def4
 
 ! Kitty/ghostty send Escape for Alt/Meta combinations.
 XTerm*metaSendsEscape: true
@@ -70,28 +70,28 @@ XTerm*fastScroll: true
 XTerm*loginShell: false
 XTerm*iconName: xterm
 
-! vague palette (same values as kitty/themes/vague.conf).
-XTerm*foreground: #c4b99f
-XTerm*background: #160B03
-XTerm*cursorColor: #c4b99f
-XTerm*pointerColor: #c4b99f
-XTerm*colorBD: #c4b99f
-XTerm*colorUL: #c4b99f
-XTerm*colorRV: #160B03
+! Rose Pine Main palette (same values as kitty/themes/rosepine-custom.conf).
+XTerm*foreground: #e0def4
+XTerm*background: #000000
+XTerm*cursorColor: #e0def4
+XTerm*pointerColor: #e0def4
+XTerm*colorBD: #e0def4
+XTerm*colorUL: #e0def4
+XTerm*colorRV: #000000
 
-XTerm*color0: #252530
-XTerm*color1: #d8647e
-XTerm*color2: #7fa563
-XTerm*color3: #f3be7c
-XTerm*color4: #6e94b2
-XTerm*color5: #bb9dbd
-XTerm*color6: #aeaed1
-XTerm*color7: #cdcdcd
-XTerm*color8: #606079
-XTerm*color9: #e08398
-XTerm*color10: #99b782
-XTerm*color11: #f5cb96
-XTerm*color12: #8ba9c1
-XTerm*color13: #c9b1ca
-XTerm*color14: #bebeda
-XTerm*color15: #d7d7d7
+XTerm*color0: #26233a
+XTerm*color1: #eb6f92
+XTerm*color2: #9ccfd8
+XTerm*color3: #f6c177
+XTerm*color4: #31748f
+XTerm*color5: #c4a7e7
+XTerm*color6: #ebbcba
+XTerm*color7: #e0def4
+XTerm*color8: #6e6a86
+XTerm*color9: #eb6f92
+XTerm*color10: #9ccfd8
+XTerm*color11: #f6c177
+XTerm*color12: #31748f
+XTerm*color13: #c4a7e7
+XTerm*color14: #ebbcba
+XTerm*color15: #e0def4

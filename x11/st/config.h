@@ -107,33 +107,33 @@ float alpha = 0.99;
 
 /* Terminal colors (16 first used in escape sequence) */
 static const char *colorname[] = {
-	/* vague: 8 normal colors */
-	"#252530",
-	"#d8647e",
-	"#7fa563",
-	"#f3be7c",
-	"#6e94b2",
-	"#bb9dbd",
-	"#aeaed1",
-	"#cdcdcd",
+	/* Rose Pine Main: 8 normal colors */
+	"#26233a",
+	"#eb6f92",
+	"#9ccfd8",
+	"#f6c177",
+	"#31748f",
+	"#c4a7e7",
+	"#ebbcba",
+	"#e0def4",
 
-	/* vague: 8 bright colors */
-	"#606079",
-	"#e08398",
-	"#99b782",
-	"#f5cb96",
-	"#8ba9c1",
-	"#c9b1ca",
-	"#bebeda",
-	"#d7d7d7",
+	/* Rose Pine Main: 8 bright colors */
+	"#6e6a86",
+	"#eb6f92",
+	"#9ccfd8",
+	"#f6c177",
+	"#31748f",
+	"#c4a7e7",
+	"#ebbcba",
+	"#e0def4",
 
 	[255] = 0,
 
 	/* cursor, reverse cursor, default foreground, default background */
-	"#c4b99f",
-	"#160B03",
-	"#c4b99f",
-	"#160B03",
+	"#e0def4",
+	"#000000",
+	"#e0def4",
+	"#000000",
 };
 
 
