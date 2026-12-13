@@ -43,6 +43,18 @@ the login manager and `umbriel.desktop` is its Wayland session entry. The two
 portals provide the desktop portal stack; `ddcutil` and `brightnessctl` back
 brightness keys for external and internal displays.
 
+### X11 / DWM session
+xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
+xorg-setxkbmap xorg-xrandr xorg-server-xephyr
+libx11 libxinerama libxft freetype2 fontconfig harfbuzz pkgconf
+xterm polybar picom rofi dunst feh nautilus i3lock
+xdotool wmctrl playerctl pavucontrol htop
+
+`dwm` and `st` are not packages. `install.sh` builds the vendored, patched
+sources in `x11/dwm` and `x11/st`, installing them to `~/.local/bin` together
+with st's terminfo entry and desktop file. `xorg-server-xephyr` powers the
+nested `~/.config/dwm/test-xephyr.sh` test session.
+
 ## AUR (installed with paru)
 
 paru itself is bootstrapped by install.sh from `paru-bin`, so no AUR helper
@@ -90,19 +102,19 @@ sof-firmware intel-media-driver libva-intel-driver libvpl vpl-gpu-rt
 vulkan-intel vulkan-nouveau vulkan-radeon
 xf86-video-amdgpu xf86-video-ati xf86-video-nouveau ufw
 
-### Other desktop / window managers (not used by this setup)
-The Umbriel + Noctalia + Luciole stack is installed by `install.sh` (see the
-sections above). These alternatives are present on some machines but are not
-managed here:
+### Other desktop and window-management tools (not used by this setup)
+The Umbriel + Noctalia + Luciole stack and the DWM/X11 session are installed
+by `install.sh` (see the sections above). These alternatives are present on
+some machines but are not managed here:
 
-awesome awww cava cliphist dmenu dolphin dunst feh foot fuzzel grim
+awesome awww cava cliphist dmenu dolphin fuzzel grim
 gpu-screen-recorder hypridle hyprland hyprlock hyprsunset i3-wm i3blocks
-i3lock i3status lightdm lightdm-gtk-greeter mako mangowm matugen mpvpaper
-niri pavucontrol quickshell rofi shader-slang slock slurp sway swaybg
-swayidle swaylock wmenu wofi wlr-randr xorg-xinit xorg-xlsclients xorg-xrandr
+i3status lightdm lightdm-gtk-greeter mako mangowm matugen mpvpaper
+niri quickshell shader-slang slock slurp sway swaybg
+swayidle swaylock wmenu wofi wlr-randr xorg-xlsclients
 xorg-xwayland xwayland-satellite qt5-wayland qt6-wayland polkit-kde-agent
 power-profiles-daemon xdg-desktop-portal-gnome xdg-desktop-portal-hyprland
-uwsm xsel xss-lock xterm zenity libnotify
+uwsm xsel xss-lock zenity libnotify
 
 ### Extra fonts
 gnu-free-fonts terminus-font ttf-dejavu ttf-liberation
@@ -110,7 +122,7 @@ gnu-free-fonts terminus-font ttf-dejavu ttf-liberation
 ### Browsers, cursors, work tools, misc
 helium-browser-bin zen-browser-bin bibata-cursor-git
 authentik-agent-bin authentik-cli-bin authentik-sysd-bin
-htop nano qrencode vim
+nano qrencode vim
 
 ## No-sudo fallback
 

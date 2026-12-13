@@ -69,6 +69,12 @@ PACMAN_PKGS=(
   # (the compositor and file manager themselves are AUR packages below)
   noctalia ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
   ddcutil brightnessctl
+  # X11/DWM session (dwm and st are built from x11/ by this script)
+  xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
+  xorg-setxkbmap xorg-xrandr xorg-server-xephyr
+  libx11 libxinerama libxft freetype2 fontconfig harfbuzz pkgconf
+  xterm polybar picom rofi dunst feh nautilus i3lock
+  xdotool wmctrl playerctl pavucontrol htop
 )
 
 # AUR packages used by the configs (plus paru itself, bootstrapped below).
@@ -139,7 +145,8 @@ mkdir -p \
   "$HOME/.local/share/tmux/plugins" \
   "$HOME/.config" "$HOME/.config/systemd/user" \
   "$HOME/.config/umbriel" \
-  "$HOME/Music" "$HOME/Projects" "$HOME/dev" "$HOME/Documents"
+  "$HOME/Music" "$HOME/Projects" "$HOME/dev" "$HOME/Documents" \
+  "$HOME/Pictures/Wallpapers"
 
 log "Installing Oh My Zsh (if missing)"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
@@ -192,6 +199,8 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
     "$HOME/.config/zsh"
     "$HOME/.config/noctalia" "$HOME/.config/umbriel" "$HOME/.config/luciole"
+    "$HOME/.config/dwm" "$HOME/.config/rofi"
+    "$HOME/.Xresources" "$HOME/.xinitrc"
     "$HOME/.config/systemd/user/mpd.service"
     "$HOME/scripts"
   )
@@ -247,6 +256,44 @@ EOF
     "$REPO_DIR"
 fi
 
+# ------------------------------------------------------------ X11 / DWM ----
+# dwm and st are vendored under x11/ (patches already applied). Build them
+# into ~/.local so the DWM session can find them on PATH. Build artifacts are
+# cleaned afterwards so the checkout stays clean.
+if [ -d "$REPO_DIR/x11" ]; then
+  if ! command -v make >/dev/null 2>&1; then
+    warn "make is missing; skipping the X11/DWM build"
+  else
+    for component in dwm st; do
+      src="$REPO_DIR/x11/$component"
+      if [ ! -d "$src" ]; then
+        warn "Missing X11 source tree: $src"
+        continue
+      fi
+      log "Building and installing $component (X11)"
+      make -C "$src" clean >/dev/null 2>&1 || true
+      if make -C "$src"; then
+        case "$component" in
+          dwm)
+            install -Dm755 "$src/dwm" "$HOME/.local/bin/dwm"
+            ;;
+          st)
+            install -Dm755 "$src/st" "$HOME/.local/bin/st"
+            install -Dm644 "$src/st.desktop" \
+              "$HOME/.local/share/applications/st.desktop"
+            ( cd "$src" && tic -sx st.info ) \
+              || warn "Could not install the st terminfo entry"
+            ;;
+        esac
+      else
+        warn "Could not build $component"
+        warn "Install the X11 build dependencies, then rerun ./install.sh"
+      fi
+      make -C "$src" clean >/dev/null 2>&1 || true
+    done
+  fi
+fi
+
 # --------------------------------------------------------------- tmux -------
 if [ -x "$HOME/.local/share/tmux/plugins/tpm/bin/install_plugins" ]; then
   log "Installing tmux plugins with tpm"
@@ -300,10 +347,20 @@ This is a complete Wayland desktop: Umbriel is the compositor, Noctalia is
 the shell (bar, panels, notifications), and Luciole is the file manager.
 Log in through ly and choose the Umbriel session.
 
+An optional X11 session is installed too. Choose xinitrc in the ly session
+list to start DWM, the X11 counterpart of the same desktop: Polybar, Rofi,
+Dunst, Picom and Nautilus replace the Wayland-only shell, and st/xterm match
+kitty's palette, font size and zoom keys. Super+Shift+Return opens st and
+Super+Ctrl+Return opens xterm.
+
 Desktop configs live in:
   ~/.config/umbriel/     compositor (config.toml includes modules/*.toml)
   ~/.config/noctalia/    shell and bar
   ~/.config/luciole/     file manager base settings
+  ~/.config/dwm/         X11 session, Polybar and helper scripts
+
+DWM and st are built from the vendored sources in x11/ (see
+~/.config/dwm/README.md for bindings and the build commands).
 
 This repository targets Arch Linux only; there are no macOS configs in it.
 EOF

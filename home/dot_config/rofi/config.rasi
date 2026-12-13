@@ -1,0 +1,45 @@
+/* Monochrome Rofi matching the Noctalia bar. */
+* {
+    background-color: transparent;
+    text-color: #c8c8c8;
+    font: "JetBrainsMono Nerd Font Bold 10";
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+}
+
+window {
+    width: 640px;
+    background-color: #000000;
+    border: 1px;
+    border-color: #333333;
+    padding: 12px;
+    location: center;
+}
+
+mainbox { spacing: 8px; }
+inputbar { padding: 6px; spacing: 8px; }
+prompt { color: #707070; }
+entry { placeholder-color: #707070; }
+listview { lines: 12; spacing: 2px; background-color: #000000; }
+element { padding: 4px; background-color: #000000; text-color: #c8c8c8; }
+element normal.normal { background-color: #000000; text-color: #c8c8c8; }
+element normal.active { background-color: #000000; text-color: #c8c8c8; }
+element alternate.normal { background-color: #000000; text-color: #c8c8c8; }
+element alternate.active { background-color: #000000; text-color: #c8c8c8; }
+element selected.normal {
+    background-color: #1a1a1a;
+    text-color: #ffffff;
+}
+element selected.active {
+    background-color: #1a1a1a;
+    text-color: #ffffff;
+}
+element selected.urgent {
+    background-color: #1a1a1a;
+    text-color: #ffffff;
+}
+element-icon { size: 20px; }
+element-text { vertical-align: 0.5; }
+message { padding: 4px; }

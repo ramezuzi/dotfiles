@@ -1,0 +1,42 @@
+#!/bin/sh
+# Start the DWM/X11 session (Umbriel + Noctalia counterpart).
+# Installed to ~/.config/dwm/xinitrc; also used by ly's xinitrc entry.
+
+# ~/.local/bin holds dwm and st built by install.sh. Keep the old
+# ~/.config/dwm/bin on PATH so an existing machine keeps working before the
+# system X11 packages are installed.
+export PATH="$HOME/.local/bin:$HOME/.config/dwm/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin${PATH:+:$PATH}"
+
+# Subpixel antialiasing + full hinting for cairo/fontconfig clients
+# (Polybar, Dunst, GTK). Scoped to this session so Wayland is untouched.
+export FONTCONFIG_FILE="$HOME/.config/dwm/fontconfig.conf"
+
+# This is an X11 session, including when nested under a Wayland desktop.
+unset WAYLAND_DISPLAY WAYLAND_SOCKET
+export XDG_SESSION_TYPE=x11
+export XDG_CURRENT_DESKTOP=DWM
+export XDG_SESSION_DESKTOP=DWM
+export DESKTOP_SESSION=dwm
+
+# Keep one client connected while startup tools run. Otherwise a default X
+# server resets when the last client disconnects, clearing RESOURCE_MANAGER.
+if command -v xprop >/dev/null 2>&1; then
+  xprop -root -spy >/dev/null 2>&1 &
+fi
+
+if [ -f "$HOME/.Xresources" ]; then
+  xrdb -merge "$HOME/.Xresources" || printf 'xrdb: could not load ~/.Xresources\n' >&2
+fi
+
+# Same keyboard and repeat behavior as Umbriel.
+setxkbmap us -variant colemak_dh_ortho -option caps:escape
+xset r rate 200 25
+xsetroot -cursor_name left_ptr
+
+"$HOME/.config/dwm/autostart.sh" &
+
+if ! command -v dwm >/dev/null 2>&1; then
+  printf 'dwm not found. Run ./install.sh from the dotfiles repo.\n' >&2
+  exit 1
+fi
+exec dwm

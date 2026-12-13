@@ -1,0 +1,4 @@
+#!/bin/sh
+# ly "xinitrc" session entry: start the DWM X11 desktop.
+# ly provides DISPLAY and the X server; this hands off to the full session.
+exec "$HOME/.config/dwm/xinitrc"

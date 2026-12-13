@@ -1,0 +1,97 @@
+! X11 terminal profile: mirrors kitty/ghostty (vague palette, JetBrains Mono NL,
+! block cursor, 10 px padding, 10k scrollback).
+! Loaded by ~/.config/dwm/xinitrc through xrdb -merge.
+
+! The panel is 141 DPI, but the Wayland session runs at 125% (120 DPI).
+! Pinning Xft to 120 DPI keeps X11 and Wayland text the same physical size
+! and makes kitty, xterm and st all rasterize 12pt at 20px.
+Xft.dpi: 120
+Xft.antialias: true
+Xft.hinting: true
+Xft.hintstyle: hintfull
+Xft.rgba: rgb
+Xft.lcdfilter: lcddefault
+
+XTerm*termName: xterm-256color
+XTerm*locale: true
+XTerm*utf8: 2
+XTerm*utf8Title: true
+
+! Ctrl + plus/minus/0 zoom, same muscle memory as kitty and ghostty.
+! #override is required: with #augment the generic key binding wins first.
+XTerm*vt100.translations: #override \
+    Ctrl <Key> plus: larger-vt-font() \n\
+    Ctrl <Key> equal: larger-vt-font() \n\
+    Ctrl <Key> underscore: smaller-vt-font() \n\
+    Ctrl <Key> minus: smaller-vt-font() \n\
+    Ctrl <Key> 0: set-vt-font(d) \n\
+    Ctrl <Key> parenright: set-vt-font(d)
+
+! Same font and size as kitty/ghostty (font_size 12).
+XTerm*faceName: JetBrainsMonoNL Nerd Font
+XTerm*faceSize: 12
+XTerm*faceNameDoublesize: Noto Sans Mono
+
+! Kitty/ghostty window-padding = 10.
+XTerm*internalBorder: 10
+XTerm*scrollBar: false
+XTerm*rightScrollBar: false
+XTerm*saveLines: 10000
+
+! Block cursor, no blinking.
+XTerm*cursorBlink: false
+
+! No bell, matching enable_audio_bell = no.
+XTerm*visualBell: false
+XTerm*warningBell: false
+XTerm*marginBell: false
+XTerm*bellVolume: 0
+
+! Kitty: copy_on_select = clipboard, mouse selection to CLIPBOARD.
+XTerm*selectToClipboard: true
+XTerm*highlightSelection: true
+XTerm*trimSelection: true
+XTerm*highlightColor: #252530
+XTerm*highlightTextColor: #cdcdcd
+
+! Kitty/ghostty send Escape for Alt/Meta combinations.
+XTerm*metaSendsEscape: true
+XTerm*altSendsEscape: true
+XTerm*eightBitInput: false
+
+! Smooth scrolling like the GPU terminals.
+XTerm*scrollTtyOutput: false
+XTerm*scrollKey: true
+XTerm*alternateScroll: true
+XTerm*jumpScroll: true
+XTerm*multiScroll: true
+XTerm*fastScroll: true
+
+XTerm*loginShell: false
+XTerm*iconName: xterm
+
+! vague palette (same values as kitty/themes/vague.conf).
+XTerm*foreground: #c4b99f
+XTerm*background: #160B03
+XTerm*cursorColor: #c4b99f
+XTerm*pointerColor: #c4b99f
+XTerm*colorBD: #c4b99f
+XTerm*colorUL: #c4b99f
+XTerm*colorRV: #160B03
+
+XTerm*color0: #252530
+XTerm*color1: #d8647e
+XTerm*color2: #7fa563
+XTerm*color3: #f3be7c
+XTerm*color4: #6e94b2
+XTerm*color5: #bb9dbd
+XTerm*color6: #aeaed1
+XTerm*color7: #cdcdcd
+XTerm*color8: #606079
+XTerm*color9: #e08398
+XTerm*color10: #99b782
+XTerm*color11: #f5cb96
+XTerm*color12: #8ba9c1
+XTerm*color13: #c9b1ca
+XTerm*color14: #bebeda
+XTerm*color15: #d7d7d7
