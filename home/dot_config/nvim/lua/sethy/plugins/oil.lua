@@ -1,3 +1,16 @@
+-- Use one plain folder glyph for every directory. mini.icons otherwise
+-- returns per-name badge glyphs (.cache = folder+clock, .config =
+-- folder+gear, .local = open folder, ...); at terminal sizes the badges
+-- make the icons look clipped/notched. Files keep their mini.icons glyphs.
+local mini_icons = require("mini.icons")
+local mini_get = mini_icons.get
+mini_icons.get = function(category, name, ...)
+    if category == "directory" then
+        return "󰉋", "MiniIconsAzure"
+    end
+    return mini_get(category, name, ...)
+end
+
 require("oil").setup({
     default_file_explorer = true, -- start up nvim with oil instead of netrw
     columns = {
