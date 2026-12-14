@@ -7,12 +7,14 @@
  */
 /* 20px at the X11 session's 120 DPI = the old 12pt size, and matches
  * kitty/xterm on this display. pixelsize is used so zoom can shift every
- * fallback font by the same number of pixels. */
-static char *font = "JetBrainsMonoNL Nerd Font:pixelsize=20:antialias=true:autohint=false";
-/* Spare fonts */
+ * fallback font by the same number of pixels. The Mono variant keeps each
+ * Nerd Font icon inside one cell; SemiBold gives the heavier, sharper look. */
+static char *font = "JetBrainsMonoNL Nerd Font Mono:pixelsize=20:weight=semibold:antialias=true:autohint=false";
+/* Spare fonts. Noto first so arrows (⇡⇣⇕) and other BMP symbols use a
+ * normal-width face; the primary font already supplies every Nerd icon. */
 static char *font2[] = {
-	"Symbols Nerd Font Mono:pixelsize=20:antialias=true:autohint=false",
 	"Noto Sans Mono:pixelsize=20:antialias=true:autohint=false",
+	"Symbols Nerd Font Mono:pixelsize=20:antialias=true:autohint=false",
 };
 
 static int borderpx = 10;

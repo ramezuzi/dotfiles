@@ -3,7 +3,7 @@
 config-file = ~/.config/ghostty/themes/rosepine-custom
 background-opacity = 0.99
 
-font-family = JetBrainsMonoNL Nerd Font
+font-family = JetBrainsMonoNL Nerd Font Mono
 font-size = 12
 font-feature = -liga,-calt,-dlig
 cursor-style = block

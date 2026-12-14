@@ -7,7 +7,7 @@
 # system X11 packages are installed.
 export PATH="$HOME/.local/bin:$HOME/.config/dwm/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin${PATH:+:$PATH}"
 
-# Grayscale antialiasing + full hinting for cairo/fontconfig clients
+# Subpixel antialiasing + full hinting for cairo/fontconfig clients
 # (Polybar, Dunst, GTK). Scoped to this session so Wayland is untouched.
 export FONTCONFIG_FILE="$HOME/.config/dwm/fontconfig.conf"
 

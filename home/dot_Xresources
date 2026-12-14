@@ -9,10 +9,9 @@ Xft.dpi: 120
 Xft.antialias: true
 Xft.hinting: true
 Xft.hintstyle: hintfull
-! Grayscale AA, like kitty/ghostty. Subpixel RGB gave the X11 clients visible
-! orange/cyan fringes that read as blurry next to the Wayland session.
-Xft.rgba: none
-Xft.lcdfilter: none
+! Subpixel rendering keeps stems crisp on the panel; grayscale looked soft.
+Xft.rgba: rgb
+Xft.lcdfilter: lcddefault
 
 XTerm*termName: xterm-256color
 XTerm*locale: true
@@ -30,8 +29,11 @@ XTerm*vt100.translations: #override \
     Ctrl <Key> 0: set-vt-font(d) \n\
     Ctrl <Key> parenright: set-vt-font(d)
 
-! Same font and size as kitty/ghostty (font_size 12).
-XTerm*faceName: JetBrainsMonoNL Nerd Font
+! Same font and size as kitty/ghostty (font_size 12). The Mono variant keeps
+! every Nerd Font icon inside one cell; the regular variant is up to 1.0 em
+! wide and terminals clip it in half. SemiBold makes text heavier and sharper
+! without changing the cell size.
+XTerm*faceName: JetBrainsMonoNL Nerd Font Mono:weight=semibold
 XTerm*faceSize: 12
 XTerm*faceNameDoublesize: Noto Sans Mono
 
