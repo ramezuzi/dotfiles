@@ -9,8 +9,10 @@ Xft.dpi: 120
 Xft.antialias: true
 Xft.hinting: true
 Xft.hintstyle: hintfull
-Xft.rgba: rgb
-Xft.lcdfilter: lcddefault
+! Grayscale AA, like kitty/ghostty. Subpixel RGB gave the X11 clients visible
+! orange/cyan fringes that read as blurry next to the Wayland session.
+Xft.rgba: none
+Xft.lcdfilter: none
 
 XTerm*termName: xterm-256color
 XTerm*locale: true
@@ -29,7 +31,7 @@ XTerm*vt100.translations: #override \
     Ctrl <Key> parenright: set-vt-font(d)
 
 ! Same font and size as kitty/ghostty (font_size 12).
-XTerm*faceName: JetBrainsMono Nerd Font Mono
+XTerm*faceName: JetBrainsMonoNL Nerd Font
 XTerm*faceSize: 12
 XTerm*faceNameDoublesize: Noto Sans Mono
 
