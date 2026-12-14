@@ -3,8 +3,7 @@
 ! Loaded by ~/.config/dwm/xinitrc through xrdb -merge.
 
 ! The panel is 141 DPI, but the Wayland session runs at 125% (120 DPI).
-! Pinning Xft to 120 DPI keeps X11 and Wayland text the same physical size
-! and makes kitty, xterm and st all rasterize 12pt at 20px.
+! Pinning Xft to 120 DPI keeps X11 and Wayland text the same physical size.
 Xft.dpi: 120
 Xft.antialias: true
 Xft.hinting: true
@@ -29,12 +28,13 @@ XTerm*vt100.translations: #override \
     Ctrl <Key> 0: set-vt-font(d) \n\
     Ctrl <Key> parenright: set-vt-font(d)
 
-! Same font and size as kitty/ghostty (font_size 12). The Mono variant keeps
-! every Nerd Font icon inside one cell; the regular variant is up to 1.0 em
-! wide and terminals clip it in half. SemiBold makes text heavier and sharper
-! without changing the cell size.
-XTerm*faceName: JetBrainsMonoNL Nerd Font Mono:weight=semibold
-XTerm*faceSize: 12
+! JetBrains Mono NL, Mono-icon variant: private-use icons are exactly one
+! cell wide, so they render complete instead of being clipped in half.
+! Bold is a real face (not synthetic), so stems stay solid at every zoom.
+! 16pt at 120 DPI = ~27px, a 16px cell: icons are legible and the glyphs are
+! big enough that hintfull + subpixel RGB stays crisp.
+XTerm*faceName: JetBrainsMonoNL Nerd Font Mono:weight=bold
+XTerm*faceSize: 16
 XTerm*faceNameDoublesize: Noto Sans Mono
 
 ! Kitty/ghostty window-padding = 10.

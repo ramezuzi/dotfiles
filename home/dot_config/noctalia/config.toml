@@ -10,7 +10,7 @@ custom_palette = "Black"
 pure_black_dark = true
 
 [shell]
-font_family = "JetBrainsMono Nerd Font"
+font_family = "JetBrainsMonoNL Nerd Font Mono"
 app_icon_color = "#c8c8c8"
 polkit_colorize_icons = false
 screen_time_colorize_icons = false
@@ -52,7 +52,7 @@ show_tooltip = false
 scale = 0.75
 font_scale = 1.0
 font_weight = 750
-font_family = "JetBrainsMono Nerd Font"
+font_family = "JetBrainsMonoNL Nerd Font Mono"
 color = "#c8c8c8"
 icon_color = "#c8c8c8"
 capsule = false

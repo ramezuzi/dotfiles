@@ -2,7 +2,7 @@ local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
 -- appearance
-config.font = wezterm.font("JetBrainsMonoNL Nerd Font Mono", { weight = "SemiBold" })
+config.font = wezterm.font("JetBrainsMonoNL Nerd Font Mono", { weight = "Bold" })
 config.font_size = 17
 config.color_scheme = "rose-pine"
 config.window_background_opacity = 0.5

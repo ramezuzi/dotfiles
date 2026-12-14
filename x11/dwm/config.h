@@ -19,8 +19,8 @@ static const unsigned int snap      = 8;        /* snap pixel */
 static const int showbar            = 1;        /* reserves 28px for Polybar */
 static const int topbar             = 1;        /* bar at the top */
 static const int barheight          = 28;       /* matches the Noctalia bar */
-static const char *fonts[]          = { "JetBrainsMono Nerd Font:style=Bold:size=10" };
-static const char dmenufont[]       = "JetBrainsMono Nerd Font:style=Bold:size=10";
+static const char *fonts[]          = { "JetBrainsMonoNL Nerd Font Mono:style=Bold:size=10" };
+static const char dmenufont[]       = "JetBrainsMonoNL Nerd Font Mono:style=Bold:size=10";
 static const char col_black[]       = "#000000";
 static const char col_text[]        = "#c8c8c8";
 static const char col_inactive[]    = "#707070";

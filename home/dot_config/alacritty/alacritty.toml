@@ -20,7 +20,7 @@ hide_when_typing = true
 
 [font]
 normal.family = "JetBrainsMonoNL Nerd Font Mono"
-normal.style = "SemiBold"
+normal.style = "Bold"
 
 size = 16
 
