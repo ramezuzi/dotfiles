@@ -349,9 +349,9 @@ Log in through ly and choose the Umbriel session.
 
 An optional X11 session is installed too. Choose xinitrc in the ly session
 list to start DWM, the X11 counterpart of the same desktop: Polybar, Rofi,
-Dunst, Picom and Nautilus replace the Wayland-only shell, and st/xterm match
-kitty's palette, font size and zoom keys. Super+Shift+Return opens st and
-Super+Ctrl+Return opens xterm.
+Dunst, Picom and Nautilus replace the Wayland-only shell, and st/xterm use
+kitty's palette and zoom keys with a larger 20pt face. Super+Shift+Return
+opens st and Super+Ctrl+Return opens xterm.
 
 Desktop configs live in:
   ~/.config/umbriel/     compositor (config.toml includes modules/*.toml)

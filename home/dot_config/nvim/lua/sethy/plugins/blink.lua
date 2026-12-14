@@ -2,7 +2,7 @@ require("blink.cmp").setup({
     fuzzy = {
         -- Use the Rust matcher when the installer has built it; otherwise
         -- blink falls back to its Lua implementation without breaking.
-        implementation = "prefer_rust",
+        implementation = "rust",
     },
     -- keymaps 
     keymap = { preset = "default" },
@@ -16,8 +16,8 @@ require("blink.cmp").setup({
             auto_show = true, -- show function signature / docs 
         },
         ghost_text = {
-            enabled = false,
-            show_with_menu = false,
+            enabled = true,
+            show_with_menu = true,
         },
     },
 

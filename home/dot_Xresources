@@ -31,10 +31,11 @@ XTerm*vt100.translations: #override \
 ! JetBrains Mono NL, Mono-icon variant: private-use icons are exactly one
 ! cell wide, so they render complete instead of being clipped in half.
 ! Bold is a real face (not synthetic), so stems stay solid at every zoom.
-! 16pt at 120 DPI = ~27px, a 16px cell: icons are legible and the glyphs are
-! big enough that hintfull + subpixel RGB stays crisp.
+! Terminal icons can never be wider than one character cell, so the only way
+! to make them bigger is a bigger font. 20pt at 120 DPI = ~33px with a 20px
+! cell, which is the largest size that still leaves ~23 rows on this panel.
 XTerm*faceName: JetBrainsMonoNL Nerd Font Mono:weight=bold
-XTerm*faceSize: 16
+XTerm*faceSize: 20
 XTerm*faceNameDoublesize: Noto Sans Mono
 
 ! Kitty/ghostty window-padding = 10.
