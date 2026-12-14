@@ -21,6 +21,6 @@ wmctrl -l -x 2>/dev/null | while read -r id desktop class host title; do
   esac
 
   # Polybar action tags make each icon focus its own window.
-  printf '%%{A1:xdotool windowactivate %s:}%s%%{A} ' "$id" "$icon"
+  printf '%%{A1:xdotool windowactivate %s:}%%{T2}%s%%{T-}%%{A} ' "$id" "$icon"
 done
 printf '\n'

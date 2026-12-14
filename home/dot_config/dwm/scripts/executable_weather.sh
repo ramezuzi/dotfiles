@@ -26,5 +26,5 @@ case "$condition" in
   *)                           icon=󰖔 ;;
 esac
 
-[ -n "$temperature" ] && printf '%s %s\n' "$icon" "$temperature" > "$cache"
+[ -n "$temperature" ] && printf '%s %s\n' "%{T2}${icon}%{T-}" "$temperature" > "$cache"
 [ -f "$cache" ] && cat "$cache"
