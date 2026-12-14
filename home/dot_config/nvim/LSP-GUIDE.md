@@ -17,7 +17,9 @@ Examples:
 
 You do not need to start anything manually. Open a supported file and the
 correct server starts automatically. A short `server is ready` notification
-appears once; repeated progress popups are disabled.
+appears once at the bottom while the server loads, then finishes. Opening
+more buffers or typing does not repeat it, and servers that never report
+progress get a single `is ready` notice instead.
 
 ## The pieces (they are different)
 

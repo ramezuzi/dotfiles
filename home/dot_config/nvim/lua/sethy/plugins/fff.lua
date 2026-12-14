@@ -48,9 +48,13 @@ require("fff").setup({
 
     git = { status_text_color = true },
 
+    -- normal must be NormalFloat (the popup surface), not Normal: this
+    -- theme sets Normal bg to none for a transparent editor, so "Normal"
+    -- made the picker show the terminal's black background instead of
+    -- matching Pmenu, FloatBorder and every other floating window.
     hl = {
         border = "FloatBorder",
-        normal = "Normal",
+        normal = "NormalFloat",
         cursor = "CursorLine",
         matched = "IncSearch",
         title = "Title",

@@ -76,9 +76,11 @@ require("mini.splitjoin").setup({
 vim.keymap.set({ "n", "x" }, "sj", function() require("mini.splitjoin").join() end, { desc = "Join arguments" })
 vim.keymap.set({ "n", "x" }, "sk", function() require("mini.splitjoin").split() end, { desc = "Split arguments" })
 
--- NOTE: mini notify
+-- NOTE: mini notify (owns vim.notify, bottom-right)
 require("mini.notify").setup({
-    -- Disable repeated "server: (100%)" popups on every buffer change.
+    -- Native per-buffer/per-token progress popups stay off. The once-only
+    -- load notification lives in lsp/lspconfig.lua: one popup per server
+    -- load, updated in place, never repeated per buffer or while typing.
     lsp_progress = {
         enable = false,
     },
