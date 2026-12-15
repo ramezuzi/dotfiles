@@ -103,6 +103,7 @@ void resettitle(void);
 
 void selclear(void);
 void selinit(void);
+int selready(void);
 void selstart(int, int, int);
 void selextend(int, int, int, int);
 int selected(int, int);

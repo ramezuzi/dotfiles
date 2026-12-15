@@ -66,6 +66,19 @@ center. `mod` is Super.
 | `Super+Tab`, `Super+Ctrl+Space` | previous workspace |
 | volume/brightness/media Fn keys | OSD or playerctl |
 
+## Terminal selection and clipboard (st and xterm)
+
+- Select with the mouse to copy immediately to `PRIMARY` and `CLIPBOARD`.
+- `Ctrl+Shift+C` copies and `Ctrl+Shift+V` pastes `CLIPBOARD`, like kitty,
+  Ghostty and Alacritty. `Ctrl+Insert` also copies in xterm.
+- `Shift+Insert` pastes (CLIPBOARD in xterm, PRIMARY in st); middle-click
+  pastes `PRIMARY`.
+- In st, selections extend through the 10,000-line scrollback: keep the
+  button held and use the wheel/`Shift+PageUp`/`Shift+PageDown`, or hold
+  the pointer above/below the window to auto-scroll. A selection is no
+  longer cleared just because it scrolls out of view.
+- Backspace sends `DEL` (`^?`) in both; `Ctrl` + `+`/`-`/`0` zooms.
+
 ## Menus
 
 `menu.sh` takes a section name; every submenu has **Back**. The main menu is a

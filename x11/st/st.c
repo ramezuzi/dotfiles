@@ -213,6 +213,10 @@ static void drawregion(int, int, int, int);
 
 static void selnormalize(void);
 static void selscroll(int, int);
+static void selscrollback(int);
+static void selclamp(void);
+static int selminrow(void);
+static int selmaxrow(void);
 static void selsnap(int *, int *, int);
 
 static size_t utf8decode(const char *, Rune *, size_t);
@@ -412,6 +416,12 @@ selinit(void)
 }
 
 int
+selready(void)
+{
+	return sel.mode == SEL_READY && sel.ob.x != -1;
+}
+
+int
 tlinelen(int y)
 {
 	int i = term.col;
@@ -471,10 +481,33 @@ selextend(int col, int row, int type, int done)
 	sel.mode = done ? SEL_IDLE : SEL_READY;
 }
 
+/*
+ * Selection rows use the same coordinate space as TLINE(): row 0 is the
+ * top of the window, negative rows reach into scrollback and rows past
+ * term.row-1 are screen lines below the window while scrolled back.
+ * Keeping the selection in this space (instead of clearing it as soon as
+ * it leaves the window) lets it span scrollback like other terminals.
+ */
+static int
+selminrow(void)
+{
+	/* the alternate screen has no scrollback */
+	return sel.alt ? 0 : term.scr - HISTSIZE;
+}
+
+static int
+selmaxrow(void)
+{
+	return sel.alt ? term.row - 1 : term.scr + term.row - 1;
+}
+
 void
 selnormalize(void)
 {
 	int i;
+
+	if (sel.ob.x == -1)
+		return;
 
 	if (sel.type == SEL_REGULAR && sel.ob.y != sel.oe.y) {
 		sel.nb.x = sel.ob.y < sel.oe.y ? sel.ob.x : sel.oe.x;
@@ -536,7 +569,7 @@ selsnap(int *x, int *y, int direction)
 			if (!BETWEEN(newx, 0, term.col - 1)) {
 				newy += direction;
 				newx = (newx + term.col) % term.col;
-				if (!BETWEEN(newy, 0, term.row - 1))
+				if (!BETWEEN(newy, selminrow(), selmaxrow()))
 					break;
 
 				if (direction > 0)
@@ -570,14 +603,14 @@ selsnap(int *x, int *y, int direction)
 		 */
 		*x = (direction < 0) ? 0 : term.col - 1;
 		if (direction < 0) {
-			for (; *y > 0; *y += direction) {
+			for (; *y > selminrow(); *y += direction) {
 				if (!(TLINE(*y-1)[term.col-1].mode
 						& ATTR_WRAP)) {
 					break;
 				}
 			}
 		} else if (direction > 0) {
-			for (; *y < term.row-1; *y += direction) {
+			for (; *y < selmaxrow(); *y += direction) {
 				if (!(TLINE(*y)[term.col-1].mode
 						& ATTR_WRAP)) {
 					break;
@@ -1085,7 +1118,7 @@ kscrolldown(const Arg* a)
 
 	if (term.scr > 0) {
 		term.scr -= n;
-		selscroll(0, -n);
+		selscrollback(-n);
 		tfulldirt();
 	}
 }
@@ -1100,7 +1133,7 @@ kscrollup(const Arg* a)
 
 	if (term.scr <= HISTSIZE-n) {
 		term.scr += n;
-		selscroll(0, n);
+		selscrollback(n);
 		tfulldirt();
 	}
 }
@@ -1164,23 +1197,75 @@ tscrollup(int orig, int n, int copyhist)
 		selscroll(orig, -n);
 }
 
+/* Keep the selection inside the rows TLINE() can address. Lines that have
+ * fallen off the end of the scrollback ring no longer exist, so a selection
+ * that lies completely outside is dropped; otherwise it is trimmed. */
+static void
+selclamp(void)
+{
+	int miny = selminrow(), maxy = selmaxrow();
+
+	if (sel.ob.x == -1)
+		return;
+
+	if ((sel.ob.y < miny && sel.oe.y < miny) ||
+	    (sel.ob.y > maxy && sel.oe.y > maxy)) {
+		selclear();
+		return;
+	}
+
+	if (sel.ob.y < miny) {
+		sel.ob.y = miny;
+		sel.ob.x = 0;
+	} else if (sel.ob.y > maxy) {
+		sel.ob.y = maxy;
+		sel.ob.x = term.col - 1;
+	}
+	if (sel.oe.y < miny) {
+		sel.oe.y = miny;
+		sel.oe.x = 0;
+	} else if (sel.oe.y > maxy) {
+		sel.oe.y = maxy;
+		sel.oe.x = term.col - 1;
+	}
+}
+
+/* Scrolling the view (wheel, Shift+PageUp/PageDown) moves every selected
+ * row with its text, but never clears the selection just because it left
+ * the window. This is what makes scrollback selections possible. */
+static void
+selscrollback(int n)
+{
+	if (sel.ob.x == -1 || sel.alt != IS_SET(MODE_ALTSCREEN))
+		return;
+
+	sel.ob.y += n;
+	sel.oe.y += n;
+	selclamp();
+	if (sel.ob.x != -1)
+		selnormalize();
+}
+
 void
 selscroll(int orig, int n)
 {
 	if (sel.ob.x == -1 || sel.alt != IS_SET(MODE_ALTSCREEN))
 		return;
 
+	/* A full-screen scroll moves history rows as well as screen rows. */
+	if (orig == 0 && term.top == 0 && term.bot == term.row - 1) {
+		selscrollback(n);
+		return;
+	}
+
 	if (BETWEEN(sel.nb.y, orig, term.bot) != BETWEEN(sel.ne.y, orig, term.bot)) {
 		selclear();
 	} else if (BETWEEN(sel.nb.y, orig, term.bot)) {
 		sel.ob.y += n;
 		sel.oe.y += n;
-		if (sel.ob.y < term.top || sel.ob.y > term.bot ||
-		    sel.oe.y < term.top || sel.oe.y > term.bot) {
-			selclear();
-		} else {
+		selclamp();
+		if (sel.ob.x != -1)
 			selnormalize();
-		}
 	}
 }
 

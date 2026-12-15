@@ -177,7 +177,7 @@ static void cmessage(XEvent *);
 static void resize(XEvent *);
 static void focus(XEvent *);
 static uint buttonmask(uint);
-static int mouseaction(XEvent *, uint);
+static MouseShortcut *mouseaction(XEvent *, uint);
 static void brelease(XEvent *);
 static void bpress(XEvent *);
 static void bmotion(XEvent *);
@@ -187,6 +187,8 @@ static void selclear_(XEvent *);
 static void selrequest(XEvent *);
 static void setsel(char *, Time);
 static void mousesel(XEvent *, int);
+static void selautoscroll(void);
+static int selneedscroll(void);
 static void mousereport(XEvent *);
 static char *kmap(KeySym, uint);
 static int match(uint, uint);
@@ -355,6 +357,20 @@ mousesel(XEvent *e, int done)
 {
 	int type, seltype = SEL_REGULAR;
 	uint state = e->xbutton.state & ~(Button1Mask | forcemousemod);
+	Arg a;
+
+	/* Dragging past the top/bottom edge scrolls the view so the
+	 * selection can continue through scrollback. selneedscroll() and
+	 * selautoscroll() repeat this while the pointer is held outside. */
+	if (!done && (buttons & 1) && selready()) {
+		if (e->xmotion.y < borderpx) {
+			a.i = 1;
+			kscrollup(&a);
+		} else if (e->xmotion.y >= win.h - borderpx) {
+			a.i = 1;
+			kscrolldown(&a);
+		}
+	}
 
 	for (type = 1; type < LEN(selmasks); ++type) {
 		if (match(selmasks[type], state)) {
@@ -365,6 +381,48 @@ mousesel(XEvent *e, int done)
 	selextend(evcol(e), evrow(e), seltype, done);
 	if (done)
 		setsel(getsel(), e->xbutton.time);
+}
+
+/* Is a drag selection being held above or below the window? */
+static int
+selneedscroll(void)
+{
+	Window root, child;
+	int rx, ry, x, y;
+	uint mask;
+
+	if (!(buttons & 1) || !selready())
+		return 0;
+	if (!XQueryPointer(xw.dpy, xw.win, &root, &child,
+			&rx, &ry, &x, &y, &mask))
+		return 0;
+	return y < borderpx || y >= win.h - borderpx;
+}
+
+/* Keep extending a drag selection while the pointer is held outside the
+ * window; X only sends motion events when the pointer actually moves. */
+static void
+selautoscroll(void)
+{
+	XEvent ev;
+	Window root, child;
+	int rx, ry, x, y;
+	uint mask;
+
+	if (!(buttons & 1) || !selready())
+		return;
+	if (!XQueryPointer(xw.dpy, xw.win, &root, &child,
+			&rx, &ry, &x, &y, &mask))
+		return;
+	if (y >= borderpx && y < win.h - borderpx)
+		return;
+
+	memset(&ev, 0, sizeof(ev));
+	ev.type = MotionNotify;
+	ev.xmotion.x = x;
+	ev.xmotion.y = y;
+	ev.xmotion.state = mask;
+	mousesel(&ev, 0);
 }
 
 void
@@ -450,7 +508,7 @@ buttonmask(uint button)
 	     : 0;
 }
 
-int
+MouseShortcut *
 mouseaction(XEvent *e, uint release)
 {
 	MouseShortcut *ms;
@@ -464,11 +522,11 @@ mouseaction(XEvent *e, uint release)
 		    (match(ms->mod, state) ||  /* exact or forced */
 		     match(ms->mod, state & ~forcemousemod))) {
 			ms->func(&(ms->arg));
-			return 1;
+			return ms;
 		}
 	}
 
-	return 0;
+	return NULL;
 }
 
 void
@@ -476,6 +534,7 @@ bpress(XEvent *e)
 {
 	int btn = e->xbutton.button;
 	struct timespec now;
+	MouseShortcut *ms;
 	int snap;
 
 	if (1 <= btn && btn <= 11)
@@ -486,8 +545,15 @@ bpress(XEvent *e)
 		return;
 	}
 
-	if (mouseaction(e, 0))
+	if ((ms = mouseaction(e, 0))) {
+		/* Scrolling the wheel in the middle of a drag keeps the
+		 * selection end under the pointer, so the selection grows
+		 * through scrollback instead of stopping at the window edge. */
+		if ((buttons & 1) && selready() &&
+		    (ms->func == kscrollup || ms->func == kscrolldown))
+			mousesel(e, 0);
 		return;
+	}
 
 	if (btn == Button1) {
 		/*
@@ -2104,6 +2170,10 @@ run(void)
 		if (XPending(xw.dpy))
 			timeout = 0;  /* existing events might not set xfd */
 
+		/* A drag selection held past the window edge auto-scrolls. */
+		if (selneedscroll() && (timeout < 0 || timeout > 50))
+			timeout = 50;
+
 		seltv.tv_sec = timeout / 1E3;
 		seltv.tv_nsec = 1E6 * (timeout - 1E3 * seltv.tv_sec);
 		tv = timeout >= 0 ? &seltv : NULL;
@@ -2127,6 +2197,8 @@ run(void)
 			if (handler[ev.type])
 				(handler[ev.type])(&ev);
 		}
+
+		selautoscroll();
 
 		/*
 		 * To reduce flicker and tearing, when new content or event

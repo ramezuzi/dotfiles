@@ -18,9 +18,17 @@ XTerm*utf8: 2
 XTerm*utf8Title: true
 
 ! Ctrl + plus/minus/0 zoom, same muscle memory as kitty and ghostty.
+! Ctrl+Shift+C/V copy/paste CLIPBOARD like kitty, ghostty and alacritty;
+! Ctrl+Insert copies and Shift+Insert pastes CLIPBOARD as well. Mouse
+! selection still copies immediately (selectToClipboard below) and
+! middle-click pastes PRIMARY.
 ! #override is required: with #augment the generic key binding wins first.
 XTerm*vt100.translations: #override \
     <Key>BackSpace: string(0x7f) \n\
+    Ctrl Shift <Key> C: copy-selection(CLIPBOARD) \n\
+    Ctrl Shift <Key> V: insert-selection(CLIPBOARD) \n\
+    Ctrl <Key> Insert: copy-selection(CLIPBOARD) \n\
+    Shift <Key> Insert: insert-selection(CLIPBOARD) \n\
     Ctrl <Key> plus: larger-vt-font() \n\
     Ctrl <Key> equal: larger-vt-font() \n\
     Ctrl <Key> underscore: smaller-vt-font() \n\
