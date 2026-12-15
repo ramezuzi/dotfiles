@@ -7,7 +7,9 @@ Linux only; there is no macOS configuration in it.
 - The desktop stack is **Umbriel** (Wayland compositor), **Noctalia** (shell,
   bar and panels) and **Luciole** (file manager), installed and configured here.
 - An optional **DWM/X11** session mirrors the same desktop with Polybar, Rofi,
-  Dunst, Picom, Nautilus, st and xterm. Its sources live in `x11/`.
+  Dunst, Picom, Nautilus, st and xterm. A second, **sxwm/X11** session keeps the
+  same keymap but drops the bar entirely: every bar widget becomes a dmenu
+  menu. Both sets of sources live in `x11/`.
 
 ## Install
 
@@ -27,8 +29,9 @@ run it with `sudo`). It:
   Neovim, tmux, MPD, audio stack, fonts, language runtimes, build tools)
 - installs the desktop session: Noctalia shell, the ly login manager, portals,
   and brightness tools
-- builds and installs the optional DWM/X11 session from `x11/`: dwm, patched
-  st, and the matching Polybar/Rofi/Dunst/Picom setup
+- builds and installs the optional X11 sessions from `x11/`: dwm, patched
+  st, and sxwm, with the matching Polybar/Rofi/Dunst/Picom setup for DWM and a
+  dmenu-only, no-bar setup for sxwm
 - bootstraps `paru` from `paru-bin` if no AUR helper exists (no `yay` needed)
 - installs the AUR packages the configs use, including the Umbriel compositor
   and Luciole file manager
@@ -141,8 +144,9 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/noctalia` | `~/.config/noctalia` | `noctalia` | Monochrome i3/WinBars-style bar: flat black 28 px bar, Nerd Font glyphs, icon-only open-app taskbar, separators, 12-hour clock. `palettes/Black.json` is the custom palette. |
 | `home/dot_config/luciole` | `~/.config/luciole` | `luciole-git` (AUR) | Base `config.toml` with active defaults and every option documented. `settings.toml` and `colors.toml` are runtime files; Noctalia's built-in Luciole template generates the palette. |
 | `home/dot_config/dwm`, `home/dot_config/rofi` | `~/.config/dwm`, `~/.config/rofi` | `polybar` `picom` `rofi` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` | X11 session config: flat 28 px bar, Rofi theme, Dunst OSDs, Picom rules and helper scripts. `~/.config/dwm/wallpaper` is runtime state. |
+| `home/dot_config/sxwmrc`, `home/dot_config/sxwm` | `~/.config/sxwmrc`, `~/.config/sxwm` | `dmenu` `picom` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` `playerctl` | No-bar X11 session: sxwm keymap, dmenu control center for every bar widget, Dunst/Picom configs and the DWM font/terminal setup. `~/.config/sxwm/wallpaper` is runtime state. |
 | `home/dot_Xresources`, `home/executable_dot_xinitrc` | `~/.Xresources`, `~/.xinitrc` | `xterm`, `xorg-xrdb`, `xorg-xprop`, `xorg-xsetroot` | xterm profile (Rose Pine Main on black, 20 px Nerd Font, zoom keys) and the ly → DWM handoff. The session exports `FONTCONFIG_FILE` and `Xft.dpi=120` for X11 only. |
-| `x11/dwm`, `x11/st` | `~/.local/bin/dwm`, `~/.local/bin/st` | `libx11` `libxinerama` `libxft` `harfbuzz` `pkgconf` | Vendored, already-patched sources. `install.sh` builds and installs both, plus st's terminfo and desktop entry. Upstream patches are kept under `x11/*/patches` for reference. |
+| `x11/dwm`, `x11/st`, `x11/sxwm` | `~/.local/bin/dwm`, `~/.local/bin/st`, `~/.local/bin/sxwm` | `libx11` `libxinerama` `libxcursor` `libxft` `harfbuzz` `pkgconf` | Vendored, already-patched or unmodified sources. `install.sh` builds and installs all three, plus st's terminfo/desktop entry and the ly session entry for sxwm. Upstream patches are kept under `x11/*/patches` for reference. |
 
 ## Desktop session
 
@@ -171,7 +175,21 @@ binding table and terminal zoom keys are in `~/.config/dwm/README.md`.
 
 X11 text is pinned to `Xft.dpi=120` and subpixel-RGB/full hinting so kitty, st
 and xterm all render 20 px like the 125% Wayland session. The fontconfig
-override is exported only in the DWM session; Wayland is untouched.
+override is exported only in the X11 sessions; Wayland is untouched.
+
+### sxwm/X11 session (no bar)
+
+`install.sh` also builds [sxwm](https://github.com/uint23/sxwm) from
+`x11/sxwm` and installs an **sxwm** entry in ly. It uses the same Super keymap
+as DWM but starts no bar and no Rofi: Polybar's power/media/workspaces/window/
+battery/Wi-Fi/volume/sysinfo/notifications/weather/wallpaper/notes/clock
+widgets all become dmenu menus. Press `Super+Shift+Space` for the control
+center, or `Super+Shift+O/V/W/N` for windows, volume, Wi-Fi and notifications.
+
+The menus use the bar's surface (`#000000` background, `#c8c8c8` text,
+JetBrainsMonoNL Nerd Font Mono Bold 20 px). sxwm has no scratchpads and only
+master-stack/monocle layouts, so a few DWM actions are approximated; the full
+keymap and differences are in `~/.config/sxwm/README.md`.
 
 ### Umbriel modules
 
@@ -224,8 +242,8 @@ file means the plugin cannot overwrite the workspace mode.
   Alacritty/WezTerm work through their Wayland/X11 backends). The X11 session
   adds st (built from `x11/st`) and an xterm profile that match the same font,
   palette, padding and zoom keys.
-- DWM and st are built from the vendored, already-patched sources in `x11/`
-  and installed into `~/.local` by `install.sh`. Upstream patch files are kept
+- DWM, st and sxwm are built from the vendored sources in `x11/` and
+  installed into `~/.local` by `install.sh`. Upstream patch files are kept
   for reference; no network fetch or patch step is needed.
 - AUR packages: `sesh-bin`, `workmux-bin`, `herdr-bin`, `zsh-vi-mode`,
   `bun-bin`, `wtp-bin`, `carapace-bin`, `umbriel-git`, `luciole-git`,
@@ -235,12 +253,12 @@ file means the plugin cannot overwrite the workspace mode.
   (`pipewire`, `wireplumber`, `libpulse`), fonts/icons, `git-delta`, `less`,
   `xdg-utils`, `python-pip` for Mason, `tree-sitter-cli`, `neovide`,
   `opencode`, and the desktop session packages (`noctalia`, `ly`, portals).
-  The X11 set is `xorg-server`, `polybar`, `picom`, `rofi`, `dunst`, `feh`,
-  `nautilus`, `xterm`, `xdotool`, `wmctrl` and the Xft build libraries.
-  See `packages.txt`.
+  The X11 set is `xorg-server`, `xorg-xinput`, `polybar`, `picom`, `rofi`,
+  `dmenu`, `dunst`, `feh`, `nautilus`, `xterm`, `xdotool`, `wmctrl` and the
+  Xft/Xinerama/Xcursor build libraries. See `packages.txt`.
 - Base-system packages are not installed; the Arch install handles the kernel,
-  firmware, bootloader, NetworkManager and hardware drivers. The only window
-  managers this repo installs are Umbriel and DWM (the X11 session).
+  firmware, bootloader, NetworkManager and hardware drivers. The window
+  managers this repo installs are Umbriel, DWM and sxwm (the X11 sessions).
 - `~/.local/bin` is first in `PATH`; `bootstrap-user.sh` can install the tools
   there without sudo, and the wrappers hand off to system packages later.
 - Mermaid diagrams use `mmdc` (`@mermaid-js/mermaid-cli`), installed with

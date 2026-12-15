@@ -6,8 +6,10 @@ home/dot_config/umbriel/outputs.toml
 home/dot_config/luciole/colors.toml
 home/dot_config/luciole/settings.toml
 
-# Build artifacts from x11/dwm and x11/st (install.sh cleans these)
+# Build artifacts from x11/dwm, x11/st and x11/sxwm (install.sh cleans these)
 x11/dwm/dwm
 x11/dwm/*.o
 x11/st/st
 x11/st/*.o
+x11/sxwm/sxwm
+x11/sxwm/*.o

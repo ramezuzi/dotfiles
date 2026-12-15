@@ -43,17 +43,19 @@ the login manager and `umbriel.desktop` is its Wayland session entry. The two
 portals provide the desktop portal stack; `ddcutil` and `brightnessctl` back
 brightness keys for external and internal displays.
 
-### X11 / DWM session
+### X11 / DWM / sxwm sessions
 xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
-xorg-setxkbmap xorg-xrandr xorg-server-xephyr
-libx11 libxinerama libxft freetype2 fontconfig harfbuzz pkgconf
-xterm polybar picom rofi dunst feh nautilus i3lock
+xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
+libx11 libxinerama libxcursor libxft freetype2 fontconfig harfbuzz pkgconf
+xterm dmenu polybar picom rofi dunst feh nautilus i3lock
 xdotool wmctrl playerctl pavucontrol htop
 
-`dwm` and `st` are not packages. `install.sh` builds the vendored, patched
-sources in `x11/dwm` and `x11/st`, installing them to `~/.local/bin` together
-with st's terminfo entry and desktop file. `xorg-server-xephyr` powers the
-nested `~/.config/dwm/test-xephyr.sh` test session.
+`dwm`, `st` and `sxwm` are not packages. `install.sh` builds the vendored
+sources in `x11/dwm`, `x11/st` and `x11/sxwm`, installing them to
+`~/.local/bin` together with st's terminfo entry and desktop file, and a
+`sxwm.desktop` entry in `/usr/share/xsessions` for ly. `xorg-server-xephyr`
+powers the nested `~/.config/dwm/test-xephyr.sh` test session. The sxwm session
+uses `dmenu` for every former Polybar widget and does not start Polybar.
 
 ## AUR (installed with paru)
 
@@ -107,7 +109,7 @@ The Umbriel + Noctalia + Luciole stack and the DWM/X11 session are installed
 by `install.sh` (see the sections above). These alternatives are present on
 some machines but are not managed here:
 
-awesome awww cava cliphist dmenu dolphin fuzzel grim
+awesome awww cava cliphist dolphin fuzzel grim
 gpu-screen-recorder hypridle hyprland hyprlock hyprsunset i3-wm i3blocks
 i3status lightdm lightdm-gtk-greeter mako mangowm matugen mpvpaper
 niri quickshell shader-slang slock slurp sway swaybg

@@ -1,0 +1,40 @@
+#!/bin/sh
+# Start the sxwm X11 session: the no-bar counterpart of Umbriel + Noctalia.
+# Installed to ~/.config/sxwm/xinitrc and used by the sxwm session entry.
+
+# ~/.local/bin holds sxwm, st and the other X11 programs built by install.sh.
+export PATH="$HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin${PATH:+:$PATH}"
+
+# Subpixel antialiasing + full hinting for cairo/fontconfig clients
+# (dmenu, Dunst, GTK). Scoped to this session so Wayland is untouched.
+export FONTCONFIG_FILE="$HOME/.config/sxwm/fontconfig.conf"
+
+# This is an X11 session, including when nested under a Wayland desktop.
+unset WAYLAND_DISPLAY WAYLAND_SOCKET
+export XDG_SESSION_TYPE=x11
+export XDG_CURRENT_DESKTOP=SXWM
+export XDG_SESSION_DESKTOP=SXWM
+export DESKTOP_SESSION=sxwm
+
+# Keep one client connected while startup tools run. Otherwise a default X
+# server resets when the last client disconnects, clearing RESOURCE_MANAGER.
+if command -v xprop >/dev/null 2>&1; then
+  xprop -root -spy >/dev/null 2>&1 &
+fi
+
+if [ -f "$HOME/.Xresources" ]; then
+  xrdb -merge "$HOME/.Xresources" || printf 'xrdb: could not load ~/.Xresources\n' >&2
+fi
+
+# Same keyboard and repeat behavior as Umbriel and DWM.
+setxkbmap us -variant colemak_dh_ortho -option caps:escape
+xset r rate 200 25
+xsetroot -cursor_name left_ptr
+
+"$HOME/.config/sxwm/autostart.sh" &
+
+if ! command -v sxwm >/dev/null 2>&1; then
+  printf 'sxwm not found. Run ./install.sh from the dotfiles repo.\n' >&2
+  exit 1
+fi
+exec sxwm

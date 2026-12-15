@@ -69,11 +69,11 @@ PACMAN_PKGS=(
   # (the compositor and file manager themselves are AUR packages below)
   noctalia ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
   ddcutil brightnessctl
-  # X11/DWM session (dwm and st are built from x11/ by this script)
+  # X11/DWM/sxwm sessions (dwm, st and sxwm are built from x11/ by this script)
   xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
-  xorg-setxkbmap xorg-xrandr xorg-server-xephyr
-  libx11 libxinerama libxft freetype2 fontconfig harfbuzz pkgconf
-  xterm polybar picom rofi dunst feh nautilus i3lock
+  xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
+  libx11 libxinerama libxcursor libxft freetype2 fontconfig harfbuzz pkgconf
+  xterm dmenu polybar picom rofi dunst feh nautilus i3lock
   xdotool wmctrl playerctl pavucontrol htop
 )
 
@@ -200,6 +200,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/zsh"
     "$HOME/.config/noctalia" "$HOME/.config/umbriel" "$HOME/.config/luciole"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
+    "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
     "$HOME/.Xresources" "$HOME/.xinitrc"
     "$HOME/.config/systemd/user/mpd.service"
     "$HOME/scripts"
@@ -256,15 +257,15 @@ EOF
     "$REPO_DIR"
 fi
 
-# ------------------------------------------------------------ X11 / DWM ----
-# dwm and st are vendored under x11/ (patches already applied). Build them
-# into ~/.local so the DWM session can find them on PATH. Build artifacts are
-# cleaned afterwards so the checkout stays clean.
+# ---------------------------------------------------------- X11 sessions ----
+# dwm, st and sxwm are vendored under x11/ (patches already applied). Build
+# them into ~/.local so both X11 sessions can find them on PATH. Build
+# artifacts are cleaned afterwards so the checkout stays clean.
 if [ -d "$REPO_DIR/x11" ]; then
   if ! command -v make >/dev/null 2>&1; then
-    warn "make is missing; skipping the X11/DWM build"
+    warn "make is missing; skipping the X11/DWM/sxwm build"
   else
-    for component in dwm st; do
+    for component in dwm st sxwm; do
       src="$REPO_DIR/x11/$component"
       if [ ! -d "$src" ]; then
         warn "Missing X11 source tree: $src"
@@ -284,6 +285,9 @@ if [ -d "$REPO_DIR/x11" ]; then
             ( cd "$src" && tic -sx st.info ) \
               || warn "Could not install the st terminfo entry"
             ;;
+          sxwm)
+            install -Dm755 "$src/sxwm" "$HOME/.local/bin/sxwm"
+            ;;
         esac
       else
         warn "Could not build $component"
@@ -291,6 +295,41 @@ if [ -d "$REPO_DIR/x11" ]; then
       fi
       make -C "$src" clean >/dev/null 2>&1 || true
     done
+
+    # ly only scans /usr/share/xsessions (the xinitrc entry already starts
+    # DWM). Install an sxwm entry next to it so both sessions are selectable.
+    if [ -d /usr/share/xsessions ]; then
+      log "Installing the sxwm session entry"
+      entry=$(mktemp)
+      cat >"$entry" <<EOF
+[Desktop Entry]
+Name=sxwm
+Comment=Simple X11 master-stack window manager (no bar; dmenu control center)
+Exec=$HOME/.config/sxwm/xinitrc
+TryExec=$HOME/.local/bin/sxwm
+Type=Application
+EOF
+      dest=/usr/share/xsessions/sxwm.desktop
+      if [ -f "$dest" ] && cmp -s "$entry" "$dest"; then
+        printf '    %s (unchanged)\n' "$dest"
+        rm -f "$entry"
+      elif [ -w /usr/share/xsessions ]; then
+        if install -Dm644 "$entry" "$dest"; then
+          printf '    %s\n' "$dest"
+          rm -f "$entry"
+        else
+          warn "Could not install $dest"
+          warn "Copy it manually: sudo install -Dm644 $entry $dest"
+        fi
+      elif sudo -n install -Dm644 "$entry" "$dest" 2>/dev/null \
+           || sudo install -Dm644 "$entry" "$dest"; then
+        printf '    %s\n' "$dest"
+        rm -f "$entry"
+      else
+        warn "Could not install $dest"
+        warn "Copy it manually: sudo install -Dm644 $entry $dest"
+      fi
+    fi
   fi
 fi
 
@@ -353,14 +392,22 @@ Dunst, Picom and Nautilus replace the Wayland-only shell, and st/xterm use
 kitty's palette and zoom keys with a larger 20pt face. Super+Shift+Return
 opens st and Super+Ctrl+Return opens xterm.
 
+Choose sxwm in the ly session list for the no-bar X11 session: same keymap
+as DWM, but no Polybar. Every bar widget is a dmenu menu; press
+Super+Shift+Space for the control center, or Super+Shift+O/V/W/N for
+windows, volume, Wi-Fi and notifications. See ~/.config/sxwm/README.md for
+the keymap and the DWM features sxwm cannot reproduce.
+
 Desktop configs live in:
   ~/.config/umbriel/     compositor (config.toml includes modules/*.toml)
   ~/.config/noctalia/    shell and bar
   ~/.config/luciole/     file manager base settings
   ~/.config/dwm/         X11 session, Polybar and helper scripts
+  ~/.config/sxwm/        no-bar X11 session and dmenu menus
 
-DWM and st are built from the vendored sources in x11/ (see
-~/.config/dwm/README.md for bindings and the build commands).
+DWM, st and sxwm are built from the vendored sources in x11/ (see
+~/.config/dwm/README.md and ~/.config/sxwm/README.md for bindings and the
+build commands).
 
 This repository targets Arch Linux only; there are no macOS configs in it.
 EOF

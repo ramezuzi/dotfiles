@@ -1,0 +1,166 @@
+# sxwm configuration: the X11 counterpart of the Umbriel + Noctalia desktop.
+#
+# Mirrors ~/.config/umbriel/modules/keybinds.toml and the DWM x11/dwm/config.h
+# keymap, but with no bar: everything Polybar/Noctalia showed is a dmenu menu
+# from ~/.config/sxwm/scripts/menu.sh.
+#
+# sxwm 1.9 has no scratchpads and only master-stack + monocle layouts, so a
+# few DWM/Umbriel actions have no equivalent. Those are listed in
+# ~/.config/sxwm/README.md.
+#
+# sxwm looks for this file at ~/.config/sxwmrc (not inside ~/.config/sxwm/).
+# Reload after edits with Super+Ctrl+R.
+
+# --------------------------------------------------------------- options ---
+mod_key : super
+
+gaps : 0
+border_width : 0
+master_width : 50
+resize_master_amount : 2
+move_window_amount : 50
+resize_window_amount : 50
+snap_distance : 8
+motion_throttle : 120
+
+# Dialog-style apps that should not be tiled. Matches WM_CLASS.
+should_float : "pavucontrol", "nm-connection-editor", "blueman-manager", "lxappearance", "gimp"
+
+new_win_focus : true
+warp_cursor : false
+floating_on_top : true
+new_win_master : false
+
+focused_border_colour : #000000
+unfocused_border_colour : #000000
+pinned_border_colour : #c8c8c8
+
+# ----------------------------------------------------------- applications ---
+bind : mod + b : "nautilus"
+bind : mod + Return : "kitty"
+bind : mod + shift + Return : "st"
+bind : mod + ctrl + Return : "xterm"
+
+# Noctalia launcher.
+bind : mod + space : "$HOME/.config/sxwm/scripts/dmenu-run.sh"
+
+bind : mod + q : close_window
+
+# ------------------------------------------------------- session / menus ---
+# Mod+Escape was the DWM session menu; it opens the control center here.
+bind : mod + Escape : "$HOME/.config/sxwm/scripts/menu.sh session"
+bind : mod + shift + Escape : quit
+
+# The whole former bar in one menu (DWM's scratchpad key is free: sxwm has
+# no scratchpads).
+bind : mod + shift + space : "$HOME/.config/sxwm/scripts/menu.sh main"
+
+# Direct shortcuts for the widgets used most.
+bind : mod + shift + o : "$HOME/.config/sxwm/scripts/menu.sh windows"
+bind : mod + shift + v : "$HOME/.config/sxwm/scripts/menu.sh volume"
+bind : mod + shift + w : "$HOME/.config/sxwm/scripts/menu.sh wifi"
+bind : mod + shift + n : "$HOME/.config/sxwm/scripts/menu.sh notifications"
+
+# --------------------------------------------------------------- layouts ---
+# DWM cycles tile/spiral/dwindle/floating on Mod+H; sxwm only has the
+# master-stack and monocle layouts, so this toggles those two.
+bind : mod + h : toggle_monocle
+# DWM's Mod+W (tabbed layout) has no sxwm equivalent; keep the layout
+# toggle reachable there as well.
+bind : mod + w : toggle_monocle
+
+# ----------------------------------------------------------------- focus ---
+bind : mod + Left : focus_prev
+bind : mod + Up : focus_prev
+bind : mod + n : focus_prev
+bind : mod + i : focus_prev
+
+bind : mod + Right : focus_next
+bind : mod + Down : focus_next
+bind : mod + e : focus_next
+bind : mod + o : focus_next
+bind : mod + F1 : focus_next
+bind : mod + alt + Left : focus_prev
+bind : mod + alt + Right : focus_next
+
+# --------------------------------------------------- move within the stack ---
+bind : mod + shift + Left : master_prev
+bind : mod + shift + Up : master_prev
+bind : mod + shift + Right : master_next
+bind : mod + shift + Down : master_next
+
+# DWM's Mod+Comma promotes the focused window; sxwm calls it master_prev.
+bind : mod + comma : master_prev
+bind : mod + period : master_next
+bind : mod + ctrl + comma : master_prev
+bind : mod + ctrl + period : master_next
+
+# ---------------------------------------------------------- window state ---
+bind : mod + t : toggle_floating
+bind : mod + shift + t : toggle_floating
+bind : mod + ctrl + t : global_floating
+
+# Keep a floating window pinned above the others on this workspace (sxwm's
+# pinned list; DWM's all-workspace sticky toggle has no equivalent).
+bind : mod + p : toggle_pin
+
+bind : mod + f : fullscreen
+bind : mod + shift + f : fullscreen
+
+# DWM's Mod+M maximized to the work area; sxwm has no maximize state, so
+# fullscreen is the closest action. Same for the DWM maximize keys below.
+bind : mod + m : fullscreen
+bind : mod + ctrl + f : fullscreen
+bind : mod + alt + f : fullscreen
+
+# Centre a floating window (sxwm's own action; DWM had no keyboard binding).
+bind : mod + c : centre_window
+
+bind : mod + minus : master_decrease
+bind : mod + equal : master_increase
+bind : mod + ctrl + minus : master_decrease
+bind : mod + ctrl + equal : master_increase
+
+# DWM/Umbriel cycle the primary extent with Mod+R. sxwm resizes the master
+# area continuously instead.
+bind : mod + r : master_increase
+bind : mod + shift + r : master_decrease
+
+# sxwm-specific: reload this file after editing it.
+bind : mod + ctrl + r : reload_config
+
+# -------------------------------------------------------------- workspaces ---
+workspace : mod + 1 : move 1
+workspace : mod + 2 : move 2
+workspace : mod + 3 : move 3
+workspace : mod + 4 : move 4
+workspace : mod + 5 : move 5
+workspace : mod + 6 : move 6
+workspace : mod + 7 : move 7
+workspace : mod + 8 : move 8
+workspace : mod + 9 : move 9
+
+workspace : mod + shift + 1 : swap 1
+workspace : mod + shift + 2 : swap 2
+workspace : mod + shift + 3 : swap 3
+workspace : mod + shift + 4 : swap 4
+workspace : mod + shift + 5 : swap 5
+workspace : mod + shift + 6 : swap 6
+workspace : mod + shift + 7 : swap 7
+workspace : mod + shift + 8 : swap 8
+workspace : mod + shift + 9 : swap 9
+
+# DWM's Mod+Tab restored the scratchpad; without scratchpads it jumps back
+# to the previous workspace.
+bind : mod + Tab : switch_previous_workspace
+bind : mod + ctrl + space : switch_previous_workspace
+
+# ----------------------------------------- media, volume and brightness ---
+bind : XF86AudioRaiseVolume : "$HOME/.config/sxwm/scripts/osd.sh volume-up"
+bind : XF86AudioLowerVolume : "$HOME/.config/sxwm/scripts/osd.sh volume-down"
+bind : XF86AudioMute : "$HOME/.config/sxwm/scripts/osd.sh volume-mute"
+bind : XF86AudioPlay : "playerctl play-pause"
+bind : XF86AudioNext : "playerctl next"
+bind : XF86AudioPrev : "playerctl previous"
+bind : XF86MonBrightnessUp : "$HOME/.config/sxwm/scripts/osd.sh brightness-up"
+bind : XF86MonBrightnessDown : "$HOME/.config/sxwm/scripts/osd.sh brightness-down"

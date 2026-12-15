@@ -1,0 +1,137 @@
+# sxwm session
+
+`sxwm` is the no-bar X11 session: the same Super-key layout as the DWM and
+Umbriel sessions, but instead of Polybar every widget is a dmenu menu. It is
+built from the vendored sources in `x11/sxwm/` by `./install.sh` and installed
+to `~/.local/bin/sxwm`.
+
+Start it from ly by choosing **sxwm** (installed as
+`/usr/share/xsessions/sxwm.desktop`). The old **xinitrc** ly entry still starts
+DWM. From a text console, `startx ~/.config/sxwm/xinitrc` works too.
+
+Files:
+
+| Path | Purpose |
+| --- | --- |
+| `~/.config/sxwmrc` | sxwm keybindings and window-manager options |
+| `~/.config/sxwm/xinitrc` | session environment, keyboard, autostart |
+| `~/.config/sxwm/autostart.sh` | picom, dunst, hot corner, tap-to-click, wallpaper |
+| `~/.config/sxwm/scripts/menu.sh` | all bar replacements (dmenu menus) |
+| `~/.config/sxwm/scripts/dmenu.sh` | themed dmenu wrapper |
+| `~/.config/sxwm/scripts/osd.sh` | volume/brightness OSD |
+
+The theme is the same flat black surface as the bar: `#000000` background,
+`#c8c8c8` text, `#ffffff` on `#1a1a1a` selection, JetBrainsMonoNL Nerd Font
+Mono Bold at 20px. dmenu 5.4 ignores X resources, so `scripts/dmenu.sh` owns
+the theme and every menu goes through it.
+
+## Keys
+
+Everything from `x11/dwm/config.h` that sxwm can express, plus the control
+center. `mod` is Super.
+
+| Keys | Action |
+| --- | --- |
+| `Super+Return` | kitty |
+| `Super+Shift+Return` | st |
+| `Super+Ctrl+Return` | xterm |
+| `Super+B` | nautilus |
+| `Super+Space` | dmenu application launcher |
+| `Super+Q` | close window |
+| `Super+Shift+Space` | control center (the whole bar) |
+| `Super+Escape` | session menu (lock/logout/reload/suspend/reboot/shutdown) |
+| `Super+Shift+Escape` | quit sxwm |
+| `Super+Shift+O` | window switcher |
+| `Super+Shift+V` | volume menu |
+| `Super+Shift+W` | Wi-Fi menu |
+| `Super+Shift+N` | notification menu |
+| `Super+H`, `Super+W` | toggle master-stack / monocle |
+| `Super+Left`/`Up`, `Super+N`/`I`, `Super+Alt+Left` | focus previous window |
+| `Super+Right`/`Down`, `Super+E`/`O`, `Super+F1`, `Super+Alt+Right` | focus next window |
+| `Super+Shift+Left`/`Up` | move focused window earlier in the stack |
+| `Super+Shift+Right`/`Down` | move focused window later in the stack |
+| `Super+Comma`, `Super+Period` | move focused window in the stack |
+| `Super+T`, `Super+Shift+T` | toggle floating |
+| `Super+Ctrl+T` | float/unfloat every tiled window |
+| `Super+P` | pin a floating window above others on this workspace |
+| `Super+F`, `Super+Shift+F` | fullscreen |
+| `Super+M`, `Super+Ctrl+F`, `Super+Alt+F` | fullscreen (DWM maximize keys) |
+| `Super+C` | centre a floating window |
+| `Super+Minus`/`Equal` | shrink/grow master area |
+| `Super+Ctrl+Minus`/`Equal` | shrink/grow master area |
+| `Super+R`, `Super+Shift+R` | grow/shrink master area (DWM mfact keys) |
+| `Super+Ctrl+R` | reload `~/.config/sxwmrc` |
+| `Super+1` … `Super+9` | switch workspace |
+| `Super+Shift+1` … `Super+Shift+9` | move window to workspace |
+| `Super+Tab`, `Super+Ctrl+Space` | previous workspace |
+| volume/brightness/media Fn keys | OSD or playerctl |
+
+## Menus
+
+`menu.sh` takes a section name; every submenu has **Back**. The main menu is a
+status dashboard as well: current media, volume, Wi-Fi SSID, Bluetooth power,
+battery, brightness, notification count, weather, and clock.
+
+| Section | Contents |
+| --- | --- |
+| `main` | dashboard plus links to every section |
+| `windows` | every managed window, title and workspace, via wmctrl |
+| `workspaces` | switch, move the focused window, previous workspace |
+| `session` | lock, logout, reload, suspend, reboot, shutdown |
+| `media` | play/pause, next, previous, stop |
+| `volume` | mute, ±5%, presets 25/50/75/100% |
+| `wifi` | radio on/off, rescan, disconnect, connect (password prompt) |
+| `bluetooth` | power, paired devices, connect/disconnect |
+| `battery` | capacity, state, model |
+| `brightness` | ±5%, presets |
+| `notifications` | do-not-disturb, show last, clear all |
+| `weather` | current conditions, feels-like, humidity, wind, forecast |
+| `wallpaper` | every image in `~/Pictures/Wallpapers`, random, solid black |
+| `notes` | `~/.local/share/notes.md` in Neovim |
+| `system` | kernel, CPU, memory, disk, uptime, htop, fastfetch |
+| `clock` | time, date, calendar |
+
+Run any of them directly, e.g. `~/.config/sxwm/scripts/menu.sh wifi`.
+
+## Differences from DWM
+
+sxwm 1.9 is deliberately smaller than DWM. These DWM/Umbriel features do not
+exist and are approximated or dropped:
+
+- **No bar.** Polybar is not started; use the menus above.
+- **No scratchpads** (removed upstream). `Super+Tab` and `Super+Ctrl+Space`
+  switch to the previous workspace instead, and `Super+Shift+Space` opens the
+  control center instead of hiding a scratchpad.
+- **Two layouts only**: master-stack and monocle. `Super+H` / `Super+W`
+  toggle them. DWM's spiral, dwindle, floating-layout cycle and tabbed layout
+  are unavailable.
+- **No maximize state**: `Super+M`, `Super+Ctrl+F` and `Super+Alt+F` are
+  fullscreen, the closest sxwm action.
+- **No mfact presets** (`Super+R`): the keys resize the master area
+  continuously instead.
+- **No Title-based float rules**: `should_float` matches `WM_CLASS`, not the
+  window title, so the picture-in-picture rules from DWM's `config.h` are
+  replaced by dialog-style classes (`pavucontrol`, `nm-connection-editor`,
+  `blueman-manager`, `lxappearance`, `gimp`).
+- **No all-workspace sticky windows**: `Super+P` pins a floating window above
+  the others on the current workspace, but does not show it on every
+  workspace like DWM's sticky toggle.
+- **No system tray and no overview grid**: the tray has no X11 counterpart
+  without a bar; `Super+Shift+O` (and the top-left hot corner) opens the
+  window list instead of Noctalia's overview.
+- **Mouse bindings are built in**, not configurable: Super+drag moves a
+  floating window and Super+right-drag resizes it. DWM's Mod+Button2
+  toggle-floating and button bindings are not available.
+
+`sxwm` also adds one option DWM does not have: `Super+Ctrl+R` reloads
+`~/.config/sxwmrc` without restarting the session.
+
+## Troubleshooting
+
+- Logs from the ly session go to `~/.local/state/ly-session.log` only for
+  Wayland sessions; for X11, start from a console with
+  `startx ~/.config/sxwm/xinitrc` to see output.
+- If sxwm reports `No configuration file found`, run `chezmoi apply` so
+  `~/.config/sxwmrc` exists.
+- To test without logging out, use the DWM harness as a template:
+  `Xephyr :12 -ac -noreset -screen 1536x864 & DISPLAY=:12 ~/.config/sxwm/xinitrc`.
