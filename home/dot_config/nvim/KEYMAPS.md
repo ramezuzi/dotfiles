@@ -6,7 +6,7 @@ user maps, buffer-local maps, and the defaults of the active plugins.
 - **Leader key:** `Space`
 - **Open this file from Neovim:** `:Keymaps` or `<leader>?`
 - **Config root:** `~/.config/nvim`
-- **Neovim:** 0.12.x, native `vim.pack`
+- **Neovim:** 0.13.x, native `vim.pack`
 - **Plugin manager:** `:PackAdd`, `:PackUpdate`, `:PackDel`, `:PackCheck`
 
 > In the tables below, `<leader>` means the space bar. So `<leader>pf` means
@@ -100,7 +100,14 @@ These are defined in `lua/sethy/core/keymaps.lua` and apply everywhere.
 | `<leader>d` | n, v | Delete without yanking into a register (`"_d`) |
 | `<leader>p` | x | Paste over a selection without losing the yanked text (`"_dP`) |
 | `<leader>?` | n | Open this keymap reference |
-| `Q` | n | Disabled (`<nop>`) |
+| `Q` | n | Toggle a multicursor at the cursor (Neovim 0.13 default) |
+| `zq{motion}` | n | Place cursors at every target of the motion (e.g. `zqw`) |
+| `q=` | n | Toggle multicursor follow mode |
+| `]C` / `[C` | n | Jump to the next / previous multicursor |
+| `gQ` | n | Restore the previous multicursor session |
+| `CTRL-L` | n | Clear multicursors and search highlight; with none, navigate right |
+| `<C-LeftMouse>` | n | Toggle a multicursor at the mouse click |
+| `g<C-a>` | n | Insert ascending numbers at each cursor |
 | `x` | n | Delete a character without yanking (`"_x`) |
 | `d` | n, v | Delete without yanking (`"_d`) |
 | `Y` | n | Yank to end of line (`y$`) |
@@ -122,6 +129,37 @@ These are defined in `lua/sethy/core/keymaps.lua` and apply everywhere.
 Scrolling keys (`<C-d>`, `<C-u>`, `<C-f>`, `<C-b>`, `<C-y>`, `<C-e>`, `zt`,
 `zz`, `zb`) are animated smoothly by Neoscroll; see section 12.
 
+### Multicursor (Neovim 0.13)
+
+The built-in multicursor is active with its default keys:
+
+| Key | Mode | Action |
+| --- | --- | --- |
+| `Q` | n | Toggle a cursor at the current position. Use `1Q` to add, `2Q` to remove |
+| `[count]Q` | n | Add/remove instead of toggling |
+| `zq{motion}` | n | Place a cursor at every target of the motion (`zqw`, `zq*`, `zqgn`, …) |
+| `v{motion}zq{motion}` | x | Same, limited to the Visual range |
+| `Q` | x | Place a cursor on each line of the selection at the cursor column |
+| `q=` | n | Toggle follow mode: motions replay at every cursor |
+| `]C` / `[C` | n | Jump to the next / previous cursor; `]CQ` removes one |
+| `gQ` | n | Restore the previous cursors and primary position |
+| `CTRL-L` | n | Clear all cursors in the buffer |
+| `g<C-a>` | n | Insert ascending numbers at each cursor |
+| `<C-LeftMouse>` | n | Toggle a cursor at the click position |
+| `CTRL-C` | i | Default interrupts a cascade; this config maps it to `<Esc>` (finish/apply) |
+
+Examples:
+
+- `zqw` places a cursor on every word; `cwnew<Esc>` changes each word.
+- `zq*` places a cursor at every match of the word under the cursor.
+- `:g/pattern/normal! nQ` places a cursor at every match.
+- Visual `Q` places one cursor per selected line; `I`/`A` edits all of them.
+- `u` undoes the aggregate edit from all cursors atomically.
+
+`Q` is no longer mapped to `<nop>`: the old mapping only existed because
+pre-0.13 `Q` replayed the last recorded macro. If you need that old behavior,
+see `:help news` (breaking changes) for the opt-in mapping.
+
 ---
 
 ## 3. Tabs, splits, and windows
@@ -140,11 +178,13 @@ Scrolling keys (`<C-d>`, `<C-u>`, `<C-f>`, `<C-b>`, `<C-y>`, `<C-e>`, `zt`,
 | `<C-h>` | n | Move to the pane/window on the left (tmux-aware) |
 | `<C-j>` | n | Move to the pane/window below (tmux-aware) |
 | `<C-k>` | n | Move to the pane/window above (tmux-aware) |
-| `<C-l>` | n | Move to the pane/window on the right (tmux-aware) |
+| `<C-l>` | n | Clear multicursors; otherwise move to the right pane/window (tmux-aware) |
 | `<C-\>` | n | Move to the previous pane/window (tmux-aware) |
 
 `<C-h/j/k/l>` and `<C-\>` come from `vim-tmux-navigator` and work across
-Neovim splits and tmux panes.
+Neovim splits and tmux panes. `CTRL-L` is shared with Neovim 0.13's default
+multicursor clearing: if any cursors are placed, it clears them instead of
+navigating; press it again to navigate right.
 
 ---
 
@@ -496,7 +536,7 @@ These are created when an LSP client attaches to a buffer.
 > In an LSP buffer, `<leader>d` shows the diagnostic on the current line
 > instead of the global "delete without yanking" mapping.
 
-### 7.2 Neovim 0.12 built-in LSP defaults
+### 7.2 Neovim 0.12+ built-in LSP defaults
 
 These exist globally and are not all overridden by this config:
 
@@ -558,7 +598,7 @@ when built; otherwise Blink falls back to Lua.
 
 ### 8.2 LuaSnip
 
-Snippet navigation is integrated through Neovim 0.12's snippet API and Blink:
+Snippet navigation is integrated through Neovim 0.12+'s snippet API and Blink:
 
 | Key | Mode | Action |
 | --- | --- | --- |
@@ -829,10 +869,11 @@ These work whether the target is a Neovim split or a tmux pane.
 
 ---
 
-## 18. Neovim 0.12 built-in maps worth knowing
+## 18. Neovim 0.13 built-in maps worth knowing
 
 These are Neovim defaults (not plugin maps), included because they are easy
-to forget. They are active unless this config overrides them.
+to forget. They are active unless this config overrides them. The multicursor
+keys are listed in section 2.
 
 | Key | Mode | Action |
 | --- | --- | --- |
@@ -892,7 +933,9 @@ to forget. They are active unless this config overrides them.
 | `:checkhealth` | Run Neovim health checks |
 | `:RenderMarkdown` | Toggle render-markdown |
 | `:ColorizerToggle` | Toggle color highlighting |
-| `:restart` | Restart Neovim |
+| `:restart` | Restart Neovim and restore the session (0.13) |
+| `:restart!` | Restart without restoring the session (old behavior) |
+| `:packupdate` / `:packdel` | Neovim 0.13 built-in plugin update/remove (lowercase; the uppercase `:Pack*` commands above are config wrappers) |
 
 ---
 
@@ -1002,7 +1045,8 @@ plugin is not loaded, or the feature was replaced.
 | `g` | Git, LSP, Comment, Fugitive, built-ins |
 | `z` | Folding, smooth scrolling (`zt`/`zz`/`zb`) |
 | `[` / `]` | Diagnostics, todos, hunks, built-in lists |
-| `<C-h/j/k/l>` | tmux/window navigation |
+| `Q` | Multicursor toggle |
+| `<C-h/j/k/l>` | tmux/window navigation (`<C-l>` clears cursors first) |
 | `<C-\>` | Previous tmux/window pane |
 | `<C-d>` / `<C-u>` | Smooth half-page scroll (Neoscroll); preview scrolling in pickers |
 | `<C-f>` / `<C-b>` | Smooth full-page scroll (Neoscroll) |

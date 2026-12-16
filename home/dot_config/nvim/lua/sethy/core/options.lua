@@ -46,11 +46,12 @@ vim.opt.clipboard:append("unnamedplus")
 vim.opt.mouse = "a"
 vim.o.cmdheight = 1
 
--- Hightlight yanking
+-- Highlight yanking (copying) text. vim.hl.hl_op() is the 0.13 replacement
+-- for the deprecated vim.hl.on_yank().
 vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Highlight when yanking (copying) text",
 	callback = function()
-		vim.hl.on_yank()
+		vim.hl.hl_op()
 	end,
 })
 

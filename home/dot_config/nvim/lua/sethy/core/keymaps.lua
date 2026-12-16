@@ -34,8 +34,9 @@ vim.keymap.set("n", "<C-c>", ":nohl<CR>", { desc = "Clear search hl", silent = t
 -- format without prettier using the built in
 vim.keymap.set("n", "<leader>f", vim.lsp.buf.format)
 
--- Unmaps Q in normal mode
-vim.keymap.set("n", "Q", "<nop>")
+-- Q is Neovim 0.13's multicursor toggle (|multicursor|). The old "<nop>"
+-- mapping was only needed before 0.13, where Q replayed the last recorded
+-- macro; keeping it would disable the new default.
 
 -- prevent x delete from registering when next paste
 vim.keymap.set("n", "x", '"_x', opts)
