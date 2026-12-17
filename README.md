@@ -6,6 +6,10 @@ Linux only; there is no macOS configuration in it.
 - The source state lives in `home/`; `.chezmoiroot` points chezmoi at it.
 - The desktop stack is **Umbriel** (Wayland compositor), **Noctalia** (shell,
   bar and panels) and **Luciole** (file manager), installed and configured here.
+- A **Hyprland** Wayland session uses **Impasto**
+  (https://github.com/andreumassanet/impasto) for its bar, dynamic island,
+  panels and notifications. Its compositor config is modular
+  (`~/.config/hypr/hyprland.lua` + `modules/*.lua`), like Umbriel's.
 - An optional **DWM/X11** session mirrors the same desktop with Polybar, Rofi,
   Dunst, Picom, Nautilus, st and xterm. A second, **sxwm/X11** session keeps the
   same keymap but drops the bar entirely: every bar widget becomes a dmenu
@@ -27,8 +31,11 @@ run it with `sudo`). It:
 
 - installs every official-repo package the dotfiles need (shell, terminals,
   Neovim, tmux, MPD, audio stack, fonts, language runtimes, build tools)
-- installs the desktop session: Noctalia shell, the ly login manager, portals,
-  and brightness tools
+- installs the desktop sessions: Noctalia shell, the ly login manager, portals,
+  brightness tools, and the Hyprland/Quickshell packages for Impasto
+- clones Impasto to `~/.local/share/impasto-src` and links its shell,
+  wallpapers, CLI, greeting font/icon and zsh completion into place (skip with
+  `--no-impasto`)
 - builds and installs the optional X11 sessions from `x11/`: dwm, patched
   st, and sxwm, with the matching Polybar/Rofi/Dunst/Picom setup for DWM and a
   dmenu-only, no-bar setup for sxwm
@@ -52,6 +59,7 @@ Useful flags:
 ./install.sh --no-packages   # only apply dotfiles (packages already installed)
 ./install.sh --no-dotfiles   # only install packages
 ./install.sh --no-aur        # skip paru and AUR packages
+./install.sh --no-impasto    # skip the Impasto Hyprland shell clone
 ```
 
 On the first run, pre-existing files that this repo manages (for example a
@@ -124,7 +132,7 @@ outside the source tree, so chezmoi ignores them.
 | Source | Target | Arch package(s) | Notes |
 | --- | --- | --- | --- |
 | `home/dot_zshrc`, `home/dot_zprofile`, `home/dot_config/zsh` | `~/.zshrc`, `~/.zprofile`, `~/.config/zsh` | `zsh`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-vi-mode` (AUR), `carapace-bin` (AUR), `fnm`, `starship`, `zoxide`, `atuin`, `fzf`, `eza` | Homebrew paths removed; Carapace completions enabled; block cursor in all vi modes; eza aliases include icons, octal permissions, and Git status. |
-| `home/dot_config/nvim` | `~/.config/nvim` | `neovim`, `ripgrep`, `fd`, `nodejs`, `python`, `go`, `rust`, `tree-sitter`, `unzip`, `tectonic` | Native `vim.pack` (Neovim 0.12); automatic Mason LSPs for common languages; Oil/devicons, Flash, SnipRun, Neoscroll, and quiet one-time LSP-ready notifications. `:LspGuide` explains the setup. `tectonic` renders LaTeX math in markdown. |
+| `home/dot_config/nvim` | `~/.config/nvim` | `neovim`, `ripgrep`, `fd`, `nodejs`, `python`, `go`, `rust`, `tree-sitter`, `unzip`, `tectonic` | Native `vim.pack` (Neovim 0.13); automatic Mason LSPs for common languages; built-in multicursor enabled, Oil/devicons, Flash, SnipRun, Neoscroll, and quiet one-time LSP-ready notifications. `:LspGuide` explains the setup. `tectonic` renders LaTeX math in markdown. |
 | `home/dot_config/tmux` | `~/.config/tmux` | `tmux`, `fzf`, `gum`, `sesh-bin` (AUR), `yazi`, `lazygit`, `rmpc` | tpm plugins moved to `~/.local/share/tmux/plugins` so they do not pollute the repo. |
 | `home/dot_config/starship` | `~/.config/starship` | `starship` | Unchanged. |
 | `home/dot_config/fastfetch` | `~/.config/fastfetch` | `fastfetch` | macOS image logo replaced with the builtin Arch logo. |
@@ -141,6 +149,8 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/workmux` | `~/.config/workmux` | `workmux-bin` (AUR) | Unchanged. |
 | `home/dot_config/herdr` | `~/.config/herdr` | `herdr-bin` (AUR) | macOS paths removed; `open` became `xdg-open`; audio/mic quick actions rewritten for PipeWire; added `executable_status.sh`. |
 | `home/dot_config/umbriel` | `~/.config/umbriel` | `umbriel-git` (AUR), `xdg-desktop-portal-umbriel-git` (AUR), `wlroots0.20`, `xorg-xwayland` | Modular compositor config: root `config.toml` only lists includes, and every area has its own file under `modules/`. Global numbered workspaces with create-on-demand; flat zero-radius look; starts Noctalia on login. |
+| `home/dot_config/hypr` | `~/.config/hypr` | `hyprland`, `quickshell`, `awww`, `hypridle`, `hyprlock`, `hyprsunset`, `xdg-desktop-portal-hyprland`, `polkit-kde-agent`, `qt6ct`, `hyprpicker`, `hyprshutdown`, `grim`, `slurp`, `gtk3`, `libnotify`, `xdg-user-dirs`, `qt6-multimedia`, `qt6-multimedia-ffmpeg`, `papirus-icon-theme`, `breeze-icons`, `inter-font`, `adwaita-fonts`, `unicode-emoji`, `unicode-cldr-annotations`, `iso-codes`, `noto-fonts-cjk`; AUR: `bibata-cursor-theme-bin`, `whitesur-icon-theme` | Modular Hyprland Lua config: root `hyprland.lua` loads `modules/*.lua` in order, `custom/<module>.lua` overrides locally. Starts Impasto (`qs -d`) + awww; keeps colemak-dh, caps:escape, ghostty and dolphin. |
+| Impasto (external clone) | `~/.local/share/impasto-src`; symlinks at `~/.config/quickshell`, `~/.local/share/wallpapers`, `~/.local/bin/impasto`, and its font/icon/completion; data copied to `~/.local/share/impasto` | (same as Hyprland row) | Impasto's Quickshell shell supplies the bar, dynamic island, panels, notifications and lock. `install.sh` clones/updates it and presets `themeTargets: []`; see `~/.config/hypr/README.md`. |
 | `home/dot_config/noctalia` | `~/.config/noctalia` | `noctalia` | Monochrome i3/WinBars-style bar: flat black 28 px bar, Nerd Font glyphs, icon-only open-app taskbar, separators, 12-hour clock. `palettes/Black.json` is the custom palette. |
 | `home/dot_config/luciole` | `~/.config/luciole` | `luciole-git` (AUR) | Base `config.toml` with active defaults and every option documented. `settings.toml` and `colors.toml` are runtime files; Noctalia's built-in Luciole template generates the palette. |
 | `home/dot_config/dwm`, `home/dot_config/rofi` | `~/.config/dwm`, `~/.config/rofi` | `polybar` `picom` `rofi` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` | X11 session config: flat 28 px bar, Rofi theme, Dunst OSDs, Picom rules and helper scripts. `~/.config/dwm/wallpaper` is runtime state. |
@@ -160,6 +170,37 @@ The repo installs a complete Wayland desktop:
 At login pick the **Umbriel** session. Useful binds: `Super+Return` opens Kitty,
 `Super+B` opens Luciole, `Super+Space` opens the Noctalia launcher, and
 `Super+1`…`Super+9` switches to a numbered workspace, creating it on demand.
+
+### Hyprland session (Impasto dynamic island)
+
+Pick **Hyprland** in ly. The compositor config is split like Umbriel:
+`~/.config/hypr/hyprland.lua` only loads the modules in order, and each area
+lives in `~/.config/hypr/modules/` (`monitors`, `autostart`, `env`, `look`,
+`animations`, `input`, `keybinds`, `windowrules`, plus `programs` data).
+`~/.config/hypr/custom/<module>.lua` is loaded after its module if present,
+so local changes survive `chezmoi apply`.
+
+The shell is [Impasto](https://github.com/andreumassanet/impasto), a
+Quickshell shell whose bar has a dynamic island at the centre. `qs -d` is
+started by `autostart.lua`, and `~/.config/quickshell` is a symlink into the
+external clone at `~/.local/share/impasto-src`. It replaces Ukishima as the
+Hyprland shell; Ukishima is still installed at
+`~/.local/share/quickshell/ukishima` if you want to switch back.
+
+Input stays Colemak-DH ortholinear with Caps Lock as Escape, the terminal is
+Ghostty and the file manager is Dolphin. The look is Impasto's (gaps, rounded
+corners, blur, animations) at monitor scale 1.25. Key binds follow Impasto:
+`Super+Space` launcher, `Super+A` control centre, `Super+Tab` overview,
+`Super+,` settings, `Super+L` lock, `Super+Z` scratchpad, `Super+V` clipboard
+history, `Super+Shift+Space` float, `Super+Shift+L` cycle layout, `Super+H` key
+sheet. `Super+M` still exits Hyprland and `Super+R` still opens rofi. The full
+module map, changed bindings and the Impasto update/switch-back notes are in
+`~/.config/hypr/README.md`.
+
+Impasto's palette push to other apps (kitty, GTK/Qt, Neovim, ...) starts with
+no targets (`install.sh` presets `themeTargets: []`), so it is off until you
+choose targets in its Settings → Appearance and Rose Pine and JetBrains Mono
+are left alone.
 
 ### DWM/X11 session
 
@@ -247,7 +288,8 @@ file means the plugin cannot overwrite the workspace mode.
   for reference; no network fetch or patch step is needed.
 - AUR packages: `sesh-bin`, `workmux-bin`, `herdr-bin`, `zsh-vi-mode`,
   `bun-bin`, `wtp-bin`, `carapace-bin`, `umbriel-git`, `luciole-git`,
-  `xdg-desktop-portal-umbriel-git`. The installer bootstraps `paru` from
+  `xdg-desktop-portal-umbriel-git`, `bibata-cursor-theme-bin`,
+  `whitesur-icon-theme`. The installer bootstraps `paru` from
   `paru-bin` first, so no AUR helper or `yay` is required beforehand.
 - Official-repo dependencies are complete for the shipped configs: audio
   (`pipewire`, `wireplumber`, `libpulse`), fonts/icons, `git-delta`, `less`,
@@ -258,7 +300,10 @@ file means the plugin cannot overwrite the workspace mode.
   Xft/Xinerama/Xcursor build libraries. See `packages.txt`.
 - Base-system packages are not installed; the Arch install handles the kernel,
   firmware, bootloader, NetworkManager and hardware drivers. The window
-  managers this repo installs are Umbriel, DWM and sxwm (the X11 sessions).
+  managers/compositors this repo installs are Umbriel, Hyprland (with the
+  Impasto shell), DWM and sxwm (the X11 sessions). Impasto itself is cloned
+  outside the repo to `~/.local/share/impasto-src`, so the repo stays small;
+  its Hyprland modules live here under `home/dot_config/hypr/`.
 - `~/.local/bin` is first in `PATH`; `bootstrap-user.sh` can install the tools
   there without sudo, and the wrappers hand off to system packages later.
 - Mermaid diagrams use `mmdc` (`@mermaid-js/mermaid-cli`), installed with

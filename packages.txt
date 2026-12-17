@@ -57,6 +57,24 @@ sources in `x11/dwm`, `x11/st` and `x11/sxwm`, installing them to
 powers the nested `~/.config/dwm/test-xephyr.sh` test session. The sxwm session
 uses `dmenu` for every former Polybar widget and does not start Polybar.
 
+### Hyprland session (Impasto shell)
+hyprland quickshell awww hypridle hyprlock hyprsunset
+xdg-desktop-portal-hyprland polkit-kde-agent qt6ct hyprpicker hyprshutdown
+grim slurp gtk3 libnotify xdg-user-dirs qt6-multimedia qt6-multimedia-ffmpeg
+papirus-icon-theme breeze-icons inter-font adwaita-fonts
+unicode-emoji unicode-cldr-annotations iso-codes noto-fonts-cjk
+
+The Hyprland session uses [Impasto](https://github.com/andreumassanet/impasto)
+for its bar, dynamic island, panels, notifications and lock screen.
+`install.sh` clones Impasto to `~/.local/share/impasto-src` and links
+`~/.config/quickshell`, `~/.local/share/wallpapers`, `~/.local/bin/impasto`,
+its greeting font, icon and zsh completion into place. It copies Impasto's
+small `~/.local/share/impasto` data folder without clobbering existing files,
+presets `themeTargets: []` so the palette does not repaint kitty/GTK/Qt/Neovim
+until chosen in Settings, and seeds the greeting scenes. The compositor config
+is the modular `home/dot_config/hypr/` tree (`hyprland.lua` + `modules/*.lua`
++ `custom/`).
+
 ## AUR (installed with paru)
 
 paru itself is bootstrapped by install.sh from `paru-bin`, so no AUR helper
@@ -64,12 +82,17 @@ has to exist beforehand and `yay` is not required.
 
 sesh-bin workmux-bin herdr-bin zsh-vi-mode bun-bin wtp-bin carapace-bin
 umbriel-git luciole-git xdg-desktop-portal-umbriel-git
+bibata-cursor-theme-bin whitesur-icon-theme
 
 `umbriel-git` is the Wayland compositor. It depends on `wlroots0.20`, which is
 in the official repositories. `luciole-git` is the file manager and is opened
 with `Super+B`; it also ships the Luciole file chooser portal.
 `xdg-desktop-portal-umbriel-git` is Umbriel's portal backend and is a
 dependency of the compositor (listed explicitly for clarity).
+`bibata-cursor-theme-bin` provides the Bibata Modern Ice cursor the Hyprland
+`env.lua` names (replacing the older `bibata-cursor-git`), and
+`whitesur-icon-theme` is the `WhiteSur-dark` icon theme Impasto's shell
+requests.
 
 ## Installed outside pacman
 
@@ -81,6 +104,10 @@ dependency of the compositor (listed explicitly for clarity).
 - Neovim LSP/tools: Mason -> ~/.local/share/nvim/mason
 - Neovim native helpers: LuaSnip jsregexp, blink.cmp fuzzy matcher, SnipRun backend
 - Mermaid CLI: `npm install -g --prefix ~/.local @mermaid-js/mermaid-cli`
+- Impasto shell: https://github.com/andreumassanet/impasto ->
+  ~/.local/share/impasto-src; ~/.config/quickshell, ~/.local/share/wallpapers,
+  ~/.local/bin/impasto, its greeting font/icon and zsh completion are symlinks
+  into it; its data folder is copied to ~/.local/share/impasto
 - tldr cache: `tldr --update`
 - ly: `ly@tty1.service` is enabled by `install.sh`; the Umbriel session entry
   comes from `umbriel-git`
@@ -105,24 +132,24 @@ vulkan-intel vulkan-nouveau vulkan-radeon
 xf86-video-amdgpu xf86-video-ati xf86-video-nouveau ufw
 
 ### Other desktop and window-management tools (not used by this setup)
-The Umbriel + Noctalia + Luciole stack and the DWM/X11 session are installed
-by `install.sh` (see the sections above). These alternatives are present on
-some machines but are not managed here:
+The Umbriel + Noctalia + Luciole stack, the DWM/X11 and sxwm sessions, and
+the Hyprland + Impasto stack are installed by `install.sh` (see the sections
+above). These alternatives are present on some machines but are not managed
+here:
 
-awesome awww cava cliphist dolphin fuzzel grim
-gpu-screen-recorder hypridle hyprland hyprlock hyprsunset i3-wm i3blocks
+awesome cava cliphist fuzzel gpu-screen-recorder i3-wm i3blocks
 i3status lightdm lightdm-gtk-greeter mako mangowm matugen mpvpaper
-niri quickshell shader-slang slock slurp sway swaybg
+niri shader-slang slock sway swaybg
 swayidle swaylock wmenu wofi wlr-randr xorg-xlsclients
-xorg-xwayland xwayland-satellite qt5-wayland qt6-wayland polkit-kde-agent
-power-profiles-daemon xdg-desktop-portal-gnome xdg-desktop-portal-hyprland
-uwsm xsel xss-lock zenity libnotify
+xorg-xwayland xwayland-satellite qt5-wayland qt6-wayland
+power-profiles-daemon xdg-desktop-portal-gnome
+uwsm xsel xss-lock zenity
 
 ### Extra fonts
 gnu-free-fonts terminus-font ttf-dejavu ttf-liberation
 
 ### Browsers, cursors, work tools, misc
-helium-browser-bin zen-browser-bin bibata-cursor-git
+helium-browser-bin zen-browser-bin
 authentik-agent-bin authentik-cli-bin authentik-sysd-bin
 nano qrencode vim
 

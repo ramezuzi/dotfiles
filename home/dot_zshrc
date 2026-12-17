@@ -11,6 +11,8 @@ export MANPATH="$HOME/.local/share/man"
 
 # ====================== Completions ======================
 [ -d "$HOME/.config/zsh/completions" ] && fpath=("$HOME/.config/zsh/completions" $fpath)
+# Impasto's `_impasto` completion (linked by install.sh) lives here.
+[ -d "$HOME/.local/share/zsh/site-functions" ] && fpath=("$HOME/.local/share/zsh/site-functions" $fpath)
 
 # ====================== zsh-vi-mode ======================
 # Loaded before Oh My Zsh so its widgets/keys win.
