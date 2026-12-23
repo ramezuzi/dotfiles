@@ -1,7 +1,7 @@
 # Ghostty config for Linux (Arch). macOS-only options were removed.
 # Reload config with ctrl+shift+, (default) or the binding below.
 config-file = ~/.config/ghostty/themes/rosepine-custom
-background-opacity = 0.99
+background-opacity = 1.0
 
 font-family = JetBrainsMonoNL Nerd Font Mono
 font-size = 16

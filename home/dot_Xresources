@@ -90,9 +90,10 @@ XTerm*fastScroll: true
 XTerm*loginShell: false
 XTerm*iconName: xterm
 
-! Rose Pine Main palette (same values as kitty/themes/rosepine-custom.conf).
+! Rose Pine Main palette on the #0E0B00 background from the Primeagen photo
+! (same values as kitty/themes/rosepine-custom.conf).
 XTerm*foreground: #e0def4
-XTerm*background: #000000
+XTerm*background: #0E0B00
 XTerm*cursorColor: #e0def4
 XTerm*pointerColor: #e0def4
 XTerm*colorBD: #e0def4

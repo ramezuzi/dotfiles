@@ -5,8 +5,8 @@ local config = wezterm.config_builder()
 config.font = wezterm.font("JetBrainsMonoNL Nerd Font Mono", { weight = "Bold" })
 config.font_size = 17
 config.color_scheme = "rose-pine"
-config.window_background_opacity = 0.5
-config.colors = { background = "#000000" }
+config.window_background_opacity = 1.0
+config.colors = { background = "#0e0b00" }
 config.window_padding = {
   left = 18,
   right = 15,

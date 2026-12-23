@@ -12,7 +12,7 @@ padding.y = 10
 
 decorations = "None"
 
-opacity = 0.95
+opacity = 1.0
 dynamic_padding = true
 
 [mouse]
@@ -37,6 +37,6 @@ bindings = [
 draw_bold_text_with_bright_colors = false
 transparent_background_colors = true
 
-# Rose Pine Main colors over a black terminal background.
+# Rose Pine Main colors over Primeagen's #0E0B00 terminal background.
 [colors.primary]
-background = "#000000"
+background = "#0E0B00"

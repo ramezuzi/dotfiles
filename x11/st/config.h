@@ -105,7 +105,7 @@ char *termname = "st-256color";
 unsigned int tabspaces = 8; /* must be > 0 */
 
 /* bg opacity */
-float alpha = 0.99;
+float alpha = 1.0;
 
 /* Terminal colors (16 first used in escape sequence) */
 static const char *colorname[] = {
@@ -133,9 +133,9 @@ static const char *colorname[] = {
 
 	/* cursor, reverse cursor, default foreground, default background */
 	"#e0def4",
-	"#000000",
+	"#0e0b00",
 	"#e0def4",
-	"#000000",
+	"#0e0b00",
 };
 
 
