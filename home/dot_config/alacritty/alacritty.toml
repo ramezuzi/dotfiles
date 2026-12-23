@@ -22,7 +22,7 @@ hide_when_typing = true
 normal.family = "JetBrainsMonoNL Nerd Font Mono"
 normal.style = "Bold"
 
-size = 18
+size = 16
 
 [keyboard]
 bindings = [

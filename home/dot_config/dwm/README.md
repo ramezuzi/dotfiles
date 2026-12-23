@@ -25,7 +25,7 @@ and key bindings with X11 tools.
 - Terminals: kitty (`Super+Return`), st (`Super+Shift+Return`), xterm
   (`Super+Ctrl+Return`). All three use the same JetBrains Mono NL Nerd Font at
   an enlarged size for clearer icons — the X11 session pins `Xft.dpi` to 120
-  and xterm/st default to 22 pt — with the Rose Pine Main palette on black,
+  and xterm/st default to 20 pt — with the Rose Pine Main palette on black,
   block cursor with no blink, 10 px padding and a 10,000-line scrollback. st is built from `x11/st` with
   scrollback, mouse scrollback, alpha, ligature/HarfBuzz shaping, font2,
   anysize, clipboard and desktop-entry patches, plus the scrollback-aware
@@ -149,7 +149,7 @@ Workspace switching and moving, EWMH/Polybar updates, true fullscreen,
 scratchpad hide/show, sticky windows, launcher, window overview, session menu,
 Nautilus, clickable taskbar icons, volume OSD, terminal zoom (`Ctrl+plus`,
 `Ctrl+minus`, `Ctrl+0`, st `Ctrl+wheel`), and all three terminals (launch
-bindings, Rose Pine Main palette, 22 pt font, Nerd Font glyphs, ANSI colors, keyboard
+bindings, Rose Pine Main palette, 20 pt font, Nerd Font glyphs, ANSI colors, keyboard
 and wheel scrollback).
 
 ## Deliberate differences

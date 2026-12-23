@@ -22,7 +22,7 @@ Files:
 
 The theme is the same flat black surface as the bar: `#000000` background,
 `#c8c8c8` text, `#ffffff` on `#1a1a1a` selection, JetBrainsMonoNL Nerd Font
-Mono Bold at 22 pt. dmenu 5.4 ignores X resources, so `scripts/dmenu.sh` owns
+Mono Bold at 20px. dmenu 5.4 ignores X resources, so `scripts/dmenu.sh` owns
 the theme and every menu goes through it.
 
 ## Keys

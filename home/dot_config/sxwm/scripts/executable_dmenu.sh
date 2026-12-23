@@ -6,7 +6,7 @@
 # The menu scripts pass -l N; 12 lines is the default for anything that
 # does not ask for a specific height.
 
-FONT="JetBrainsMonoNL Nerd Font Mono:style=Bold:pixelsize=37"
+FONT="JetBrainsMonoNL Nerd Font Mono:style=Bold:pixelsize=20"
 
 has_lines=0
 for arg in "$@"; do

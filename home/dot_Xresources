@@ -40,11 +40,11 @@ XTerm*vt100.translations: #override \
 ! cell wide, so they render complete instead of being clipped in half.
 ! Bold is a real face (not synthetic), so stems stay solid at every zoom.
 ! Terminal icons can never be wider than one character cell, so the only way
-! to make them bigger is a bigger font. 22pt at 120 DPI = ~37px with a ~22px
-! cell: gives the Nerd Font icons extra presence while keeping a comfortable
-! number of terminal rows on this panel.
+! to make them bigger is a bigger font. 20pt at 120 DPI = ~33px with a 20px
+! cell, which is the largest size that still leaves ~23 rows on this panel.
+! Ctrl + plus/minus/0 zooms, same muscle memory as kitty and ghostty.
 XTerm*faceName: JetBrainsMonoNL Nerd Font Mono:weight=bold
-XTerm*faceSize: 22
+XTerm*faceSize: 20
 XTerm*faceNameDoublesize: Noto Sans Mono
 
 ! Kitty/ghostty window-padding = 10.
