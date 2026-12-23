@@ -16,10 +16,7 @@ Examples:
 - "What arguments does this function need?" → `<C-h>` in insert mode
 
 You do not need to start anything manually. Open a supported file and the
-correct server starts automatically. A short `server is ready` notification
-appears once at the bottom while the server loads, then finishes. Opening
-more buffers or typing does not repeat it, and servers that never report
-progress get a single `is ready` notice instead.
+correct server starts automatically.
 
 ## The pieces (they are different)
 
@@ -98,7 +95,7 @@ added when you actually start using them.
 
 ## Beginner workflow
 
-1. Open a file. Wait a second for `server is ready`.
+1. Open a file and wait a second for the language server to start.
 2. Put the cursor on something you do not understand and press `K`.
 3. Use `gd` to see where it came from, then `<C-o>` to jump back.
 4. If there is a warning, use `<leader>d` to read the full explanation.

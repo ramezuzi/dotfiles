@@ -12,10 +12,8 @@ require("snacks").setup({
     },
 
     -- Snacks Modules input = { enabled = true },
-    -- mini.notify owns vim.notify (bottom-right, see mini.lua). Enabling
-    -- the Snacks notifier stole it back and put notifications at the top.
     notifier = {
-        enabled = false,
+        enabled = true,
         timeout = 2500,
     },
 
