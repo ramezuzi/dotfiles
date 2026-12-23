@@ -1,3 +1,88 @@
+-- NOTE: LSP load progress (one bottom-right notification, Snacks-owned)
+-- Servers report $/progress while indexing. Combine every active server/token
+-- into one notification that updates in place, then hide it once loading ends.
+-- There is no per-server "is ready" popup; surviving progress ends silently.
+local lsp_progress = {}
+local lsp_progress_id = "lsp_progress"
+local lsp_spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+
+local function render_lsp_progress()
+    local active, lines = {}, {}
+    for _, item in ipairs(lsp_progress) do
+        if not item.done then
+            active[#active + 1] = item
+            lines[#lines + 1] = item.msg
+        end
+    end
+    lsp_progress = active
+    if #lines == 0 then
+        require("snacks.notifier").hide(lsp_progress_id)
+        return
+    end
+    vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, {
+        id = lsp_progress_id,
+        title = "LSP",
+        timeout = 0,
+        opts = function(notif)
+            notif.icon = lsp_spinner[math.floor(vim.uv.hrtime() / (1e6 * 80)) % #lsp_spinner + 1] .. " "
+        end,
+    })
+end
+
+local lsp_progress_group = vim.api.nvim_create_augroup("UserLspProgress", { clear = true })
+
+vim.api.nvim_create_autocmd("LspProgress", {
+    group = lsp_progress_group,
+    callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        local value = ev.data.params.value
+        if not client or type(value) ~= "table" then
+            return
+        end
+        local token = ev.data.params.token
+        local entry
+        for _, item in ipairs(lsp_progress) do
+            if item.client_id == client.id and item.token == token then
+                entry = item
+                break
+            end
+        end
+        if not entry then
+            entry = { client_id = client.id, token = token }
+            lsp_progress[#lsp_progress + 1] = entry
+        end
+
+        local pct = value.kind == "end" and 100 or value.percentage
+        local parts = { client.name }
+        if value.title and value.title ~= "" then
+            parts[#parts + 1] = value.title
+        end
+        if value.message and value.message ~= "" then
+            parts[#parts + 1] = value.message
+        end
+        if pct ~= nil then
+            parts[#parts + 1] = string.format("(%d%%)", math.floor(pct + 0.5))
+        end
+        entry.msg = table.concat(parts, " ")
+        entry.done = value.kind == "end"
+        render_lsp_progress()
+    end,
+})
+
+vim.api.nvim_create_autocmd("LspDetach", {
+    group = lsp_progress_group,
+    callback = function(ev)
+        local kept = {}
+        for _, item in ipairs(lsp_progress) do
+            if item.client_id ~= ev.data.client_id then
+                kept[#kept + 1] = item
+            end
+        end
+        lsp_progress = kept
+        render_lsp_progress()
+    end,
+})
+
 -- NOTE: LSP Keybinds
 vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("UserLspConfig", {}),

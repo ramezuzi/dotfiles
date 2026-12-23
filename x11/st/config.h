@@ -5,11 +5,11 @@
  *
  * font: see http://freedesktop.org/software/fontconfig/fontconfig-user.html
  */
-/* 33px at the X11 session's 120 DPI = 20pt, matching xterm. pixelsize is
+/* 37px at the X11 session's 120 DPI = 22pt, matching xterm. pixelsize is
  * used so zoom can shift every fallback font by the same number of pixels.
  * The Mono variant keeps each Nerd Font icon inside one cell (complete, never
  * clipped); Bold is a real face so the text stays solid and sharp. */
-static char *font = "JetBrainsMonoNL Nerd Font Mono:pixelsize=33:weight=bold:antialias=true:autohint=false";
+static char *font = "JetBrainsMonoNL Nerd Font Mono:pixelsize=37:weight=bold:antialias=true:autohint=false";
 /* Spare fonts. Noto first so arrows (⇡⇣⇕) and other BMP symbols use a
  * normal-width face; the primary font already supplies every Nerd icon. */
 static char *font2[] = {

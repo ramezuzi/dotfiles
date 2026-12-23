@@ -532,7 +532,7 @@ Log in through ly and choose the Umbriel session.
 An optional X11 session is installed too. Choose xinitrc in the ly session
 list to start DWM, the X11 counterpart of the same desktop: Polybar, Rofi,
 Dunst, Picom and Nautilus replace the Wayland-only shell, and st/xterm use
-kitty's palette and zoom keys with a larger 20pt face. Super+Shift+Return
+kitty's palette and zoom keys with a larger 22pt face. Super+Shift+Return
 opens st and Super+Ctrl+Return opens xterm.
 
 Choose sxwm in the ly session list for the no-bar X11 session: same keymap

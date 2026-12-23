@@ -15,6 +15,7 @@ require("snacks").setup({
     notifier = {
         enabled = true,
         timeout = 2500,
+        top_down = false, -- stack from the bottom-right, just above the statusline
     },
 
     quickfile = {

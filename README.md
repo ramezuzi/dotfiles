@@ -155,7 +155,7 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/luciole` | `~/.config/luciole` | `luciole-git` (AUR) | Base `config.toml` with active defaults and every option documented. `settings.toml` and `colors.toml` are runtime files; Noctalia's built-in Luciole template generates the palette. |
 | `home/dot_config/dwm`, `home/dot_config/rofi` | `~/.config/dwm`, `~/.config/rofi` | `polybar` `picom` `rofi` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` | X11 session config: flat 28 px bar, Rofi theme, Dunst OSDs, Picom rules and helper scripts. `~/.config/dwm/wallpaper` is runtime state. |
 | `home/dot_config/sxwmrc`, `home/dot_config/sxwm` | `~/.config/sxwmrc`, `~/.config/sxwm` | `dmenu` `picom` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` `playerctl` | No-bar X11 session: sxwm keymap, dmenu control center for every bar widget, Dunst/Picom configs and the DWM font/terminal setup. `~/.config/sxwm/wallpaper` is runtime state. |
-| `home/dot_Xresources`, `home/executable_dot_xinitrc` | `~/.Xresources`, `~/.xinitrc` | `xterm`, `xorg-xrdb`, `xorg-xprop`, `xorg-xsetroot` | xterm profile (Rose Pine Main on #0E0B00 at full opacity, 20 px Nerd Font, zoom keys) and the ly → DWM handoff. The session exports `FONTCONFIG_FILE` and `Xft.dpi=120` for X11 only. |
+| `home/dot_Xresources`, `home/executable_dot_xinitrc` | `~/.Xresources`, `~/.xinitrc` | `xterm`, `xorg-xrdb`, `xorg-xprop`, `xorg-xsetroot` | xterm profile (Rose Pine Main on #0E0B00 at full opacity, 22 pt Nerd Font, zoom keys) and the ly → DWM handoff. The session exports `FONTCONFIG_FILE` and `Xft.dpi=120` for X11 only. |
 | `x11/dwm`, `x11/st`, `x11/sxwm` | `~/.local/bin/dwm`, `~/.local/bin/st`, `~/.local/bin/sxwm` | `libx11` `libxinerama` `libxcursor` `libxft` `harfbuzz` `pkgconf` | Vendored, already-patched or unmodified sources. `install.sh` builds and installs all three, plus st's terminfo/desktop entry and the ly session entry for sxwm. Upstream patches are kept under `x11/*/patches` for reference. |
 
 ## Desktop session
@@ -214,9 +214,9 @@ workspaces, icon-only taskbar, 12-hour clock, app launcher, window overview,
 session menu, volume/brightness OSDs and the same Super bindings. The full
 binding table and terminal zoom keys are in `~/.config/dwm/README.md`.
 
-X11 text is pinned to `Xft.dpi=120` and subpixel-RGB/full hinting so kitty, st
-and xterm all render 20 px like the 125% Wayland session. The fontconfig
-override is exported only in the X11 sessions; Wayland is untouched.
+X11 text is pinned to `Xft.dpi=120` and subpixel-RGB/full hinting so st and
+xterm stay crisp at the enlarged font size (22 pt Nerd Font in xterm). The
+fontconfig override is exported only in the X11 sessions; Wayland is untouched.
 
 ### sxwm/X11 session (no bar)
 
@@ -228,7 +228,7 @@ widgets all become dmenu menus. Press `Super+Shift+Space` for the control
 center, or `Super+Shift+O/V/W/N` for windows, volume, Wi-Fi and notifications.
 
 The menus use the bar's surface (`#000000` background, `#c8c8c8` text,
-JetBrainsMonoNL Nerd Font Mono Bold 20 px). sxwm has no scratchpads and only
+JetBrainsMonoNL Nerd Font Mono Bold 22 pt). sxwm has no scratchpads and only
 master-stack/monocle layouts, so a few DWM actions are approximated; the full
 keymap and differences are in `~/.config/sxwm/README.md`.
 
