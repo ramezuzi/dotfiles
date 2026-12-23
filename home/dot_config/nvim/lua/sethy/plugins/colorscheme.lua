@@ -17,12 +17,48 @@ require("rose-pine").setup({
     },
     highlight_groups = {
         ColorColumn = { bg = "#1C1C21" },
-        -- Match ThePrimeagen: only the editor background is transparent.
-        -- Keep full transparency disabled so completion menus, floating
-        -- windows, borders and statuslines retain their Rose Pine surfaces.
+        -- Match ThePrimeagen: the editor and all popup surfaces are
+        -- transparent so the terminal's #0E0B00 background shows through.
+        -- Selected rows keep a Rose Pine background so they stay visible.
         Normal = { fg = "text", bg = "none" },
         NormalNC = { fg = "text", bg = "none" },
+
+        -- Completion menus and Blink docs/signature popups
+        Pmenu = { bg = "none" },
+        PmenuExtra = { bg = "none" },
+        PmenuKind = { bg = "none" },
+        PmenuSbar = { bg = "none" },
         PmenuSel = { fg = "text", bg = "overlay" },
+        PmenuExtraSel = { bg = "overlay" },
+        PmenuKindSel = { bg = "overlay" },
+        BlinkCmpDoc = { bg = "none" },
+        BlinkCmpDocSeparator = { bg = "none" },
+
+        -- Generic floats: LSP hover/signature, snacks, fff, oil, mini, etc.
+        NormalFloat = { bg = "none" },
+        FloatBorder = { bg = "none" },
+        FloatTitle = { bg = "none" },
+        FloatShadow = { bg = "none" },
+        FloatShadowThrough = { bg = "none" },
+
+        -- Plugin popup groups that set their own surface backgrounds
+        TelescopeBorder = { bg = "none" },
+        WhichKeyBorder = { bg = "none" },
+        WhichKeyFloat = { bg = "none" },
+        FzfLuaBorder = { bg = "none" },
+        LspFloatWinNormal = { bg = "none" },
+        LspFloatWinBorder = { bg = "none" },
+        LspSagaCodeActionBorder = { bg = "none" },
+        LspSagaDefPreviewBorder = { bg = "none" },
+        LspSagaDiagnosticBorder = { bg = "none" },
+        LspSagaRenameBorder = { bg = "none" },
+        LspSagaSignatureHelpBorder = { bg = "none" },
+        DapUIFloatBorder = { bg = "none" },
+        MiniClueTitle = { bg = "none" },
+        MiniFilesTitleFocused = { bg = "none" },
+        MiniPickBorderText = { bg = "none" },
+        MiniPickPrompt = { bg = "none" },
+        TroubleNormal = { bg = "none" },
     },
     groups = {
         border = "muted",
