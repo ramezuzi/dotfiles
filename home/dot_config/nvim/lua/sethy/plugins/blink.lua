@@ -13,12 +13,19 @@ require("blink.cmp").setup({
             auto_show = true, -- show on type
         },
         documentation = {
-            auto_show = true, -- show function signature / docs 
+            auto_show = true, -- show docs alongside the completion menu
+            -- The menu opens at 0ms; don't make docs wait 500ms behind it.
+            auto_show_delay_ms = 0,
         },
         ghost_text = {
             enabled = true,
             show_with_menu = true,
         },
+    },
+
+    -- automatic function signature help (triggered by "(" and ",")
+    signature = {
+        enabled = true,
     },
 
     -- cmdline completions

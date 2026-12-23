@@ -526,7 +526,7 @@ These are created when an LSP client attaches to a buffer.
 | `<leader>d` | n | Show the diagnostic on the current line |
 | `K` | n | Show hover documentation |
 | `<leader>rs` | n | Restart the LSP client |
-| `<C-h>` | i | Show signature help |
+| `<C-h>` | i, s | Show / hide signature help |
 | `<C-s>` | i | Show signature help (Neovim 0.12 default) |
 | `[d` | n | Previous diagnostic (with float) |
 | `]d` | n | Next diagnostic (with float) |

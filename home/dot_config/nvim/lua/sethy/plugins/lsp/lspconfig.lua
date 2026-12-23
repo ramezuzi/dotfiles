@@ -129,8 +129,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
         opts.desc = "Restart LSP"
         vim.keymap.set("n", "<leader>rs", ":lsp restart<CR>", opts)
 
-        vim.keymap.set("i", "<C-h>", function()
-            vim.lsp.buf.signature_help()
+        opts.desc = "Show signature help"
+        vim.keymap.set({ "i", "s" }, "<C-h>", function()
+            local blink = require("blink.cmp")
+            if blink.is_signature_visible() then
+                blink.hide_signature()
+            else
+                blink.show_signature()
+            end
         end, opts)
 
         opts.desc = "Previous diagnostic"
