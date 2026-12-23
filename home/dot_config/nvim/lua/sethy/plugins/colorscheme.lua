@@ -1,3 +1,49 @@
+-- Match the muted no-RGB Rose Pine look used by the terminal and tmux: snap
+-- every colorscheme highlight to the nearest xterm-256 palette colour instead
+-- of emitting exact 24-bit RGB hexes. Surfaces stay opaque; they just use the
+-- 256-colour Rose Pine approximations.
+local xterm_palette = {}
+do
+    local base = {
+        { 0, 0, 0 }, { 128, 0, 0 }, { 0, 128, 0 }, { 128, 128, 0 },
+        { 0, 0, 128 }, { 128, 0, 128 }, { 0, 128, 128 }, { 192, 192, 192 },
+        { 128, 128, 128 }, { 255, 0, 0 }, { 0, 255, 0 }, { 255, 255, 0 },
+        { 0, 0, 255 }, { 255, 0, 255 }, { 0, 255, 255 }, { 255, 255, 255 },
+    }
+    for _, rgb in ipairs(base) do
+        xterm_palette[#xterm_palette + 1] = rgb
+    end
+    local levels = { 0, 95, 135, 175, 215, 255 }
+    for _, r in ipairs(levels) do
+        for _, g in ipairs(levels) do
+            for _, b in ipairs(levels) do
+                xterm_palette[#xterm_palette + 1] = { r, g, b }
+            end
+        end
+    end
+    for i = 0, 23 do
+        local v = 8 + i * 10
+        xterm_palette[#xterm_palette + 1] = { v, v, v }
+    end
+end
+
+local function no_rgb(color)
+    if type(color) ~= "string" or not color:match("^#%x%x%x%x%x%x$") then
+        return color
+    end
+    local r = tonumber(color:sub(2, 3), 16)
+    local g = tonumber(color:sub(4, 5), 16)
+    local b = tonumber(color:sub(6, 7), 16)
+    local best, best_dist
+    for _, rgb in ipairs(xterm_palette) do
+        local d = (r - rgb[1]) ^ 2 + (g - rgb[2]) ^ 2 + (b - rgb[3]) ^ 2
+        if best_dist == nil or d < best_dist then
+            best, best_dist = rgb, d
+        end
+    end
+    return string.format("#%02x%02x%02x", best[1], best[2], best[3])
+end
+
 -- NOTE: Rose pine
 require("rose-pine").setup({
     variant = "main", -- auto, main, moon, or dawn
@@ -15,50 +61,28 @@ require("rose-pine").setup({
         legacy_highlights = true,
         migrations = true,  -- Handle deprecated options automatically
     },
+    before_highlight = function(_, highlight, palette)
+        if highlight.blend ~= nil and type(highlight.bg) == "string" and highlight.bg:match("^#") then
+            highlight.bg = require("rose-pine.utilities").blend(
+                highlight.bg,
+                highlight.blend_on or palette.base,
+                highlight.blend / 100
+            )
+            highlight.blend = nil
+        end
+        highlight.fg = no_rgb(highlight.fg)
+        highlight.bg = no_rgb(highlight.bg)
+        highlight.sp = no_rgb(highlight.sp)
+    end,
     highlight_groups = {
         ColorColumn = { bg = "#1C1C21" },
-        -- Match ThePrimeagen: the editor and all popup surfaces are
-        -- transparent so the terminal's #0E0B00 background shows through.
-        -- Selected rows keep a Rose Pine background so they stay visible.
+        -- Match ThePrimeagen: only the editor background is transparent.
+        -- Popup surfaces keep their normal opaque Rose Pine backgrounds
+        -- (quantized to the muted no-RGB palette above so they match the
+        -- terminal and tmux). Selected rows stay visible on the overlay bg.
         Normal = { fg = "text", bg = "none" },
         NormalNC = { fg = "text", bg = "none" },
-
-        -- Completion menus and Blink docs/signature popups
-        Pmenu = { bg = "none" },
-        PmenuExtra = { bg = "none" },
-        PmenuKind = { bg = "none" },
-        PmenuSbar = { bg = "none" },
         PmenuSel = { fg = "text", bg = "overlay" },
-        PmenuExtraSel = { bg = "overlay" },
-        PmenuKindSel = { bg = "overlay" },
-        BlinkCmpDoc = { bg = "none" },
-        BlinkCmpDocSeparator = { bg = "none" },
-
-        -- Generic floats: LSP hover/signature, snacks, fff, oil, mini, etc.
-        NormalFloat = { bg = "none" },
-        FloatBorder = { bg = "none" },
-        FloatTitle = { bg = "none" },
-        FloatShadow = { bg = "none" },
-        FloatShadowThrough = { bg = "none" },
-
-        -- Plugin popup groups that set their own surface backgrounds
-        TelescopeBorder = { bg = "none" },
-        WhichKeyBorder = { bg = "none" },
-        WhichKeyFloat = { bg = "none" },
-        FzfLuaBorder = { bg = "none" },
-        LspFloatWinNormal = { bg = "none" },
-        LspFloatWinBorder = { bg = "none" },
-        LspSagaCodeActionBorder = { bg = "none" },
-        LspSagaDefPreviewBorder = { bg = "none" },
-        LspSagaDiagnosticBorder = { bg = "none" },
-        LspSagaRenameBorder = { bg = "none" },
-        LspSagaSignatureHelpBorder = { bg = "none" },
-        DapUIFloatBorder = { bg = "none" },
-        MiniClueTitle = { bg = "none" },
-        MiniFilesTitleFocused = { bg = "none" },
-        MiniPickBorderText = { bg = "none" },
-        MiniPickPrompt = { bg = "none" },
-        TroubleNormal = { bg = "none" },
     },
     groups = {
         border = "muted",
