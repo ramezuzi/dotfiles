@@ -5,8 +5,25 @@
 local lsp_progress = {}
 local lsp_progress_id = "lsp_progress"
 local lsp_spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+-- Keep fast progress reports (e.g. basedpyright's instant "1 file to analyze")
+-- on screen long enough to actually see instead of hiding in the same frame.
+local lsp_min_visible_ms = 2500
+local lsp_shown_at = nil
+local lsp_hide_timer = vim.uv.new_timer()
+
+local function hide_lsp_progress()
+    require("snacks.notifier").hide(lsp_progress_id)
+    lsp_shown_at = nil
+end
+
+local function hide_lsp_progress_if_idle()
+    if #lsp_progress == 0 then
+        hide_lsp_progress()
+    end
+end
 
 local function render_lsp_progress()
+    lsp_hide_timer:stop()
     local active, lines = {}, {}
     for _, item in ipairs(lsp_progress) do
         if not item.done then
@@ -16,8 +33,20 @@ local function render_lsp_progress()
     end
     lsp_progress = active
     if #lines == 0 then
-        require("snacks.notifier").hide(lsp_progress_id)
+        if not lsp_shown_at then
+            return
+        end
+        local elapsed_ms = (vim.uv.hrtime() - lsp_shown_at) / 1e6
+        local remaining_ms = math.max(0, lsp_min_visible_ms - elapsed_ms)
+        if remaining_ms == 0 then
+            hide_lsp_progress()
+        else
+            lsp_hide_timer:start(remaining_ms, 0, vim.schedule_wrap(hide_lsp_progress_if_idle))
+        end
         return
+    end
+    if not lsp_shown_at then
+        lsp_shown_at = vim.uv.hrtime()
     end
     vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, {
         id = lsp_progress_id,

@@ -37,9 +37,8 @@ pinned_border_colour : #c8c8c8
 
 # ----------------------------------------------------------- applications ---
 bind : mod + b : "nautilus"
-bind : mod + Return : "kitty"
+bind : mod + Return : "xterm"
 bind : mod + shift + Return : "st"
-bind : mod + ctrl + Return : "xterm"
 
 # Noctalia launcher.
 bind : mod + space : "$HOME/.config/sxwm/scripts/dmenu-run.sh"

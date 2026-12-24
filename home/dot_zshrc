@@ -85,12 +85,10 @@ export FZF_ALT_C_OPTS="--preview 'eza --icons=always --tree --color=always {} | 
 export FZF_TMUX_OPTS=" -p90%,70% "
 
 # ================ Initializers and Sources ==============
-# GNU coreutils colors (dircolors is part of coreutils on Arch)
-if command -v dircolors >/dev/null 2>&1; then
-    eval "$(dircolors -b)"
-elif command -v gdircolors >/dev/null 2>&1; then
-    eval "$(gdircolors)"
-fi
+# File colors are owned by ~/.config/eza/theme.yml (mini.icons + quantized
+# Rose Pine, matching Oil). Keep LS_COLORS in sync for zsh completion/other
+# tools instead of letting `dircolors -b` override eza with bright ANSI codes.
+export LS_COLORS='rs=0:di=1;38;5;152:ln=38;5;182:pi=38;5;182:so=38;5;182:bd=38;5;182:cd=38;5;182:ex=1;38;5;109:or=38;5;168:mi=38;5;168:fi=38;5;189'
 
 # wtp (git worktree plus)
 command -v wtp >/dev/null 2>&1 && eval "$(wtp shell-init zsh)"

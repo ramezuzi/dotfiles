@@ -19,7 +19,7 @@ dynamic_padding = true
 hide_when_typing = true
 
 [font]
-normal.family = "JetBrainsMonoNL Nerd Font Mono"
+normal.family = "JetBrainsMonoNL Nerd Font"
 normal.style = "Bold"
 
 size = 16

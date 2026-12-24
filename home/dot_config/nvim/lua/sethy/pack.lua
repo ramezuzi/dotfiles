@@ -29,7 +29,6 @@ vim.pack.add({
 
     -- Fast labeled jumps and Treesitter-based selection
     { src = "https://github.com/folke/flash.nvim" }, --enabled
-    { src = "https://github.com/karb94/neoscroll.nvim" }, --enabled
 
     { src = "https://github.com/olrtg/nvim-emmet" }, --enabled
 
@@ -132,7 +131,6 @@ require("sethy.plugins.comment")
 require("sethy.plugins.colorizer")
 require("sethy.plugins.render-markdown")
 require("sethy.plugins.flash")
-require("sethy.plugins.neoscroll")
 require("sethy.plugins.sniprun")
 require("sethy.plugins.emmet")
 require("sethy.plugins.lualine")

@@ -32,9 +32,8 @@ center. `mod` is Super.
 
 | Keys | Action |
 | --- | --- |
-| `Super+Return` | kitty |
+| `Super+Return` | xterm |
 | `Super+Shift+Return` | st |
-| `Super+Ctrl+Return` | xterm |
 | `Super+B` | nautilus |
 | `Super+Space` | dmenu application launcher |
 | `Super+Q` | close window |

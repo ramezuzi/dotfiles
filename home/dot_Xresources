@@ -36,14 +36,14 @@ XTerm*vt100.translations: #override \
     Ctrl <Key> 0: set-vt-font(d) \n\
     Ctrl <Key> parenright: set-vt-font(d)
 
-! JetBrains Mono NL, Mono-icon variant: private-use icons are exactly one
-! cell wide, so they render complete instead of being clipped in half.
-! Bold is a real face (not synthetic), so stems stay solid at every zoom.
-! Terminal icons can never be wider than one character cell, so the only way
-! to make them bigger is a bigger font. 16pt at 120 DPI = ~27px with a 16px
-! cell: original default size. Ctrl + plus/minus/0 zooms, same muscle memory
-! as kitty and ghostty.
-XTerm*faceName: JetBrainsMonoNL Nerd Font Mono:weight=bold
+! JetBrains Mono NL, regular Nerd Font (not the Mono icon variant): the text
+! stays the same 16pt monospace face and cell, while the Nerd Font glyphs are
+! drawn larger inside the cell instead of being shrunk to fit the narrow
+! single-cell box of the Mono variant. Bold is a real face (not synthetic),
+! so stems stay solid. 16pt at 120 DPI = ~27px with a 16px cell: original
+! default size. Ctrl + plus/minus/0 zooms, same muscle memory as kitty and
+! ghostty.
+XTerm*faceName: JetBrainsMonoNL Nerd Font:weight=bold
 XTerm*faceSize: 16
 XTerm*faceNameDoublesize: Noto Sans Mono
 
