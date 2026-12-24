@@ -77,9 +77,14 @@ vim.keymap.set({ "n", "x" }, "sj", function() require("mini.splitjoin").join() e
 vim.keymap.set({ "n", "x" }, "sk", function() require("mini.splitjoin").split() end, { desc = "Split arguments" })
 
 -- NOTE: mini notify
+local lsp_spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
 require("mini.notify").setup({
     content = {
         format = function(notif)
+            if notif.data.source == 'lsp_progress' then
+                local idx = math.floor(vim.uv.hrtime() / (1e6 * 80)) % #lsp_spinner + 1
+                return lsp_spinner[idx] .. " " .. notif.msg
+            end
             return notif.msg
         end,
     },
