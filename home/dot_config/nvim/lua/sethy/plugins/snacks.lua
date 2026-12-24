@@ -2,6 +2,8 @@
 -- lua/sethy/plugins/snacks.lua
 
 require("snacks").setup({
+    notify = { enabled = false },
+    notifier = { enabled = false },
     styles = {
         input = {
             keys = {
@@ -12,11 +14,6 @@ require("snacks").setup({
     },
 
     -- Snacks Modules input = { enabled = true },
-    notifier = {
-        enabled = true,
-        timeout = 2500,
-        top_down = true, -- stack from the top-right
-    },
 
     quickfile = {
         enabled = true,

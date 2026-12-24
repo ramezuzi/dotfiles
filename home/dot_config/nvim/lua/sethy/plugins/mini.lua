@@ -78,11 +78,6 @@ vim.keymap.set({ "n", "x" }, "sk", function() require("mini.splitjoin").split() 
 
 -- NOTE: mini notify
 require("mini.notify").setup({
-    -- Never show LSP load/progress/ready popups through mini.notify.
-    -- Snacks owns regular vim.notify messages (see snacks.lua).
-    lsp_progress = {
-        enable = false,
-    },
     content = {
         format = function(notif)
             return notif.msg
