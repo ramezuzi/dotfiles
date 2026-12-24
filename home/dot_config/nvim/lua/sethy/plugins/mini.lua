@@ -91,11 +91,11 @@ require("mini.notify").setup({
     window = {
         config = function()
             return {
-                title = "",
+                title = "LSP",
                 anchor = "SE",
                 row = vim.o.lines - 2,
                 col = vim.o.columns,
-                border = "none",
+                border = "rounded",
             }
         end,
     },
