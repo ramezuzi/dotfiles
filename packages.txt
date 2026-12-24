@@ -50,12 +50,14 @@ libx11 libxinerama libxcursor libxft freetype2 fontconfig harfbuzz pkgconf
 xterm dmenu polybar picom rofi dunst feh nautilus i3lock
 xdotool wmctrl playerctl pavucontrol htop
 
-`dwm`, `st` and `sxwm` are not packages. `install.sh` builds the vendored
-sources in `x11/dwm`, `x11/st` and `x11/sxwm`, installing them to
-`~/.local/bin` together with st's terminfo entry and desktop file, and a
-`sxwm.desktop` entry in `/usr/share/xsessions` for ly. `xorg-server-xephyr`
-powers the nested `~/.config/dwm/test-xephyr.sh` test session. The sxwm session
-uses `dmenu` for every former Polybar widget and does not start Polybar.
+`dwm`, `st`, `sxwm` and the patched `xterm` are not run as packaged binaries.
+`install.sh` builds the vendored sources in `x11/dwm`, `x11/st` and
+`x11/sxwm`, and rebuilds xterm 414 from the pinned upstream tarball with the
+local Nerd Font icon patch in `x11/xterm/`, installing them to `~/.local/bin`
+together with st's terminfo entry and desktop file, and a `sxwm.desktop` entry
+in `/usr/share/xsessions` for ly. `xorg-server-xephyr` powers the nested
+`~/.config/dwm/test-xephyr.sh` test session. The sxwm session uses `dmenu` for
+every former Polybar widget and does not start Polybar.
 
 ### Hyprland session (Impasto shell)
 hyprland quickshell awww hypridle hyprlock hyprsunset

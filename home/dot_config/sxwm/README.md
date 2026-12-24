@@ -3,7 +3,9 @@
 `sxwm` is the no-bar X11 session: the same Super-key layout as the DWM and
 Umbriel sessions, but instead of Polybar every widget is a dmenu menu. It is
 built from the vendored sources in `x11/sxwm/` by `./install.sh` and installed
-to `~/.local/bin/sxwm`.
+to `~/.local/bin/sxwm`. `Super+Return` launches the patched xterm built from
+`x11/xterm/` (see `x11/xterm/LOCAL.md`), and `Super+Shift+Return` launches st
+from `x11/st/`.
 
 Start it from ly by choosing **sxwm** (installed as
 `/usr/share/xsessions/sxwm.desktop`). The old **xinitrc** ly entry still starts

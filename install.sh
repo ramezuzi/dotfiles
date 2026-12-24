@@ -72,7 +72,7 @@ PACMAN_PKGS=(
   # (the compositor and file manager themselves are AUR packages below)
   noctalia ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
   ddcutil brightnessctl
-  # X11/DWM/sxwm sessions (dwm, st and sxwm are built from x11/ by this script)
+  # X11/DWM/sxwm sessions (dwm, st, sxwm and patched xterm are built by this script)
   xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
   xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
   libx11 libxinerama libxcursor libxft freetype2 fontconfig harfbuzz pkgconf
@@ -401,12 +401,13 @@ EOF
 fi
 
 # ---------------------------------------------------------- X11 sessions ----
-# dwm, st and sxwm are vendored under x11/ (patches already applied). Build
-# them into ~/.local so both X11 sessions can find them on PATH. Build
+# dwm, st and sxwm are vendored under x11/ (patches already applied). xterm is
+# rebuilt from the pinned upstream 414 source with x11/xterm/patches applied.
+# Build them into ~/.local so both X11 sessions can find them on PATH. Build
 # artifacts are cleaned afterwards so the checkout stays clean.
 if [ -d "$REPO_DIR/x11" ]; then
   if ! command -v make >/dev/null 2>&1; then
-    warn "make is missing; skipping the X11/DWM/sxwm build"
+    warn "make is missing; skipping the X11/DWM/sxwm/xterm build"
   else
     for component in dwm st sxwm; do
       src="$REPO_DIR/x11/$component"
@@ -438,6 +439,14 @@ if [ -d "$REPO_DIR/x11" ]; then
       fi
       make -C "$src" clean >/dev/null 2>&1 || true
     done
+
+    if [ -x "$REPO_DIR/x11/xterm/build.sh" ]; then
+      log "Building and installing xterm 414 with the Nerd Font icon patch (X11)"
+      if ! "$REPO_DIR/x11/xterm/build.sh" "$HOME/.local/bin/xterm"; then
+        warn "Could not build xterm"
+        warn "Install the X11 build dependencies, then rerun ./install.sh"
+      fi
+    fi
 
     # ly only scans /usr/share/xsessions (the xinitrc entry already starts
     # DWM). Install an sxwm entry next to it so both sessions are selectable.
@@ -550,7 +559,8 @@ Desktop configs live in:
 
 DWM, st and sxwm are built from the vendored sources in x11/ (see
 ~/.config/dwm/README.md and ~/.config/sxwm/README.md for bindings and the
-build commands).
+build commands). xterm is rebuilt from the pinned upstream 414 source with
+the Nerd Font icon patch in x11/xterm/.
 
 This repository targets Arch Linux only; there are no macOS configs in it.
 EOF

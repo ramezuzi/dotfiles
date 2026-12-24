@@ -29,7 +29,9 @@ and key bindings with X11 tools.
   block cursor with no blink, 10 px padding and a 10,000-line scrollback. st is built from `x11/st` with
   scrollback, mouse scrollback, alpha, ligature/HarfBuzz shaping, font2,
   anysize, clipboard and desktop-entry patches, plus the scrollback-aware
-  selection described in `x11/st/LOCAL.md`; xterm reads `~/.Xresources`.
+  selection described in `x11/st/LOCAL.md`; xterm is a locally built xterm 414
+  (`~/.local/bin/xterm`) with the Nerd Font icon-overhang patch described in
+  `x11/xterm/LOCAL.md` and reads `~/.Xresources`.
 
 ### Terminal selection and clipboard (st and xterm)
 
@@ -54,9 +56,9 @@ columns; `Super+H` also cycles tile, floating, spiral and dwindle layouts.
 
 ## Build and install
 
-`./install.sh` installs the X11 packages, builds both programs from `x11/` and
-installs them into `~/.local` together with the st terminfo entry and desktop
-file. To rebuild by hand:
+`./install.sh` installs the X11 packages, builds DWM, st and patched xterm
+from `x11/` and installs them into `~/.local` together with the st terminfo
+entry and desktop file. To rebuild by hand:
 
 ```sh
 cd ~/src/dotfiles-arch
@@ -66,12 +68,16 @@ make -C x11/st
 install -Dm755 x11/st/st "$HOME/.local/bin/st"
 install -Dm644 x11/st/st.desktop "$HOME/.local/share/applications/st.desktop"
 ( cd x11/st && tic -sx st.info )
+x11/xterm/build.sh "$HOME/.local/bin/xterm"
 make -C x11/dwm clean
 make -C x11/st clean
 ```
 
-The patched sources are committed; the upstream patch files are kept in
-`x11/dwm/patches` and `x11/st/patches` for reference only.
+The patched dwm/st sources are committed; their upstream patch files are kept
+in `x11/dwm/patches` and `x11/st/patches` for reference only. xterm keeps its
+local patch in `x11/xterm/patches/`; `x11/xterm/build.sh` downloads the pinned
+upstream xterm 414 tarball to `~/.cache/xterm/`, verifies its sha256 and
+applies the patch in a temporary build directory.
 
 ## Test without leaving the current session
 

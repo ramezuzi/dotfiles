@@ -37,8 +37,8 @@ run it with `sudo`). It:
   wallpapers, CLI, greeting font/icon and zsh completion into place (skip with
   `--no-impasto`)
 - builds and installs the optional X11 sessions from `x11/`: dwm, patched
-  st, and sxwm, with the matching Polybar/Rofi/Dunst/Picom setup for DWM and a
-  dmenu-only, no-bar setup for sxwm
+  st, patched xterm, and sxwm, with the matching Polybar/Rofi/Dunst/Picom
+  setup for DWM and a dmenu-only, no-bar setup for sxwm
 - bootstraps `paru` from `paru-bin` if no AUR helper exists (no `yay` needed)
 - installs the AUR packages the configs use, including the Umbriel compositor
   and Luciole file manager
@@ -156,7 +156,7 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/dwm`, `home/dot_config/rofi` | `~/.config/dwm`, `~/.config/rofi` | `polybar` `picom` `rofi` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` | X11 session config: flat 28 px bar, Rofi theme, Dunst OSDs, Picom rules and helper scripts. `~/.config/dwm/wallpaper` is runtime state. |
 | `home/dot_config/sxwmrc`, `home/dot_config/sxwm` | `~/.config/sxwmrc`, `~/.config/sxwm` | `dmenu` `picom` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` `playerctl` | No-bar X11 session: sxwm keymap, dmenu control center for every bar widget, Dunst/Picom configs and the DWM font/terminal setup. `~/.config/sxwm/wallpaper` is runtime state. |
 | `home/dot_Xresources`, `home/executable_dot_xinitrc` | `~/.Xresources`, `~/.xinitrc` | `xterm`, `xorg-xrdb`, `xorg-xprop`, `xorg-xsetroot` | xterm profile (Rose Pine Main on #0E0B00 at full opacity, 16 pt Nerd Font, zoom keys) and the ly → DWM handoff. The session exports `FONTCONFIG_FILE` and `Xft.dpi=120` for X11 only. |
-| `x11/dwm`, `x11/st`, `x11/sxwm` | `~/.local/bin/dwm`, `~/.local/bin/st`, `~/.local/bin/sxwm` | `libx11` `libxinerama` `libxcursor` `libxft` `harfbuzz` `pkgconf` | Vendored, already-patched or unmodified sources. `install.sh` builds and installs all three, plus st's terminfo/desktop entry and the ly session entry for sxwm. Upstream patches are kept under `x11/*/patches` for reference. |
+| `x11/dwm`, `x11/st`, `x11/sxwm`, `x11/xterm` | `~/.local/bin/dwm`, `~/.local/bin/st`, `~/.local/bin/sxwm`, `~/.local/bin/xterm` | `libx11` `libxinerama` `libxcursor` `libxft` `freetype2` `fontconfig` `harfbuzz` `libxaw` `libxmu` `libxpm` `libxt` `libutempter` `ncurses` `pkgconf` | Vendored dwm/st/sxwm sources plus xterm 414 with the local Nerd Font icon-overhang patch. `install.sh` builds and installs all four, plus st's terminfo/desktop entry and the ly session entry for sxwm. Patch files live under `x11/*/patches`; see `x11/xterm/LOCAL.md`. |
 
 ## Desktop session
 
@@ -204,9 +204,10 @@ are left alone.
 
 ### DWM/X11 session
 
-The installer also builds DWM from `x11/dwm` and st from `x11/st` into
-`~/.local`, and installs Polybar, Rofi, Dunst, Picom, Feh, Nautilus, xterm and
-i3lock. Choose **xinitrc** in ly: `~/.xinitrc` hands off to
+The installer also builds DWM from `x11/dwm`, st from `x11/st`, and patched
+xterm (pinned upstream 414 with the Nerd Font icon-overhang patch in
+`x11/xterm/`) into `~/.local`, and installs Polybar, Rofi, Dunst, Picom, Feh,
+Nautilus and i3lock. Choose **xinitrc** in ly: `~/.xinitrc` hands off to
 `~/.config/dwm/xinitrc`.
 
 The session recreates the Wayland look: flat black 28 px bar, numbered
@@ -215,8 +216,8 @@ session menu, volume/brightness OSDs and the same Super bindings. The full
 binding table and terminal zoom keys are in `~/.config/dwm/README.md`.
 
 X11 text is pinned to `Xft.dpi=120` and subpixel-RGB/full hinting so st and
-xterm stay crisp at the enlarged font size (22 pt Nerd Font in xterm). The
-fontconfig override is exported only in the X11 sessions; Wayland is untouched.
+xterm stay crisp at 16 pt Nerd Font. The fontconfig override is exported only
+in the X11 sessions; Wayland is untouched.
 
 ### sxwm/X11 session (no bar)
 
@@ -228,7 +229,7 @@ widgets all become dmenu menus. Press `Super+Shift+Space` for the control
 center, or `Super+Shift+O/V/W/N` for windows, volume, Wi-Fi and notifications.
 
 The menus use the bar's surface (`#000000` background, `#c8c8c8` text,
-JetBrainsMonoNL Nerd Font Mono Bold 22 pt). sxwm has no scratchpads and only
+JetBrainsMonoNL Nerd Font Mono Bold 20 px). sxwm has no scratchpads and only
 master-stack/monocle layouts, so a few DWM actions are approximated; the full
 keymap and differences are in `~/.config/sxwm/README.md`.
 
@@ -281,11 +282,13 @@ file means the plugin cannot overwrite the workspace mode.
 - Clipboard works through `wl-clipboard` (`unnamedplus` in Neovim).
 - Terminal configs target Wayland first (Ghostty and Kitty native;
   Alacritty/WezTerm work through their Wayland/X11 backends). The X11 session
-  adds st (built from `x11/st`) and an xterm profile that match the same font,
-  palette, padding and zoom keys.
+  adds st (built from `x11/st`), patched xterm (built from `x11/xterm`), and
+  an xterm profile that match the same font, palette, padding and zoom keys.
 - DWM, st and sxwm are built from the vendored sources in `x11/` and
-  installed into `~/.local` by `install.sh`. Upstream patch files are kept
-  for reference; no network fetch or patch step is needed.
+  installed into `~/.local` by `install.sh`. `xterm` is rebuilt by
+  `x11/xterm/build.sh` from the pinned upstream 414 tarball (cached under
+  `~/.cache/xterm/`, sha256-checked) with the local icon-overhang patch.
+  Upstream patch files for dwm/st are kept for reference.
 - AUR packages: `sesh-bin`, `workmux-bin`, `herdr-bin`, `zsh-vi-mode`,
   `bun-bin`, `wtp-bin`, `carapace-bin`, `umbriel-git`, `luciole-git`,
   `xdg-desktop-portal-umbriel-git`, `bibata-cursor-theme-bin`,

@@ -1,0 +1,85 @@
+--- a/util.c
++++ b/util.c
+@@ -133,6 +133,54 @@
+ 
+ #define NoPixel 0xfffffffff
+ 
++#if OPT_RENDERFONT
++/*
++ * Nerd Font icons in the non-Mono variants are drawn with ink wider than
++ * the single cell they occupy.  xterm fills each text run's background
++ * before drawing the run, so the next run's background rectangle erases
++ * the previous glyph's overhang.  Remember an icon at the end of a run
++ * and redraw it immediately after the adjacent run's background fill.
++ */
++typedef struct {
++    Bool valid;
++    XftFont *font;
++    XftColor color;
++    IChar wc;
++    int x;
++    int y;
++} PendingOverhang;
++
++static PendingOverhang pending_overhang;
++static Bool
++isOverhangGlyph(IChar ch)
++{
++    unsigned long code = (unsigned long) ch;
++    return ((code >= 0xE000 && code <= 0xF8FF)
++	    || (code >= 0xF0000 && code <= 0xFFFFD)
++	    || (code >= 0x100000 && code <= 0x10FFFD));
++}
++
++static void
++restorePendingOverhang(TScreen * screen, int x, int baseline)
++{
++    if (pending_overhang.valid) {
++	if (pending_overhang.x + FontWidth(screen) == x
++	    && pending_overhang.y == baseline) {
++	    XftCharSpec spec;
++	    spec.ucs4 = pending_overhang.wc;
++	    spec.x = (short) pending_overhang.x;
++	    spec.y = (short) pending_overhang.y;
++	    XftDrawCharSpec(screen->renderDraw,
++			    &pending_overhang.color,
++			    pending_overhang.font,
++			    &spec,
++			    1);
++	}
++	pending_overhang.valid = False;
++    }
++}
++#endif
++
+ static int handle_translated_exposure(XtermWidget xw,
+ 				      int rect_x,
+ 				      int rect_y,
+@@ -4089,6 +4137,16 @@
+ 		       len,
+ 		       True);
+     XftDrawSetClip(screen->renderDraw, NULL);
++    pending_overhang.valid = False;
++    if (len > 0 && isOverhangGlyph(text[len - 1])
++	&& XtermCellWidth(params->xw, (wchar_t) text[len - 1]) == 1) {
++	pending_overhang.valid = True;
++	pending_overhang.font = font;
++	pending_overhang.color = *fg_color;
++	pending_overhang.wc = text[len - 1];
++	pending_overhang.x = x + FontWidth(screen) * (ncells - 1);
++	pending_overhang.y = y + ScaleShift(screen);
++    }
+     return ncells;
+ }
+ #endif
+@@ -4878,6 +4936,10 @@
+ 			x, y,
+ 			(unsigned) (nc * FontWidth(screen)),
+ 			(unsigned) FontHeight(screen));
++	    restorePendingOverhang(screen, x,
++				   y + XftFp(ndata)->ascent + ScaleShift(screen));
++	} else {
++	    pending_overhang.valid = False;
+ 	}
+ 
+ 	y += XftFp(ndata)->ascent;
