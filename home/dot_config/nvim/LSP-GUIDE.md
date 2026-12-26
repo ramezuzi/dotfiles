@@ -29,8 +29,10 @@ correct server starts automatically.
 | **Linter** | Finds suspicious patterns that are not always language errors. |
 | **blink.cmp** | Displays completion suggestions, including suggestions from the LSP. |
 
-For Python, for example, **basedpyright** checks types and symbols,
-**pylint** lints, and **isort** sorts imports. They have separate jobs.
+For Python, for example, **basedpyright** checks types and symbols, and
+**ruff** lints, sorts imports, and formats. **uv** is installed as well for
+managing Python projects, packages, and virtual environments. They have
+separate jobs.
 
 ## Which server handles which file?
 
@@ -45,7 +47,7 @@ For Python, for example, **basedpyright** checks types and symbols,
 | YAML | `yamlls` |
 | Tailwind projects | `tailwindcss` |
 | Go | `gopls` |
-| Python | `basedpyright` |
+| Python | `basedpyright`, `ruff` |
 | Bash / shell | `bashls` |
 | C / C++ / Objective-C / CUDA | `clangd` |
 | Rust | `rust_analyzer` |

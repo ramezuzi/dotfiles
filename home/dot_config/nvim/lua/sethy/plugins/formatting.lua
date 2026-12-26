@@ -33,7 +33,7 @@ conform.setup({
         graphql = { "prettier" },
         liquid = { "prettier" },
         lua = { "stylua" },
-        -- python = { "black" },
+        python = { "ruff_organize_imports", "ruff_format" },
         markdown = { "mdformat" ,"markdownlint-cli2", "markdown-toc" },
         -- ["markdown.mdx"] = { "prettier", "markdownlint", "markdown-toc" },
     },
