@@ -15,6 +15,7 @@ local bar_width = 21
 local max_lines = 15
 local done_ttl_ms = 15000
 local hide_delay_ms = 2500
+local edit_suppress_ms = 2000
 local right_margin = 1
 
 local palette = {
@@ -61,6 +62,7 @@ local state = {
     win_row = nil,
     win_col = nil,
     timer = nil,
+    last_edit = 0,
     ns = vim.api.nvim_create_namespace("sethy_lsp_progress"),
 }
 
@@ -123,6 +125,17 @@ local function is_uninformative_progress(value)
         return false
     end
     return true
+end
+
+-- Python type checkers emit untitled progress for background analysis.
+local function is_python_analysis(name, value)
+    if name ~= "basedpyright" and name ~= "pyright" then
+        return false
+    end
+    if value.title and value.title ~= "" then
+        return false
+    end
+    return value.percentage == nil
 end
 
 local function collect_visible()
@@ -240,8 +253,10 @@ local function render(tasks)
         if t.done then
             add("✓", "Check")
             add(" ", nil)
-            add(t.title or "", "Title")
-            add(" ", nil)
+            if t.title and t.title ~= "" then
+                add(t.title, "Title")
+                add(" ", nil)
+            end
             add(t.client_name or "LSP", "Client")
         else
             if t.message and t.message ~= "" then
@@ -256,8 +271,10 @@ local function render(tasks)
             end
             add(spinner, "Spinner")
             add(" ", nil)
-            add(t.title or "", "Title")
-            add(" ", nil)
+            if t.title and t.title ~= "" then
+                add(t.title, "Title")
+                add(" ", nil)
+            end
             add(t.client_name or "LSP", "Client")
         end
 
@@ -428,13 +445,62 @@ stop_timer = function()
 end
 
 local function handle_progress(kind, client_id, token, value)
+    local client = vim.lsp.get_client_by_id(client_id)
+    local client_name = client and client.name or nil
+
+    -- basedpyright/pyright reuse the same untitled "N file(s) to analyze"
+    -- progress for startup analysis and for every edit. Show it when a file is
+    -- opened, collapse all of its tokens into one row, and skip edit bursts.
+    if client_name and is_python_analysis(client_name, value) then
+        if now_ms() - state.last_edit < edit_suppress_ms then
+            return
+        end
+        local key = "analyze:" .. tostring(client_id)
+        local task = state.tasks[key]
+        local token_key = tostring(token)
+
+        if kind == "begin" or kind == "report" then
+            if not task then
+                state.seq = state.seq + 1
+                task = {
+                    key = key,
+                    client_id = client_id,
+                    client_name = client_name,
+                    title = "",
+                    done = false,
+                    seq = state.seq,
+                    tokens = {},
+                }
+                state.tasks[key] = task
+            end
+            task.tokens[token_key] = true
+            task.client_name = client_name
+            if value.message ~= nil then
+                task.message = value.message
+            end
+            if value.percentage ~= nil then
+                task.percentage = value.percentage
+            end
+            task.done = false
+            task.done_at = nil
+            task.updated_at = now_ms()
+        elseif kind == "end" and task then
+            task.tokens[token_key] = nil
+            task.updated_at = now_ms()
+            if next(task.tokens) == nil then
+                task.done = true
+                task.done_at = now_ms()
+            end
+        end
+        return
+    end
+
     local key = task_key(client_id, token)
     local task = state.tasks[key]
     if not task and is_uninformative_progress(value) then
         return
     end
-    local client = vim.lsp.get_client_by_id(client_id)
-    local name = (client and client.name) or (task and task.client_name) or "LSP"
+    local name = client_name or (task and task.client_name) or "LSP"
 
     if kind == "begin" then
         state.seq = state.seq + 1
@@ -536,6 +602,24 @@ function M.setup()
         group = group,
         callback = function()
             define_highlights()
+        end,
+    })
+    local function mark_edit()
+        state.last_edit = now_ms()
+    end
+    for _, event in ipairs({ "TextChanged", "TextChangedI", "TextChangedP", "BufWritePost" }) do
+        vim.api.nvim_create_autocmd(event, {
+            group = group,
+            callback = mark_edit,
+        })
+    end
+    vim.api.nvim_create_autocmd("LspNotify", {
+        group = group,
+        callback = function(ev)
+            local method = ev.data and ev.data.method
+            if method == "textDocument/didChange" or method == "textDocument/didSave" then
+                mark_edit()
+            end
         end,
     })
     vim.api.nvim_create_autocmd("VimResized", {
