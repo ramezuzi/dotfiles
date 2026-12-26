@@ -144,6 +144,7 @@ require("sethy.plugins.blink")
 -- LSP Stack
 require("sethy.plugins.lsp.mason") -- mason has to load before lspconfig
 require("sethy.plugins.lsp.lspconfig")
+require("sethy.plugins.lsp.progress").setup()
 
 -- Diagnostics & Notes
 require("sethy.plugins.trouble")

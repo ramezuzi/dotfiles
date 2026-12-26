@@ -77,25 +77,24 @@ vim.keymap.set({ "n", "x" }, "sj", function() require("mini.splitjoin").join() e
 vim.keymap.set({ "n", "x" }, "sk", function() require("mini.splitjoin").split() end, { desc = "Split arguments" })
 
 -- NOTE: mini notify
-local lsp_spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
 require("mini.notify").setup({
+    -- LSP progress is rendered by sethy.plugins.lsp.progress.
+    lsp_progress = {
+        enable = false,
+    },
     content = {
         format = function(notif)
-            if notif.data.source == 'lsp_progress' then
-                local idx = math.floor(vim.uv.hrtime() / (1e6 * 80)) % #lsp_spinner + 1
-                return lsp_spinner[idx] .. " " .. notif.msg
-            end
             return notif.msg
         end,
     },
     window = {
         config = function()
             return {
-                title = "LSP",
+                title = "",
                 anchor = "SE",
                 row = vim.o.lines - 2,
                 col = vim.o.columns,
-                border = "rounded",
+                border = "none",
             }
         end,
     },
