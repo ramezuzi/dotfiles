@@ -16,7 +16,11 @@ mason.setup({
 mason_lspconfig.setup({
     -- Enable every server installed by Mason. It starts automatically when a
     -- matching filetype is opened; custom settings live in lspconfig.lua.
-    automatic_enable = true,
+    -- basedpyright is the Python type checker, so don't also start pyright if
+    -- its Mason package happens to be installed.
+    automatic_enable = {
+        exclude = { "pyright" },
+    },
     ensure_installed = {
         "lua_ls",
         "ts_ls",

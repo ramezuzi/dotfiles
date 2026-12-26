@@ -108,6 +108,23 @@ local function task_key(client_id, token)
     return tostring(client_id) .. ":" .. type(token) .. ":" .. tostring(token)
 end
 
+-- pyright/basedpyright report every re-analysis with an empty title and a
+-- "N file(s) to analyze" message. That would pop the checklist up on every
+-- edit, so ignore untitled progress that carries no useful information.
+local function is_uninformative_progress(value)
+    if value.title and value.title ~= "" then
+        return false
+    end
+    if value.percentage ~= nil then
+        return false
+    end
+    local message = value.message
+    if message and message ~= "" and not message:match("^%d+ files? to analyze$") then
+        return false
+    end
+    return true
+end
+
 local function collect_visible()
     local now = now_ms()
     local tasks = {}
@@ -413,6 +430,9 @@ end
 local function handle_progress(kind, client_id, token, value)
     local key = task_key(client_id, token)
     local task = state.tasks[key]
+    if not task and is_uninformative_progress(value) then
+        return
+    end
     local client = vim.lsp.get_client_by_id(client_id)
     local name = (client and client.name) or (task and task.client_name) or "LSP"
 
