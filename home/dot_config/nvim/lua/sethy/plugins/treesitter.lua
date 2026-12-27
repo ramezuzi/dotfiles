@@ -16,6 +16,23 @@ local keep_builtin_indent = {
     markdown = true,
 }
 
+-- No built-in indent script or treesitter indents query exists for these;
+-- Vim's C indenter handles their brace-delimited blocks.
+local use_cindent = {
+    prisma = true,
+}
+
+-- Treesitter fallback languages that also contain HTML tags need `<>>` in
+-- 'indentkeys' so typed closing tags dedent.
+local markup_fallback = {
+    svelte = true,
+}
+
+local indent = require("sethy.core.indent")
+local PYTHON_INDENT = "v:lua.require'sethy.core.indent'.python()"
+local WRAPPED_INDENT = "v:lua.require'sethy.core.indent'.wrapped()"
+local TREESITTER_INDENT = "v:lua.require'nvim-treesitter'.indentexpr()"
+
 -- Neovim ships indent scripts (indentexpr) and cindent rules for most
 -- languages. Those run on FileType before this callback; keep them instead of
 -- overriding them with the experimental treesitter indentexpr.
@@ -23,14 +40,31 @@ local function has_builtin_indent(buf)
     return vim.bo[buf].indentexpr ~= "" or vim.bo[buf].cindent
 end
 
+local function wrap_builtin_indent(buf)
+    local expr = vim.bo[buf].indentexpr
+    if expr ~= "" and expr ~= WRAPPED_INDENT and expr ~= PYTHON_INDENT and expr ~= TREESITTER_INDENT then
+        indent.wrap(buf, expr)
+    end
+end
+
 vim.api.nvim_create_autocmd("FileType", {
     pattern = "*",
     callback = function(args)
         local buf = args.buf
         local ft = vim.bo[buf].filetype
+
+        -- Extend Python's bundled indentexpr with `match`/`case` support.
+        if ft == "python" then
+            vim.b[buf].sethy_indentexpr = nil
+            vim.bo[buf].indentexpr = PYTHON_INDENT
+        end
+
         local lang = vim.treesitter.language.get_lang(ft)
 
         if not lang then
+            if ft ~= "python" then
+                wrap_builtin_indent(buf)
+            end
             return
         end
 
@@ -39,11 +73,25 @@ vim.api.nvim_create_autocmd("FileType", {
         -- settings alone so auto-indent still works.
         local loaded = vim.treesitter.language.add(lang)
         if not loaded then
+            if ft ~= "python" then
+                wrap_builtin_indent(buf)
+            end
             return
         end
 
-        -- start treesitter safely
-        pcall(vim.treesitter.start, buf, lang)
+        -- Start treesitter highlighting. It clears 'syntax' and sets
+        -- b:ts_highlight, which makes Neovim's syntaxset autocmd skip loading
+        -- regex syntax. Many built-in indent scripts (Python, JS/TS, HTML,
+        -- GraphQL, ...) use synID()/synstack() to ignore brackets inside
+        -- strings and comments, so keep regex syntax loaded alongside
+        -- treesitter highlighting whenever a built-in indent script is used
+        -- and a syntax file exists.
+        if pcall(vim.treesitter.start, buf, lang) then
+            local uses_indentexpr = vim.bo[buf].indentexpr ~= ""
+            if uses_indentexpr and vim.api.nvim_get_runtime_file("syntax/" .. ft .. ".vim", false)[1] then
+                vim.bo[buf].syntax = ft
+            end
+        end
 
         -- Use treesitter indentation only as a fallback: the language needs an
         -- indents query, and there must be no built-in indent setting. Without
@@ -55,9 +103,20 @@ vim.api.nvim_create_autocmd("FileType", {
             and not has_builtin_indent(buf)
             and vim.treesitter.query.get(lang, "indents")
         then
-            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+            vim.b[buf].sethy_indentexpr = nil
+            vim.bo[buf].indentexpr = TREESITTER_INDENT
             vim.bo[buf].smartindent = false
             vim.bo[buf].cindent = false
+            if markup_fallback[ft] and not vim.bo[buf].indentkeys:find("<>>", 1, true) then
+                vim.bo[buf].indentkeys = vim.bo[buf].indentkeys .. ",<>>"
+            end
+        elseif use_cindent[ft] and not has_builtin_indent(buf) then
+            vim.bo[buf].cindent = true
+            vim.bo[buf].smartindent = false
+        elseif ft ~= "python" then
+            -- Built-in indent scripts rely on Vim's syntax state, which can
+            -- lag behind insert-mode edits. Refresh it from a wrapper.
+            wrap_builtin_indent(buf)
         end
     end,
 })
