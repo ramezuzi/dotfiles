@@ -83,10 +83,6 @@ require("rose-pine").setup({
         Normal = { fg = "text", bg = "none" },
         NormalNC = { fg = "text", bg = "none" },
         PmenuSel = { fg = "text", bg = "overlay" },
-        -- ui2 maps the cmdline/message window's Normal to MsgArea. Left
-        -- undefined, SnipRun's Classic output falls through to the terminal
-        -- background; give it the same popup surface as NormalFloat/Pmenu.
-        MsgArea = { fg = "text", bg = "surface" },
     },
     groups = {
         border = "muted",
