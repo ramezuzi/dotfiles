@@ -1,7 +1,14 @@
 require("sniprun").setup({
-    -- Show stdout/stderr in a split and successful results as virtual text.
+    -- "Classic" echoed results into the shared command-line area, which ui2
+    -- styles with MsgArea: its background is the terminal's, and fixing it
+    -- there would restyle every other message in Neovim. Instead let
+    -- SnipRun open its own floating window ("TempFloatingWindow"): floats
+    -- draw on the NormalFloat popup surface (the same one as Pmenu, fff and
+    -- FloatBorder), so only SnipRun's output gets the popup background and
+    -- everything else keeps the transparent terminal background. Results
+    -- also repeat as virtual text on the ran lines.
     display = {
-        "Classic",
+        "TempFloatingWindow",
         "VirtualTextOk",
         "VirtualTextErr",
     },
