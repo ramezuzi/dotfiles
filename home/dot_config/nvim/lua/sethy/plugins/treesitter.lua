@@ -9,6 +9,20 @@ local ensure_installed = {
 
 treesitter.install(ensure_installed)
 
+-- Languages whose built-in indentation is more reliable than the treesitter
+-- indent query.
+local keep_builtin_indent = {
+    yaml = true,
+    markdown = true,
+}
+
+-- Neovim ships indent scripts (indentexpr) and cindent rules for most
+-- languages. Those run on FileType before this callback; keep them instead of
+-- overriding them with the experimental treesitter indentexpr.
+local function has_builtin_indent(buf)
+    return vim.bo[buf].indentexpr ~= "" or vim.bo[buf].cindent
+end
+
 vim.api.nvim_create_autocmd("FileType", {
     pattern = "*",
     callback = function(args)
@@ -20,17 +34,27 @@ vim.api.nvim_create_autocmd("FileType", {
             return
         end
 
-        -- load parser safely
-        local ok_add = pcall(vim.treesitter.language.add, lang)
-        if not ok_add then
+        -- language.add() returns nil (instead of throwing) when the parser is
+        -- not installed. If it is missing, leave the built-in ftplugin/indent
+        -- settings alone so auto-indent still works.
+        local loaded = vim.treesitter.language.add(lang)
+        if not loaded then
             return
         end
 
         -- start treesitter safely
         pcall(vim.treesitter.start, buf, lang)
 
-        -- enable indentation only for real languages
-        if ft ~= "yaml" and ft ~= "markdown" then
+        -- Use treesitter indentation only as a fallback: the language needs an
+        -- indents query, and there must be no built-in indent setting. Without
+        -- a query indentexpr() returns 0 for every line, and languages with
+        -- built-in indent scripts (HTML, Vue, GraphQL, PHP, Vim, etc.) are
+        -- indented more reliably by those scripts.
+        if
+            not keep_builtin_indent[ft]
+            and not has_builtin_indent(buf)
+            and vim.treesitter.query.get(lang, "indents")
+        then
             vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
             vim.bo[buf].smartindent = false
             vim.bo[buf].cindent = false
