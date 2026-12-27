@@ -170,9 +170,15 @@ Debian = "󰣚"
 Redhat = "󱄛"
 RedHatEnterprise = "󱄛"
 
+# Language icons (right prompt): keep plain starship colors. Styles are raw
+# ANSI numbers on purpose - the active palette (which themes the left prompt)
+# remaps named colors to off values like the mustard yellow #b58900 the
+# python icon used to get, while numbers always resolve to the terminal's
+# own palette, exactly like starship without a palette.
 [nodejs]
 symbol = ""
-format = "[ $symbol( $version) ](#A5E3A1)"
+style = "bold 2"
+format = "[ $symbol( $version) ]($style)"
 
 [bun]
 detect_files = ["bun.lock", "bun.lockb"]
@@ -183,6 +189,7 @@ format = "[ $symbol( $version) ]($style)"
 
 [rust]
 symbol = ""
+style = "bold 1"
 format = "[ $symbol( $version) ]($style)"
 
 [golang]
@@ -196,10 +203,12 @@ format = "[ $symbol( $version) ]($style)"
 
 [java]
 symbol = " "
+style = "1 dimmed"
 format = "[ $symbol( $version) ]($style)"
 
 [kotlin]
 symbol = ""
+style = "bold 4"
 format = "[ $symbol( $version) ]($style)"
 
 [haskell]
@@ -208,6 +217,7 @@ format = "[ $symbol( $version) ]($style)"
 
 [python]
 symbol = ""
+style = "bold 3"
 format = "[ $symbol( $version) ]($style)"
 
 [docker_context]
