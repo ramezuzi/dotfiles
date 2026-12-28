@@ -78,6 +78,13 @@ sxwm shortcuts count as commands rather than typing, so keyboard window
 switching and shortcut-launched windows still move the pointer. Set
 `warp_cursor : false` to turn all pointer warping off.
 
+The pointer icon is hidden as soon as any key is pressed and stays hidden
+until you move the mouse, touch the touchpad, click or tap. It is restored by
+real pointer movement only, so the focus warps above (which move the pointer
+in software) do not make it reappear. Hiding uses XFixes to suppress the X
+server cursor sprite; the picom compositor does not draw its own cursor, so
+the pointer disappears completely.
+
 ## Terminal selection and clipboard (st and xterm)
 
 - Select with the mouse to copy immediately to `PRIMARY` and `CLIPBOARD`.

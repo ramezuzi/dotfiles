@@ -31,6 +31,7 @@
 #include <X11/Xproto.h>
 #include <X11/Xutil.h>
 
+#include <X11/extensions/Xfixes.h>
 #include <X11/extensions/XInput2.h>
 #include <X11/extensions/Xinerama.h>
 #include <X11/Xcursor/Xcursor.h>
@@ -137,7 +138,9 @@ static void tile(void);
 /* void toggle_fullscreen(void); */
 /* void toggle_monocle(void); */
 /* void toggle_pin(void); */
+static void hide_cursor(void);
 static Bool typing_recent(void);
+static void show_cursor(void);
 static void unlink_client(Client* c);
 static void update_borders(void);
 static void update_modifier_masks(void);
@@ -228,6 +231,8 @@ static int xi_opcode = -1;
 static int64_t last_typing_time = 0;
 static KeyCode suppressed_typing_keycode = 0;
 static int64_t suppressed_typing_until = 0;
+static Bool xfixes_available = False;
+static Bool cursor_hidden = False;
 
 static Client* add_client(Window w, Bool floating, int ws)
 {
@@ -1227,6 +1232,28 @@ static void on_dummy(XEvent* xev)
 	(void)xev;
 }
 
+/* Hide or show the X server cursor sprite. XFixes hides the sprite the server
+   draws; compositors such as picom do not paint their own cursor, so this is
+   enough to remove it from the screen. cursor_hidden keeps the hide/show
+   requests balanced (XFixesShowCursor errors if nothing was hidden). */
+static void hide_cursor(void)
+{
+	if (xfixes_available && !cursor_hidden) {
+		XFixesHideCursor(dpy, root);
+		cursor_hidden = True;
+		XFlush(dpy);
+	}
+}
+
+static void show_cursor(void)
+{
+	if (xfixes_available && cursor_hidden) {
+		XFixesShowCursor(dpy, root);
+		cursor_hidden = False;
+		XFlush(dpy);
+	}
+}
+
 static void on_generic_event(XEvent* xev)
 {
 	XGenericEventCookie* cookie = &xev->xcookie;
@@ -1246,6 +1273,17 @@ static void on_generic_event(XEvent* xev)
 		suppressed_typing_until = 0;
 		if (!suppressed && !modifier_keys[code])
 			last_typing_time = now;
+		/* Any key press removes the pointer until it is moved again. */
+		hide_cursor();
+	} else if (cookie->evtype == XI_RawMotion ||
+	           cookie->evtype == XI_RawButtonPress ||
+	           cookie->evtype == XI_RawButtonRelease ||
+	           cookie->evtype == XI_RawTouchBegin ||
+	           cookie->evtype == XI_RawTouchUpdate ||
+	           cookie->evtype == XI_RawTouchEnd) {
+		/* Real pointer movement, clicks or touches bring it back. Synthetic
+		   warps do not generate raw motion, so focus warps stay hidden. */
+		show_cursor();
 	}
 
 	XFreeEventData(dpy, cookie);
@@ -1868,7 +1906,15 @@ static void setup(void)
 	                KeyPressMask | PropertyChangeMask;
 	select_input(root, wm_masks);
 
-	/* Watch raw key presses so pointer warping can yield while typing. */
+	/* XFixes lets us hide/show the server cursor sprite on key press / motion. */
+	{
+		int fx_opcode = 0, fx_event = 0, fx_error = 0;
+		if (XQueryExtension(dpy, "XFIXES", &fx_opcode, &fx_event, &fx_error))
+			xfixes_available = True;
+	}
+
+	/* Watch raw input so the pointer can be hidden while typing and restored on
+	   real movement, and so pointer warping can yield while typing. */
 	int xi_event, xi_error;
 	int xi_opcode_local = 0;
 	if (XQueryExtension(dpy, "XInputExtension", &xi_opcode_local, &xi_event, &xi_error)) {
@@ -1882,6 +1928,12 @@ static void setup(void)
 				.mask = mask
 			};
 			XISetMask(mask, XI_RawKeyPress);
+			XISetMask(mask, XI_RawMotion);
+			XISetMask(mask, XI_RawButtonPress);
+			XISetMask(mask, XI_RawButtonRelease);
+			XISetMask(mask, XI_RawTouchBegin);
+			XISetMask(mask, XI_RawTouchUpdate);
+			XISetMask(mask, XI_RawTouchEnd);
 			XISelectEvents(dpy, root, &event_mask, 1);
 		}
 	}

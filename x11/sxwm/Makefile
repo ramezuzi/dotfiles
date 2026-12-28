@@ -2,7 +2,7 @@ CC = cc
 
 PREFIX = /usr/local
 
-LIBS = -lX11 -lXinerama -lXcursor -lXi
+LIBS = -lX11 -lXinerama -lXcursor -lXi -lXfixes
 
 CPPFLAGS = -D_DEFAULT_SOURCE -D_XOPEN_SOURCE=700
 CFLAGS = -std=c99 -pedantic -Wall -Wextra -O2 ${CPPFLAGS} -I/usr/X11R6/include

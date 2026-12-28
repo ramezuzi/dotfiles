@@ -156,7 +156,7 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/dwm`, `home/dot_config/rofi` | `~/.config/dwm`, `~/.config/rofi` | `polybar` `picom` `rofi` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` | X11 session config: flat 28 px bar, Rofi theme, Dunst OSDs, Picom rules and helper scripts. `~/.config/dwm/wallpaper` is runtime state. |
 | `home/dot_config/sxwmrc`, `home/dot_config/sxwm` | `~/.config/sxwmrc`, `~/.config/sxwm` | `dmenu` `picom` `dunst` `feh` `nautilus` `i3lock` `xdotool` `wmctrl` `playerctl` | No-bar X11 session: sxwm keymap, dmenu control center for every bar widget, Dunst/Picom configs and the DWM font/terminal setup. `~/.config/sxwm/wallpaper` is runtime state. |
 | `home/dot_Xresources`, `home/executable_dot_xinitrc` | `~/.Xresources`, `~/.xinitrc` | `xterm`, `xorg-xrdb`, `xorg-xprop`, `xorg-xsetroot` | xterm profile (Rose Pine Main on #0E0B00 at full opacity, 16 pt Nerd Font, zoom keys) and the ly → DWM handoff. The session exports `FONTCONFIG_FILE` and `Xft.dpi=120` for X11 only. |
-| `x11/dwm`, `x11/st`, `x11/sxwm`, `x11/xterm` | `~/.local/bin/dwm`, `~/.local/bin/st`, `~/.local/bin/sxwm`, `~/.local/bin/xterm` | `libx11` `libxinerama` `libxcursor` `libxft` `freetype2` `fontconfig` `harfbuzz` `libxaw` `libxmu` `libxpm` `libxt` `libutempter` `ncurses` `pkgconf` | Vendored dwm/st/sxwm sources plus xterm 414 with the local Nerd Font icon-overhang patch. `install.sh` builds and installs all four, plus st's terminfo/desktop entry and the ly session entry for sxwm. Patch files live under `x11/*/patches`; see `x11/xterm/LOCAL.md`. |
+| `x11/dwm`, `x11/st`, `x11/sxwm`, `x11/xterm` | `~/.local/bin/dwm`, `~/.local/bin/st`, `~/.local/bin/sxwm`, `~/.local/bin/xterm` | `libx11` `libxi` `libxinerama` `libxcursor` `libxfixes` `libxft` `freetype2` `fontconfig` `harfbuzz` `libxaw` `libxmu` `libxpm` `libxt` `libutempter` `ncurses` `pkgconf` | Vendored dwm/st/sxwm sources plus xterm 414 with the local Nerd Font icon-overhang patch. `install.sh` builds and installs all four, plus st's terminfo/desktop entry and the ly session entry for sxwm. Patch files live under `x11/*/patches`; see `x11/xterm/LOCAL.md`. |
 
 ## Desktop session
 
@@ -300,7 +300,7 @@ file means the plugin cannot overwrite the workspace mode.
   `opencode`, and the desktop session packages (`noctalia`, `ly`, portals).
   The X11 set is `xorg-server`, `xorg-xinput`, `polybar`, `picom`, `rofi`,
   `dmenu`, `dunst`, `feh`, `nautilus`, `xterm`, `xdotool`, `wmctrl` and the
-  Xft/Xinerama/Xcursor/XInput2 build libraries. See `packages.txt`.
+  Xft/Xinerama/Xcursor/XInput2/XFixes build libraries. See `packages.txt`.
 - Base-system packages are not installed; the Arch install handles the kernel,
   firmware, bootloader, NetworkManager and hardware drivers. The window
   managers/compositors this repo installs are Umbriel, Hyprland (with the

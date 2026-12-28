@@ -75,7 +75,7 @@ PACMAN_PKGS=(
   # X11/DWM/sxwm sessions (dwm, st, sxwm and patched xterm are built by this script)
   xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
   xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
-  libx11 libxi libxinerama libxcursor libxft freetype2 fontconfig harfbuzz pkgconf
+  libx11 libxi libxinerama libxcursor libxfixes libxft freetype2 fontconfig harfbuzz pkgconf
   xterm dmenu polybar picom rofi dunst feh nautilus i3lock
   xdotool wmctrl playerctl pavucontrol htop
   # Wayland/Hyprland session with the Impasto shell (dynamic island)
