@@ -3,8 +3,9 @@
 #
 # Each run picks the next image in ~/Pictures/fastfetch (sorted, wrapping
 # around, however many there are) and has fastfetch render it as truecolor
-# chafa ASCII art. The logo width and height are fitted to the photo's aspect
-# ratio inside a 46x16 cell box so photos are never stretched.
+# chafa ASCII art using sextant sub-pixel blocks. The logo fills the terminal
+# height and all width left over by the 44-column info column, fitted to the
+# photo's aspect ratio so photos are never stretched.
 #
 # The sxwm Fastfetch menu pins one photo in ~/.config/fastfetch/photo and
 # offers "Cycle all photos" to remove the pin. Explicit --logo/-l overrides
@@ -15,8 +16,12 @@ DIR="$HOME/Pictures/fastfetch"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fastfetch"
 CURSOR_FILE="$CACHE_DIR/last-photo"
 PIN_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/photo"
-MAX_COLS=46
-MAX_ROWS=16
+# The compact module formats in config.jsonc stay within 44 columns.
+MODULE_COLS=44
+# Config logo padding: one column left + one column right.
+PADDING_COLS=2
+DEFAULT_TERM_COLS=145
+DEFAULT_TERM_ROWS=36
 # Kitty JetBrains Mono 16 pt cell: 13x29 px.
 CELL_ASPECT=0.4483
 
@@ -83,8 +88,30 @@ fi
 
 save_cursor "$photo"
 
-cols=$MAX_COLS
-rows=$MAX_ROWS
+term_cols=$DEFAULT_TERM_COLS
+term_rows=$DEFAULT_TERM_ROWS
+size=$(stty size 2>/dev/null) || size=
+if [ -z "$size" ]; then
+  size=$(stty size 2>/dev/null </dev/tty) || size=
+fi
+if [ -n "$size" ]; then
+  tr=${size%% *}
+  tc=${size#* }
+  case "$tr" in ''|*[!0-9]*) tr= ;; esac
+  case "$tc" in ''|*[!0-9]*) tc= ;; esac
+  if [ -n "$tr" ] && [ -n "$tc" ] && [ "$tr" -gt 0 ] && [ "$tc" -gt 0 ]; then
+    term_rows=$tr
+    term_cols=$tc
+  fi
+fi
+
+max_cols=$((term_cols - MODULE_COLS - PADDING_COLS))
+[ "$max_cols" -lt 16 ] && max_cols=16
+max_rows=$((term_rows - 2))
+[ "$max_rows" -lt 8 ] && max_rows=8
+
+cols=$max_cols
+rows=$max_rows
 dims=$(identify -format '%w %h\n' "$photo" 2>/dev/null | head -n 1)
 if [ -n "$dims" ]; then
   iw=${dims%% *}
@@ -92,8 +119,8 @@ if [ -n "$dims" ]; then
   case "$iw" in ''|*[!0-9]*) iw=0 ;; esac
   case "$ih" in ''|*[!0-9]*) ih=0 ;; esac
   if [ "$iw" -gt 0 ] && [ "$ih" -gt 0 ]; then
-    fitted=$(awk -v w="$iw" -v h="$ih" -v maxc="$MAX_COLS" \
-      -v maxr="$MAX_ROWS" -v aspect="$CELL_ASPECT" 'BEGIN {
+    fitted=$(awk -v w="$iw" -v h="$ih" -v maxc="$max_cols" \
+      -v maxr="$max_rows" -v aspect="$CELL_ASPECT" 'BEGIN {
         ratio = w / h
         cols = maxc
         rows = cols * aspect / ratio
@@ -103,6 +130,8 @@ if [ -n "$dims" ]; then
         }
         cols = int(cols + 0.5)
         rows = int(rows + 0.5)
+        if (cols > maxc) cols = maxc
+        if (rows > maxr) rows = maxr
         if (cols < 1) cols = 1
         if (rows < 1) rows = 1
         print cols, rows
