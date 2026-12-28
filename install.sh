@@ -281,7 +281,7 @@ mkdir -p \
   "$HOME/.config" "$HOME/.config/systemd/user" \
   "$HOME/.config/umbriel" \
   "$HOME/Music" "$HOME/Projects" "$HOME/dev" "$HOME/Documents" \
-  "$HOME/Pictures/Wallpapers"
+  "$HOME/Pictures/Wallpapers" "$HOME/Pictures/fastfetch"
 
 log "Installing Oh My Zsh (if missing)"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
@@ -339,7 +339,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
     "$HOME/.Xresources" "$HOME/.xinitrc"
     "$HOME/.config/systemd/user/mpd.service"
-    "$HOME/scripts"
+    "$HOME/scripts" "$HOME/.local/bin/fastfetch"
   )
 
   log "Removing old GNU Stow symlinks owned by this repo"

@@ -120,11 +120,22 @@ battery, brightness, notification count, weather, and clock.
 | `notifications` | do-not-disturb, show last, clear all |
 | `weather` | current conditions, feels-like, humidity, wind, forecast |
 | `wallpaper` | every image in `~/Pictures/Wallpapers`, random, solid black |
+| `fastfetch` | every photo in `~/Pictures/fastfetch` (pins it), cycle all photos |
 | `notes` | `~/.local/share/notes.md` in Neovim |
 | `system` | kernel, CPU, memory, disk, uptime, htop, fastfetch |
 | `clock` | time, date, calendar |
 
 Run any of them directly, e.g. `~/.config/sxwm/scripts/menu.sh wifi`.
+
+### Fastfetch menu
+
+Plain `fastfetch` runs the wrapper in `~/.local/bin/fastfetch`, which cycles
+through every photo in `~/Pictures/fastfetch` in sorted filename order, wrapping
+back to the first, and renders each as truecolor chafa ASCII art fitted to its
+aspect ratio. **Fastfetch** in the control center lists those photos with
+**Cycle all photos** and **Back**. Choosing a photo pins it to
+`~/.config/fastfetch/photo` and previews it in kitty; **Cycle all photos**
+removes the pin and previews the next rotating photo.
 
 ### Display menu
 

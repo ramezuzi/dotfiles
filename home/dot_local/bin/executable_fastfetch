@@ -1,0 +1,118 @@
+#!/bin/sh
+# Plain `fastfetch` with a rotating photo logo.
+#
+# Each run picks the next image in ~/Pictures/fastfetch (sorted, wrapping
+# around, however many there are) and has fastfetch render it as truecolor
+# chafa ASCII art. The logo width and height are fitted to the photo's aspect
+# ratio inside a 46x16 cell box so photos are never stretched.
+#
+# The sxwm Fastfetch menu pins one photo in ~/.config/fastfetch/photo and
+# offers "Cycle all photos" to remove the pin. Explicit --logo/-l overrides
+# and non-display flags bypass the rotation and go straight to fastfetch.
+
+REAL=/usr/bin/fastfetch
+DIR="$HOME/Pictures/fastfetch"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fastfetch"
+CURSOR_FILE="$CACHE_DIR/last-photo"
+PIN_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/photo"
+MAX_COLS=46
+MAX_ROWS=16
+# Kitty JetBrains Mono 16 pt cell: 13x29 px.
+CELL_ASPECT=0.4483
+
+# Leave help, version, config generation and explicit logo choices alone.
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help|-v|--version|--version-raw|--list-*|--print-*|--gen-config*|\
+    -l|--logo|--logo=*|--logo-type|--logo-type=*|--file|--file=*|\
+    --chafa|--chafa=*|--kitty|--kitty=*|--kitty-direct|--kitty-direct=*|\
+    --kitty-icat|--kitty-icat=*|--sixel|--sixel=*|--iterm|--iterm=*|\
+    --raw|--raw=*)
+      exec "$REAL" "$@" ;;
+  esac
+done
+
+photo_list() {
+  [ -d "$DIR" ] || return 0
+  find "$DIR" -maxdepth 1 -type f \( \
+    -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
+    -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' \
+    -o -iname '*.avif' -o -iname '*.jxl' -o -iname '*.heic' -o -iname '*.qoi' \
+  \) -print 2>/dev/null | LC_ALL=C sort
+}
+
+save_cursor() {
+  mkdir -p "$CACHE_DIR" 2>/dev/null || return 0
+  if printf '%s\n' "$1" >"$CURSOR_FILE.$$" 2>/dev/null; then
+    mv -f "$CURSOR_FILE.$$" "$CURSOR_FILE" 2>/dev/null || rm -f "$CURSOR_FILE.$$"
+  else
+    rm -f "$CURSOR_FILE.$$"
+  fi
+}
+
+photo=
+if [ -f "$PIN_FILE" ]; then
+  IFS= read -r photo <"$PIN_FILE" || true
+  [ -n "$photo" ] && [ -f "$photo" ] || photo=
+fi
+
+if [ -z "$photo" ]; then
+  photos=$(photo_list)
+  if [ -z "$photos" ]; then
+    exec "$REAL" --logo-type builtin --logo arch --logo-width 32 --logo-height 18 "$@"
+  fi
+
+  prev=
+  [ -f "$CURSOR_FILE" ] && IFS= read -r prev <"$CURSOR_FILE" || true
+  first=
+  next=
+  found=0
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    [ -n "$first" ] || first=$file
+    if [ "$found" -eq 1 ]; then
+      next=$file
+      break
+    fi
+    [ "$file" = "$prev" ] && found=1
+  done <<EOF
+$photos
+EOF
+  if [ -n "$next" ]; then photo=$next; else photo=$first; fi
+fi
+
+save_cursor "$photo"
+
+cols=$MAX_COLS
+rows=$MAX_ROWS
+dims=$(identify -format '%w %h\n' "$photo" 2>/dev/null | head -n 1)
+if [ -n "$dims" ]; then
+  iw=${dims%% *}
+  ih=${dims#* }
+  case "$iw" in ''|*[!0-9]*) iw=0 ;; esac
+  case "$ih" in ''|*[!0-9]*) ih=0 ;; esac
+  if [ "$iw" -gt 0 ] && [ "$ih" -gt 0 ]; then
+    fitted=$(awk -v w="$iw" -v h="$ih" -v maxc="$MAX_COLS" \
+      -v maxr="$MAX_ROWS" -v aspect="$CELL_ASPECT" 'BEGIN {
+        ratio = w / h
+        cols = maxc
+        rows = cols * aspect / ratio
+        if (rows > maxr) {
+          rows = maxr
+          cols = rows * ratio / aspect
+        }
+        cols = int(cols + 0.5)
+        rows = int(rows + 0.5)
+        if (cols < 1) cols = 1
+        if (rows < 1) rows = 1
+        print cols, rows
+      }')
+    if [ -n "$fitted" ]; then
+      cols=${fitted%% *}
+      rows=${fitted#* }
+    fi
+  fi
+fi
+
+exec "$REAL" --logo-type chafa --logo "$photo" \
+  --logo-width "$cols" --logo-height "$rows" "$@"

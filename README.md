@@ -135,7 +135,8 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/nvim` | `~/.config/nvim` | `neovim`, `ripgrep`, `fd`, `nodejs`, `python`, `go`, `rust`, `tree-sitter`, `unzip`, `tectonic` | Native `vim.pack` (Neovim 0.13); automatic Mason LSPs for common languages; built-in multicursor enabled, Oil/devicons, Flash, SnipRun, Neoscroll, and quiet one-time LSP-ready notifications. `:LspGuide` explains the setup. `tectonic` renders LaTeX math in markdown. |
 | `home/dot_config/tmux` | `~/.config/tmux` | `tmux`, `fzf`, `gum`, `sesh-bin` (AUR), `yazi`, `lazygit`, `rmpc` | tpm plugins moved to `~/.local/share/tmux/plugins` so they do not pollute the repo. |
 | `home/dot_config/starship` | `~/.config/starship` | `starship` | Unchanged. |
-| `home/dot_config/fastfetch` | `~/.config/fastfetch` | `fastfetch` | macOS image logo replaced with the builtin Arch logo. |
+| `home/dot_config/fastfetch` | `~/.config/fastfetch` | `fastfetch`, `chafa`, `imagemagick` | Replaced the macOS image logo with truecolor chafa ASCII art. The logo is fitted to each photo's aspect ratio and cached per image size. |
+| `home/dot_local/bin/executable_fastfetch` | `~/.local/bin/fastfetch` | `fastfetch`, `chafa`, `imagemagick` | Wrapper around `/usr/bin/fastfetch`: plain `fastfetch` cycles through every photo in `~/Pictures/fastfetch` in sorted order, wrapping around at the end. The sxwm **Fastfetch** dmenu pins one photo in `~/.config/fastfetch/photo`; **Cycle all photos** removes the pin. Explicit `--logo`/`-l` overrides and informational flags pass straight through. |
 | `home/dot_config/atuin` | `~/.config/atuin` | `atuin` | Unchanged. |
 | `home/dot_config/alacritty` | `~/.config/alacritty` | `alacritty` | Added the missing Rosé Pine theme; `Command` keys became `Super`; macOS blur removed. |
 | `home/dot_config/ghostty` | `~/.config/ghostty` | `ghostty` | macOS titlebar/blur/option-as-alt options removed; super keybind became ctrl. |
@@ -225,7 +226,8 @@ in the X11 sessions; Wayland is untouched.
 `x11/sxwm` and installs an **sxwm** entry in ly. It uses the same Super keymap
 as DWM but starts no bar and no Rofi: Polybar's power/media/workspaces/window/
 battery/Wi-Fi/volume/sysinfo/notifications/weather/wallpaper/notes/clock
-widgets all become dmenu menus. Press `Super+Shift+Space` for the control
+widgets all become dmenu menus, plus a **Fastfetch** photo picker for the
+rotating chafa photo logo. Press `Super+Shift+Space` for the control
 center, or `Super+Shift+O/V/W/N` for windows, volume, Wi-Fi and notifications.
 
 The menus use the bar's surface (`#000000` background, `#c8c8c8` text,

@@ -7,7 +7,7 @@
 #
 # Usage: menu.sh [section]
 #   main|windows|workspaces|display|session|media|volume|wifi|bluetooth|
-#   battery|brightness|notifications|weather|wallpaper|system|clock|notes
+#   battery|brightness|notifications|weather|wallpaper|fastfetch|system|clock|notes
 
 export PATH="$HOME/.local/bin:$HOME/.config/sxwm/scripts:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin${PATH:+:$PATH}"
 
@@ -16,6 +16,7 @@ DMENU="$HOME/.config/sxwm/scripts/dmenu.sh"
 OSD="$HOME/.config/sxwm/scripts/osd.sh"
 WEATHER_FILE="$HOME/.cache/sxwm/weather"
 WALLPAPER_FILE="$HOME/.config/sxwm/wallpaper"
+FASTFETCH_PHOTO_FILE="$HOME/.config/fastfetch/photo"
 DISPLAY_CONF="$HOME/.config/sxwm/display.conf"
 section=${1:-main}
 
@@ -751,6 +752,7 @@ main() {
   set -- "$@" \
     "󰖐 Weather: $(weather_status)" \
     "󰸉 Wallpaper" \
+    "󰋩 Fastfetch" \
     "󰺿 Notes" \
     "󰋽 System" \
     "󰥔 Clock: $(date '+%-I:%M %p')"
@@ -771,6 +773,7 @@ main() {
     *Notifications*) exec "$SELF" notifications ;;
     *Weather*)   exec "$SELF" weather ;;
     *Wallpaper*) exec "$SELF" wallpaper ;;
+    *Fastfetch*) exec "$SELF" fastfetch ;;
     *Notes*)     exec "$SELF" notes ;;
     *System*)    exec "$SELF" system ;;
     *Clock*)     exec "$SELF" clock ;;
@@ -1237,6 +1240,40 @@ Back"
   done
 }
 
+fastfetch_photo() {
+  dir="$HOME/Pictures/fastfetch"
+  while :; do
+    files=$(find "$dir" -maxdepth 1 -type f \
+      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
+         -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' \
+         -o -iname '*.avif' -o -iname '*.jxl' -o -iname '*.heic' -o -iname '*.qoi' \) \
+      -printf '%f\n' 2>/dev/null | LC_ALL=C sort)
+
+    items="󰋩 Cycle all photos"
+    [ -n "$files" ] && items="${items}
+${files}"
+    items="${items}
+Back"
+
+    choice=$(printf '%s\n' "$items" | pick "Fastfetch" -l 16)
+
+    case "$choice" in
+      ""|"Back") return ;;
+      "󰋩 Cycle all photos")
+        rm -f "$FASTFETCH_PHOTO_FILE"
+        kitty -e sh -c 'fastfetch; printf "\nPress Enter to close"; read _'
+        ;;
+      *)
+        if [ -f "$dir/$choice" ]; then
+          mkdir -p "$(dirname "$FASTFETCH_PHOTO_FILE")"
+          printf '%s\n' "$dir/$choice" >"$FASTFETCH_PHOTO_FILE"
+          kitty -e sh -c 'fastfetch; printf "\nPress Enter to close"; read _'
+        fi
+        ;;
+    esac
+  done
+}
+
 notes() {
   mkdir -p "$HOME/.local/share"
   touch "$HOME/.local/share/notes.md"
@@ -1291,6 +1328,7 @@ case "$section" in
   notifications) notifications ;;
   weather)      weather ;;
   wallpaper)    wallpaper ;;
+  fastfetch)    fastfetch_photo ;;
   notes)        notes ;;
   system)       system ;;
   clock)        clock ;;
