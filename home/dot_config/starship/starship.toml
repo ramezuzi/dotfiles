@@ -20,6 +20,7 @@ right_format = """$all"""
 disabled = false
 style = "teal"
 format = "[ $path ]($style)"
+read_only = ""
 truncation_length = 2
 
 [custom.directory]
@@ -62,11 +63,16 @@ format = " $user "
 [line_break]
 disabled = true
 
+# Prompt icons are Nerd Font glyphs on purpose: the plain unicode
+# marks used before (U+2718, U+21E1, U+21E3, U+21D5, U+2716, U+26D3 and
+# U+F7A1) are not in JetBrainsMono Nerd Font, and xterm has no font
+# fallback, so they drew as blanks in xterm while other terminals
+# substituted another font for them.
 [character]
 disabled = false
 success_symbol = "[ ](bold fg:green)"
 # success_symbol = "[→](bold fg:green)"
-error_symbol = "[✘ ](bold fg:red)"
+error_symbol = "[ ](bold fg:red)"
 vimcmd_symbol = "[:](bold fg:yellow)"
 
 [package]
@@ -90,7 +96,7 @@ elif [[ "$GIT_REMOTE" =~ "gitlab" ]]; then
 elif [[ "$GIT_REMOTE" =~ "bitbucket" ]]; then
     GIT_REMOTE_SYMBOL=" "
 elif [[ "$GIT_REMOTE" =~ "git" ]]; then
-    GIT_REMOTE_SYMBOL=" "
+    GIT_REMOTE_SYMBOL=" "
 else
     GIT_REMOTE_SYMBOL=" "
 fi
@@ -122,11 +128,11 @@ renamed    = "[»](blue)"
 deleted    = "[-](red)"
 untracked  = "[?](red)"
 stashed    = "[≡](lavender)"
-conflicted = "[✖](red bold)"
+conflicted = "[](red bold)"
 
-ahead      = "[⇡${count}](teal)"
-behind     = "[⇣${count}](peach)"
-diverged   = "[⇕⇡${ahead_count}⇣${behind_count}](mauve)"
+ahead      = "[${count}](teal)"
+behind     = "[${count}](peach)"
+diverged   = "[${ahead_count} ${behind_count}](mauve)"
 
 [custom.git_worktree]
 description = "Show indicator when inside a git worktree"
@@ -135,7 +141,7 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
       common_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
       git_dir=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)
       if [ "$common_dir" != "$git_dir" ]; then
-            echo "⛓ "
+            echo " "
       fi
 fi
 """
@@ -170,17 +176,22 @@ Debian = "󰣚"
 Redhat = "󱄛"
 RedHatEnterprise = "󱄛"
 
-# Language icons (right prompt): keep plain starship colors. Styles are raw
-# ANSI numbers on purpose - the active palette (which themes the left prompt)
-# remaps named colors to off values like the mustard yellow #b58900 the
-# python icon used to get, while numbers always resolve to the terminal's
-# own palette, exactly like starship without a palette.
+# Right prompt modules ($all): keep plain starship colors and icons. Styles
+# are raw ANSI numbers on purpose - the active palette (which themes the left
+# prompt) remaps named colors to off values like the mustard yellow #b58900
+# the python icon used to get, while numbers always resolve to the terminal's
+# own palette, exactly like starship without a palette. Every symbol here is
+# a JetBrainsMono Nerd Font glyph so xterm, which has no font fallback, can
+# draw it; starship's default emoji symbols rendered as blanks in xterm.
 [nodejs]
 symbol = ""
 style = "bold 2"
+not_capable_style = "bold 1"
 format = "[ $symbol( $version) ]($style)"
 
 [bun]
+symbol = " "
+style = "bold 1"
 detect_files = ["bun.lock", "bun.lockb"]
 
 [c]
@@ -194,6 +205,7 @@ format = "[ $symbol( $version) ]($style)"
 
 [golang]
 symbol = ""
+not_capable_style = "bold 1"
 format = "[ $symbol( $version) ]($style)"
 detect_files = ["go.mod"]
 
@@ -222,7 +234,223 @@ format = "[ $symbol( $version) ]($style)"
 
 [docker_context]
 symbol = ""
+style = "bold 4"
 format = "[ $symbol( $context) ]($style)"
+
+[hostname]
+ssh_symbol = " "
+style = "2 dimmed bold"
+
+[git_commit]
+tag_symbol = "   "
+style = "bold 2"
+
+[git_state]
+style = "bold 3"
+
+[cmd_duration]
+style = "bold 3"
+
+[jobs]
+symbol = ""
+style = "bold 4"
+
+[[battery.display]]
+threshold = 10
+style = "bold 1"
+
+[singularity]
+style = "4 bold dimmed"
+
+[vcsh]
+style = "bold 3"
+
+[cmake]
+style = "bold 4"
+
+[cobol]
+symbol = " "
+style = "bold 4"
+
+[dart]
+symbol = " "
+style = "bold 4"
+
+[deno]
+symbol = " "
+style = "bold 2"
+
+[dotnet]
+style = "bold 4"
+format = "via [$symbol($version )(\uf140 $tfm )]($style)"
+
+[elixir]
+symbol = " "
+
+[elm]
+symbol = " "
+
+[erlang]
+style = "bold 1"
+
+[fortran]
+symbol = " "
+
+[gleam]
+symbol = " "
+
+[gradle]
+symbol = " "
+
+[helm]
+symbol = " "
+
+[julia]
+symbol = " "
+
+[lua]
+symbol = " "
+style = "bold 4"
+
+[maven]
+symbol = " "
+
+[mojo]
+symbol = " "
+
+[nim]
+symbol = " "
+style = "bold 3"
+
+[ocaml]
+symbol = " "
+style = "bold 3"
+
+[opa]
+symbol = " "
+style = "bold 4"
+
+[perl]
+symbol = " "
+
+[quarto]
+symbol = " "
+
+[raku]
+symbol = " "
+
+[rlang]
+symbol = " "
+style = "bold 4"
+
+[red]
+symbol = " "
+style = "bold 1"
+
+[ruby]
+symbol = " "
+style = "bold 1"
+
+[scala]
+symbol = " "
+style = "bold 1"
+
+[swift]
+symbol = " "
+
+[terraform]
+symbol = " "
+
+[zig]
+symbol = " "
+style = "bold 3"
+
+[solidity]
+style = "bold 4"
+
+[vlang]
+style = "4 bold"
+
+[xmake]
+style = "bold 2"
+
+[buf]
+symbol = " "
+style = "bold 4"
+
+[guix_shell]
+symbol = " "
+style = "bold 3"
+
+[nix_shell]
+symbol = " "
+style = "bold 4"
+
+[conda]
+symbol = " "
+style = "bold 2"
+
+[pixi]
+symbol = " "
+style = "bold 3"
+
+[meson]
+symbol = " "
+style = "bold 4"
+
+[spack]
+symbol = " "
+style = "bold 4"
+
+[aws]
+symbol = " "
+style = "bold 3"
+
+[gcloud]
+symbol = " "
+style = "bold 4"
+
+[openstack]
+symbol = " "
+style = "bold 3"
+
+[crystal]
+symbol = " "
+style = "bold 1"
+
+[container]
+symbol = ""
+style = "bold 1 dimmed"
+
+[netns]
+symbol = ""
+style = "bold 4 dimmed"
+
+[claude_cost]
+symbol = " "
+
+[[claude_cost.display]]
+threshold = 0.0
+style = "bold 2"
+hidden = true
+
+[[claude_cost.display]]
+threshold = 1.0
+style = "bold 3"
+hidden = false
+
+[[claude_cost.display]]
+threshold = 5.0
+style = "bold 1"
+hidden = false
+
+[claude_model]
+symbol = " "
+style = "bold 4"
+
+[jj_status]
+deleted = ""
+style = "bold 1"
 
 [palettes.custom1]
 # --- background ---
