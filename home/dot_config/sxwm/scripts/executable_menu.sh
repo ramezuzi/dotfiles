@@ -1261,13 +1261,13 @@ Back"
       ""|"Back") return ;;
       "󰋩 Cycle all photos")
         rm -f "$FASTFETCH_PHOTO_FILE"
-        kitty -e sh -c 'fastfetch; printf "\nPress Enter to close"; read _'
+        notify "Fastfetch" "Cycling all photos"
         ;;
       *)
         if [ -f "$dir/$choice" ]; then
           mkdir -p "$(dirname "$FASTFETCH_PHOTO_FILE")"
           printf '%s\n' "$dir/$choice" >"$FASTFETCH_PHOTO_FILE"
-          kitty -e sh -c 'fastfetch; printf "\nPress Enter to close"; read _'
+          notify "Fastfetch" "Pinned $choice"
         fi
         ;;
     esac

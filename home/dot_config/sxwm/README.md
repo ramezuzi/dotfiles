@@ -134,8 +134,9 @@ through every photo in `~/Pictures/fastfetch` in sorted filename order, wrapping
 back to the first, and renders each as truecolor sextant pixel art sized to the
 terminal and the photo's aspect ratio. **Fastfetch** in the control center lists
 those photos with **Cycle all photos** and **Back**. Choosing a photo pins it
-to `~/.config/fastfetch/photo` and previews it in kitty; **Cycle all photos**
-removes the pin and previews the next rotating photo.
+immediately to `~/.config/fastfetch/photo` and reopens the picker so another
+photo can be selected; **Cycle all photos** removes the pin. No preview window
+is opened.
 
 ### Display menu
 
