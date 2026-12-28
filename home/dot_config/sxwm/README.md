@@ -16,7 +16,7 @@ Files:
 | Path | Purpose |
 | --- | --- |
 | `~/.config/sxwmrc` | sxwm keybindings and window-manager options |
-| `~/.config/sxwm/xinitrc` | session environment, keyboard, autostart |
+| `~/.config/sxwm/xinitrc` | session environment, keyboard, saved display settings, autostart |
 | `~/.config/sxwm/autostart.sh` | picom, dunst, hot corner, tap-to-click, wallpaper |
 | `~/.config/sxwm/scripts/menu.sh` | all bar replacements (dmenu menus) |
 | `~/.config/sxwm/scripts/dmenu.sh` | themed dmenu wrapper |
@@ -102,6 +102,7 @@ battery, brightness, notification count, weather, and clock.
 | `main` | dashboard plus links to every section |
 | `windows` | every managed window, title and workspace, via wmctrl |
 | `workspaces` | switch, move the focused window, previous workspace |
+| `display` | output mode, refresh rate, DPI, rotation, reflection, position, auto/off |
 | `session` | lock, logout, reload, suspend, reboot, shutdown |
 | `media` | play/pause, next, previous, stop |
 | `volume` | mute, ±5%, presets 25/50/75/100% |
@@ -117,6 +118,22 @@ battery, brightness, notification count, weather, and clock.
 | `clock` | time, date, calendar |
 
 Run any of them directly, e.g. `~/.config/sxwm/scripts/menu.sh wifi`.
+
+### Display menu
+
+**Display** in the control center lists each connected output with its current
+resolution, refresh rate and active layout. Choosing an output opens
+resolution, refresh-rate, rotation, reflection, primary, position,
+auto-configure and turn-off entries (turn off is offered only while another
+output stays active). The main Display menu also has an **Auto configure all
+displays** action and a **DPI** submenu with presets (96–192) and a custom
+value; changing DPI sets `Xft.dpi` with `xrdb` and affects apps started
+afterwards.
+
+Output and DPI changes, including outputs that are turned off, are saved to
+`~/.config/sxwm/display.conf`; `xinitrc` reapplies them at login. Remove that
+file and log in again to return to the X server defaults and the `Xft.dpi`
+value in `~/.Xresources`.
 
 ## Differences from DWM
 

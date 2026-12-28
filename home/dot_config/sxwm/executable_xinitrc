@@ -26,6 +26,12 @@ if [ -f "$HOME/.Xresources" ]; then
   xrdb -merge "$HOME/.Xresources" || printf 'xrdb: could not load ~/.Xresources\n' >&2
 fi
 
+# Reapply display mode/rotation/DPI saved by the sxwm Display menu. Run after
+# Xresources so a saved Xft.dpi overrides the file's default.
+if [ -x "$HOME/.config/sxwm/scripts/menu.sh" ]; then
+  "$HOME/.config/sxwm/scripts/menu.sh" display-apply || true
+fi
+
 # Same keyboard and repeat behavior as Umbriel and DWM.
 setxkbmap us -variant colemak_dh_ortho -option caps:escape
 xset r rate 200 25
