@@ -131,12 +131,13 @@ Run any of them directly, e.g. `~/.config/sxwm/scripts/menu.sh wifi`.
 
 Plain `fastfetch` runs the wrapper in `~/.local/bin/fastfetch`, which cycles
 through every photo in `~/Pictures/fastfetch` in sorted filename order, wrapping
-back to the first, and renders each as truecolor sextant pixel art sized to the
-terminal and the photo's aspect ratio. **Fastfetch** in the control center lists
-those photos with **Cycle all photos** and **Back**. Choosing a photo pins it
-immediately to `~/.config/fastfetch/photo` and reopens the picker so another
-photo can be selected; **Cycle all photos** removes the pin. No preview window
-is opened.
+back to the first, and draws each as a crisp kitty-graphics photo sized to the
+terminal and the photo's aspect ratio (chafa sextant ASCII art is used where
+kitty graphics is unavailable, including tmux). **Fastfetch** in the control
+center lists those photos with **Cycle all photos** and **Back**. Choosing a
+photo pins it immediately to `~/.config/fastfetch/photo` and reopens the picker
+so another photo can be selected; **Cycle all photos** removes the pin. No
+preview window is opened.
 
 ### Display menu
 

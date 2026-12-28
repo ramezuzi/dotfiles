@@ -2,10 +2,10 @@
 # Plain `fastfetch` with a rotating photo logo.
 #
 # Each run picks the next image in ~/Pictures/fastfetch (sorted, wrapping
-# around, however many there are) and has fastfetch render it as truecolor
-# chafa ASCII art using sextant sub-pixel blocks. The logo fills the terminal
-# height and all width left over by the 44-column info column, fitted to the
-# photo's aspect ratio so photos are never stretched.
+# around, however many there are) and has fastfetch draw it as a crisp photo
+# with the kitty graphics protocol inside kitty (chafa sextant ASCII art is the
+# fallback elsewhere). The logo is fitted to the photo's aspect ratio and capped
+# at a moderate size beside the 44-column info column.
 #
 # The sxwm Fastfetch menu pins one photo in ~/.config/fastfetch/photo and
 # offers "Cycle all photos" to remove the pin. Explicit --logo/-l overrides
@@ -20,6 +20,8 @@ PIN_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/photo"
 MODULE_COLS=44
 # Config logo padding: one column left + one column right.
 PADDING_COLS=2
+MAX_COLS=56
+MAX_ROWS=22
 DEFAULT_TERM_COLS=145
 DEFAULT_TERM_ROWS=36
 # Kitty JetBrains Mono 16 pt cell: 13x29 px.
@@ -107,8 +109,10 @@ fi
 
 max_cols=$((term_cols - MODULE_COLS - PADDING_COLS))
 [ "$max_cols" -lt 16 ] && max_cols=16
+[ "$max_cols" -gt "$MAX_COLS" ] && max_cols=$MAX_COLS
 max_rows=$((term_rows - 2))
 [ "$max_rows" -lt 8 ] && max_rows=8
+[ "$max_rows" -gt "$MAX_ROWS" ] && max_rows=$MAX_ROWS
 
 cols=$max_cols
 rows=$max_rows
@@ -143,5 +147,11 @@ if [ -n "$dims" ]; then
   fi
 fi
 
-exec "$REAL" --logo-type chafa --logo "$photo" \
+# Use kitty graphics only when kitty can display it (not inside tmux).
+logo_type=kitty
+if [ -z "${KITTY_WINDOW_ID:-}" ] || [ -n "${TMUX:-}" ]; then
+  logo_type=chafa
+fi
+
+exec "$REAL" --logo-type "$logo_type" --logo "$photo" \
   --logo-width "$cols" --logo-height "$rows" "$@"
