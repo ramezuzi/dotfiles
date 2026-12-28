@@ -67,6 +67,17 @@ center. `mod` is Super.
 | `Super+Tab`, `Super+Ctrl+Space` | previous workspace |
 | volume/brightness/media Fn keys | OSD or playerctl |
 
+## Pointer and typing
+
+`warp_cursor : true` in `~/.config/sxwmrc` centers the pointer on the newly
+focused window when focus changes: keyboard focus cycling, workspace switches,
+new windows, closing a window, and choosing a window from the window menu.
+While typing (within 500 ms of a key press or holding a non-modifier key),
+focus changes from newly mapped or destroyed windows leave the pointer alone.
+sxwm shortcuts count as commands rather than typing, so keyboard window
+switching and shortcut-launched windows still move the pointer. Set
+`warp_cursor : false` to turn all pointer warping off.
+
 ## Terminal selection and clipboard (st and xterm)
 
 - Select with the mouse to copy immediately to `PRIMARY` and `CLIPBOARD`.

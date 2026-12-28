@@ -27,7 +27,8 @@ motion_throttle : 120
 should_float : "pavucontrol", "nm-connection-editor", "blueman-manager", "lxappearance", "gimp"
 
 new_win_focus : true
-warp_cursor : false
+# Center the pointer on newly focused windows; suppressed while typing.
+warp_cursor : true
 floating_on_top : true
 new_win_master : false
 

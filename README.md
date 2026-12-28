@@ -300,7 +300,7 @@ file means the plugin cannot overwrite the workspace mode.
   `opencode`, and the desktop session packages (`noctalia`, `ly`, portals).
   The X11 set is `xorg-server`, `xorg-xinput`, `polybar`, `picom`, `rofi`,
   `dmenu`, `dunst`, `feh`, `nautilus`, `xterm`, `xdotool`, `wmctrl` and the
-  Xft/Xinerama/Xcursor build libraries. See `packages.txt`.
+  Xft/Xinerama/Xcursor/XInput2 build libraries. See `packages.txt`.
 - Base-system packages are not installed; the Arch install handles the kernel,
   firmware, bootloader, NetworkManager and hardware drivers. The window
   managers/compositors this repo installs are Umbriel, Hyprland (with the

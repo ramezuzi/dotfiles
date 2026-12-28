@@ -21,6 +21,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/types.h>
+#include <time.h>
 #include <unistd.h>
 
 #include <X11/keysym.h>
@@ -30,12 +31,15 @@
 #include <X11/Xproto.h>
 #include <X11/Xutil.h>
 
+#include <X11/extensions/XInput2.h>
 #include <X11/extensions/Xinerama.h>
 #include <X11/Xcursor/Xcursor.h>
 
 #include "common.h"
 #include "parser.h"
 #include "utils.h"
+
+#define TYPING_IDLE_MS 500
 
 static Client* add_client(Window w, Bool floating, int ws);
 static void append_client(ClientList* list, Client* c);
@@ -70,6 +74,7 @@ static void grab_keys(void);
 static void init_defaults(void);
 static Bool is_floating(Client* c);
 static Bool is_timestamp_event(Display* d, XEvent* ev, XPointer arg);
+static int64_t monotonic_ms(void);
 static void move_client(ClientList* list, Client* c);
 static void move_master(int dir);
 /* void move_master_next(void); */
@@ -90,6 +95,7 @@ static void on_config_ntf(XEvent* xev);
 static void on_config_req(XEvent* xev);
 static void on_destroy_ntf(XEvent* xev);
 static void on_dummy(XEvent* xev);
+static void on_generic_event(XEvent* xev);
 static void on_keypress(XEvent* xev);
 static void on_map_req(XEvent* xev);
 static void on_mapping_ntf(XEvent* xev);
@@ -131,6 +137,7 @@ static void tile(void);
 /* void toggle_fullscreen(void); */
 /* void toggle_monocle(void); */
 /* void toggle_pin(void); */
+static Bool typing_recent(void);
 static void unlink_client(Client* c);
 static void update_borders(void);
 static void update_modifier_masks(void);
@@ -216,6 +223,11 @@ static Bool running = False;
 static Bool global_floating = False;
 static Mask numlock_mask = 0;
 static Mask mode_switch_mask = 0;
+static Bool modifier_keys[256] = { False };
+static int xi_opcode = -1;
+static int64_t last_typing_time = 0;
+static KeyCode suppressed_typing_keycode = 0;
+static int64_t suppressed_typing_until = 0;
 
 static Client* add_client(Window w, Bool floating, int ws)
 {
@@ -814,6 +826,14 @@ static Bool is_timestamp_event(Display* d, XEvent* ev, XPointer arg)
 	       ev->xproperty.atom == *(Atom*)arg;
 }
 
+static int64_t monotonic_ms(void)
+{
+	struct timespec ts;
+
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
 static void move_client(ClientList* list, Client* c)
 {
 	unlink_client(c);
@@ -1032,7 +1052,7 @@ static void on_client_msg(XEvent* xev)
 		int ws = get_client_workspace(c);
 		if (ws != ws_cur)
 			change_workspace(ws);
-		set_input_focus(c, True, False);
+		set_input_focus(c, True, True);
 		return;
 	}
 
@@ -1199,12 +1219,36 @@ static void on_destroy_ntf(XEvent* xev)
 	if (!was_focused)
 		return;
 
-	set_input_focus(new_foc, True, True);
+	set_input_focus(new_foc, True, !typing_recent());
 }
 
 static void on_dummy(XEvent* xev)
 {
 	(void)xev;
+}
+
+static void on_generic_event(XEvent* xev)
+{
+	XGenericEventCookie* cookie = &xev->xcookie;
+
+	if (cookie->extension != xi_opcode || !XGetEventData(dpy, cookie))
+		return;
+
+	if (cookie->evtype == XI_RawKeyPress) {
+		XIRawEvent* raw = cookie->data;
+		KeyCode code = (KeyCode)raw->detail;
+		int64_t now = monotonic_ms();
+		Bool suppressed = suppressed_typing_keycode &&
+		                  code == suppressed_typing_keycode &&
+		                  now <= suppressed_typing_until;
+
+		suppressed_typing_keycode = 0;
+		suppressed_typing_until = 0;
+		if (!suppressed && !modifier_keys[code])
+			last_typing_time = now;
+	}
+
+	XFreeEventData(dpy, cookie);
 }
 
 static void on_keypress(XEvent* xev)
@@ -1215,6 +1259,10 @@ static void on_keypress(XEvent* xev)
 	for (int i = 0; i < cfg.n_binds; i++) {
 		Binding* bind = &cfg.binds[i];
 		if (bind->keycode == code && clean_mask(bind->mods) == mods) {
+			/* A WM shortcut is a command, not text typing. */
+			last_typing_time = 0;
+			suppressed_typing_keycode = code;
+			suppressed_typing_until = monotonic_ms() + 50;
 			switch (bind->type) {
 				case TYPE_CMD: spawn(bind->action.cmd); break;
 				case TYPE_FUNC: if (bind->action.fn) bind->action.fn(); break;
@@ -1249,7 +1297,7 @@ static void on_map_req(XEvent* xev)
 		XMapWindow(dpy, w);
 		tile();
 		if (cfg.new_win_focus)
-			set_input_focus(c, True, True);
+			set_input_focus(c, True, !typing_recent());
 		return;
 	}
 
@@ -1321,7 +1369,7 @@ static void on_map_req(XEvent* xev)
 	set_frame_extents(w);
 
 	if (cfg.new_win_focus)
-		set_input_focus(c, True, True);
+		set_input_focus(c, True, !typing_recent());
 }
 
 static void on_mapping_ntf(XEvent* xev)
@@ -1452,7 +1500,7 @@ static void on_unmap_ntf(XEvent* xev)
 	tile();
 
 	if (workspaces[ws_cur].focused == c)
-		set_input_focus(find_new_focus(c), True, True);
+		set_input_focus(find_new_focus(c), True, !typing_recent());
 }
 
 static void other_wm(void)
@@ -1820,6 +1868,24 @@ static void setup(void)
 	                KeyPressMask | PropertyChangeMask;
 	select_input(root, wm_masks);
 
+	/* Watch raw key presses so pointer warping can yield while typing. */
+	int xi_event, xi_error;
+	int xi_opcode_local = 0;
+	if (XQueryExtension(dpy, "XInputExtension", &xi_opcode_local, &xi_event, &xi_error)) {
+		int xi_major = 2, xi_minor = 0;
+		if (XIQueryVersion(dpy, &xi_major, &xi_minor) == Success) {
+			xi_opcode = xi_opcode_local;
+			unsigned char mask[XIMaskLen(XI_LASTEVENT)] = { 0 };
+			XIEventMask event_mask = {
+				.deviceid = XIAllMasterDevices,
+				.mask_len = sizeof(mask),
+				.mask = mask
+			};
+			XISetMask(mask, XI_RawKeyPress);
+			XISelectEvents(dpy, root, &event_mask, 1);
+		}
+	}
+
 	/* grab mouse button events on root window */
 	Mask root_click_masks = ButtonPressMask | ButtonReleaseMask | PointerMotionMask;
 	Mask root_resize_masks = ButtonPressMask | ButtonReleaseMask | PointerMotionMask;
@@ -1835,6 +1901,7 @@ static void setup(void)
 	evtable[ConfigureNotify] = on_config_ntf;
 	evtable[ConfigureRequest] = on_config_req;
 	evtable[DestroyNotify] = on_destroy_ntf;
+	evtable[GenericEvent] = on_generic_event;
 	evtable[KeyPress] = on_keypress;
 	evtable[MappingNotify] = on_mapping_ntf;
 	evtable[MapRequest] = on_map_req;
@@ -2070,6 +2137,23 @@ void toggle_pin(void)
 	set_input_focus(c, True, False);
 }
 
+static Bool typing_recent(void)
+{
+	if (last_typing_time > 0 &&
+	    monotonic_ms() - last_typing_time < TYPING_IDLE_MS)
+		return True;
+
+	char keys[32];
+	XQueryKeymap(dpy, keys);
+	for (int code = 0; code < 256; code++) {
+		if (modifier_keys[code] || (KeyCode)code == suppressed_typing_keycode)
+			continue;
+		if (keys[code / 8] & (1 << (code % 8)))
+			return True;
+	}
+	return False;
+}
+
 static void unlink_client(Client* c)
 {
 	if (!c || !c->list)
@@ -2109,12 +2193,15 @@ static void update_modifier_masks(void)
 	KeyCode mode = XKeysymToKeycode(dpy, XK_Mode_switch);
 	numlock_mask = 0;
 	mode_switch_mask = 0;
+	memset(modifier_keys, 0, sizeof(modifier_keys));
 
 	int n_masks = 8;
 	for (int i = 0; i < n_masks; i++) {
 		for (int j = 0; j < mod_mapping->max_keypermod; j++) {
 			/* keycode at mod[i][j] */
 			KeyCode keycode = mod_mapping->modifiermap[i * mod_mapping->max_keypermod + j];
+			if (keycode)
+				modifier_keys[keycode] = True;
 			if (keycode == num)
 				numlock_mask = (1u << i); /* which mod bit == NumLock key */
 			if (keycode == mode)
