@@ -1,11 +1,12 @@
 #!/bin/sh
 # Plain `fastfetch` with a rotating photo logo.
 #
-# Each run picks the next image in ~/Pictures/fastfetch (sorted, wrapping
+# Each run picks the next file in ~/Pictures/fastfetch (sorted, wrapping
 # around, however many there are) and has fastfetch draw it as a crisp photo
-# with the kitty graphics protocol inside kitty (chafa sextant ASCII art is the
-# fallback elsewhere). The logo is fitted to the photo's aspect ratio and capped
-# at a moderate size beside the 44-column info column.
+# with the kitty graphics protocol inside kitty, or as small truecolor ASCII
+# art via fastfetch-art everywhere else (including tmux). The logo is fitted to
+# the photo's aspect ratio and capped at a moderate size beside the 44-column
+# info column.
 #
 # The sxwm Fastfetch menu pins one photo in ~/.config/fastfetch/photo and
 # offers "Cycle all photos" to remove the pin. Explicit --logo/-l overrides
@@ -39,13 +40,11 @@ for arg in "$@"; do
   esac
 done
 
+# Every regular file in the photo directory counts, with or without a file
+# extension (for example files saved as "jpg(1)").
 photo_list() {
   [ -d "$DIR" ] || return 0
-  find "$DIR" -maxdepth 1 -type f \( \
-    -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
-    -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' \
-    -o -iname '*.avif' -o -iname '*.jxl' -o -iname '*.heic' -o -iname '*.qoi' \
-  \) -print 2>/dev/null | LC_ALL=C sort
+  find "$DIR" -maxdepth 1 -type f ! -name '.*' -print 2>/dev/null | LC_ALL=C sort
 }
 
 save_cursor() {
@@ -148,10 +147,24 @@ if [ -n "$dims" ]; then
 fi
 
 # Use kitty graphics only when kitty can display it (not inside tmux).
-logo_type=kitty
-if [ -z "${KITTY_WINDOW_ID:-}" ] || [ -n "${TMUX:-}" ]; then
-  logo_type=chafa
+if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ]; then
+  exec "$REAL" --logo-type kitty --logo "$photo" \
+    --logo-width "$cols" --logo-height "$rows" "$@"
 fi
 
-exec "$REAL" --logo-type "$logo_type" --logo "$photo" \
+# Anywhere else fastfetch prints the renderer's colored ASCII lines as-is
+# (command-raw), keeping the info modules aligned beside the logo box.
+RENDERER="$HOME/.local/bin/fastfetch-art"
+if [ -x "$RENDERER" ]; then
+  shell_quote() {
+    _quoted=$(printf '%s' "$1" | sed "s/'/'\\\\''/g")
+    printf "'%s'" "$_quoted"
+  }
+  logo_cmd="$(shell_quote "$RENDERER") $cols $rows $(shell_quote "$photo")"
+  exec "$REAL" --logo-type command-raw --logo "$logo_cmd" \
+    --logo-width "$cols" --logo-height "$rows" "$@"
+fi
+
+# Last resort if the renderer helper is not deployed.
+exec "$REAL" --logo-type chafa --logo "$photo" \
   --logo-width "$cols" --logo-height "$rows" "$@"

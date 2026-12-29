@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Render a photo as small, crisp truecolor ASCII art for fastfetch.
+
+Usage: fastfetch-art COLS ROWS IMAGE
+
+Prints exactly ROWS lines (no trailing newline) of COLS cells each. Every cell
+picks an ASCII glyph by its measured ink coverage in the terminal font and
+takes its foreground color from the photo, so the result reads as a small
+photo without needing a graphics protocol. This is the terminal fallback used
+by ~/.local/bin/fastfetch when kitty graphics is unavailable (including tmux).
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+# ASCII glyphs ordered by measured ink coverage in JetBrainsMonoNL Nerd Font
+# Bold. Matching glyph coverage to brightness keeps gradients smooth without
+# block characters or dithering.
+GLYPHS = (
+    (" ", 0.0),
+    (".", 0.0327),
+    ("-", 0.0477),
+    (",", 0.0489),
+    (":", 0.0596),
+    (";", 0.0794),
+    ("~", 0.0862),
+    ("!", 0.0968),
+    ("=", 0.1101),
+    ("*", 0.1403),
+    ("#", 0.2247),
+    ("$", 0.2761),
+    ("@", 0.3081),
+)
+LOW_PERCENTILE = 4.0
+HIGH_PERCENTILE = 99.0
+GAMMA = 1.1
+SATURATION = 1.8
+VALUE_BOOST = 1.08
+DARK_CUTOFF = 0.05
+SHARPEN = "0x1.0+0.6+0.02"
+BACKGROUND = "#0e0b00"
+
+
+def clamp(value, low=0.0, high=1.0):
+    if value < low:
+        return low
+    if value > high:
+        return high
+    return value
+
+
+def rgb_to_hsv(r, g, b):
+    r, g, b = r / 255.0, g / 255.0, b / 255.0
+    high = max(r, g, b)
+    low = min(r, g, b)
+    delta = high - low
+    if delta == 0:
+        hue = 0.0
+    elif high == r:
+        hue = ((g - b) / delta) % 6
+    elif high == g:
+        hue = (b - r) / delta + 2
+    else:
+        hue = (r - g) / delta + 4
+    hue *= 60
+    sat = 0.0 if high == 0 else delta / high
+    return hue, sat, high
+
+
+def hsv_to_rgb(hue, sat, value):
+    hue = (hue % 360) / 60.0
+    chroma = value * sat
+    x = chroma * (1 - abs(hue % 2 - 1))
+    m = value - chroma
+    if hue < 1:
+        rgb = (chroma, x, 0.0)
+    elif hue < 2:
+        rgb = (x, chroma, 0.0)
+    elif hue < 3:
+        rgb = (0.0, chroma, x)
+    elif hue < 4:
+        rgb = (0.0, x, chroma)
+    elif hue < 5:
+        rgb = (x, 0.0, chroma)
+    else:
+        rgb = (chroma, 0.0, x)
+    return tuple(int(round((c + m) * 255)) for c in rgb)
+
+
+def find_magick():
+    for name in ("magick", "convert"):
+        found = shutil.which(name)
+        if found:
+            return found
+    for candidate in (
+        os.path.expanduser("~/.local/bin/magick"),
+        "/usr/bin/magick",
+        "/usr/bin/convert",
+    ):
+        if os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def load_pixels(magick, photo, cols, rows):
+    cmd = [
+        magick,
+        photo,
+        "-auto-orient",
+        "-background",
+        BACKGROUND,
+        "-alpha",
+        "remove",
+        "-alpha",
+        "off",
+        "-colorspace",
+        "sRGB",
+        "-unsharp",
+        SHARPEN,
+        "-filter",
+        "Lanczos",
+        "-resize",
+        f"{cols}x{rows}!",
+        "-depth",
+        "8",
+        "rgb:-",
+    ]
+    raw = subprocess.check_output(
+        cmd, stderr=subprocess.DEVNULL, timeout=30
+    )
+    if len(raw) != cols * rows * 3:
+        raise ValueError(f"expected {cols * rows * 3} bytes from {magick}, got {len(raw)}")
+    return [
+        (raw[i], raw[i + 1], raw[i + 2]) for i in range(0, len(raw), 3)
+    ]
+
+
+def render(pixels, cols, rows):
+    luma = [
+        (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0 for r, g, b in pixels
+    ]
+    ordered = sorted(luma)
+    count = len(ordered)
+    low = ordered[min(count - 1, int(count * LOW_PERCENTILE / 100.0))]
+    high = ordered[min(count - 1, int(count * HIGH_PERCENTILE / 100.0))]
+    if high - low < 0.05:
+        low, high = 0.0, max(high, 0.5)
+
+    norm = [clamp((value - low) / (high - low)) for value in luma]
+    max_coverage = GLYPHS[-1][1]
+
+    lines = []
+    for y in range(rows):
+        parts = []
+        last_fg = None
+        inked = False
+        for x in range(cols):
+            index = y * cols + x
+            raw = norm[index]
+            t = clamp(raw) ** GAMMA
+            ch = " "
+            if raw >= DARK_CUTOFF and t > 0.001:
+                target = t * max_coverage
+                ch = min(GLYPHS, key=lambda glyph: abs(glyph[1] - target))[0]
+            if ch == " ":
+                parts.append(" ")
+                continue
+
+            r, g, b = pixels[index]
+            hue, sat, _ = rgb_to_hsv(r, g, b)
+            value = min(1.0, t * VALUE_BOOST)
+            if sat > 0.05:
+                fg = hsv_to_rgb(hue, min(1.0, sat * SATURATION), value)
+            else:
+                gray = int(round(value * 255))
+                fg = (gray, gray, gray)
+            if fg != last_fg:
+                parts.append(f"\x1b[38;2;{fg[0]};{fg[1]};{fg[2]}m")
+                last_fg = fg
+            parts.append(ch)
+            inked = True
+        if inked:
+            parts.append("\x1b[0m")
+        lines.append("".join(parts))
+    return "\n".join(lines)
+
+
+def main(argv):
+    if len(argv) != 4:
+        sys.stderr.write("usage: fastfetch-art COLS ROWS IMAGE\n")
+        return 2
+    try:
+        cols = int(argv[1])
+        rows = int(argv[2])
+    except ValueError:
+        sys.stderr.write("fastfetch-art: COLS and ROWS must be integers\n")
+        return 2
+    if not (1 <= cols <= 500 and 1 <= rows <= 500):
+        sys.stderr.write("fastfetch-art: COLS and ROWS must be between 1 and 500\n")
+        return 2
+    photo = argv[3]
+    if not os.path.isfile(photo):
+        sys.stderr.write(f"fastfetch-art: no such image: {photo}\n")
+        return 1
+    magick = find_magick()
+    if magick is None:
+        sys.stderr.write("fastfetch-art: ImageMagick (magick) is required\n")
+        return 1
+    try:
+        pixels = load_pixels(magick, photo, cols, rows)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        sys.stderr.write(f"fastfetch-art: failed to read {photo}: {exc}\n")
+        return 1
+    sys.stdout.write(render(pixels, cols, rows))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

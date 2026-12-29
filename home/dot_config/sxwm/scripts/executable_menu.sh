@@ -1243,10 +1243,8 @@ Back"
 fastfetch_photo() {
   dir="$HOME/Pictures/fastfetch"
   while :; do
-    files=$(find "$dir" -maxdepth 1 -type f \
-      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \
-         -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.tif' -o -iname '*.tiff' \
-         -o -iname '*.avif' -o -iname '*.jxl' -o -iname '*.heic' -o -iname '*.qoi' \) \
+    # Every regular file counts, including photos saved without an extension.
+    files=$(find "$dir" -maxdepth 1 -type f ! -name '.*' \
       -printf '%f\n' 2>/dev/null | LC_ALL=C sort)
 
     items="󰋩 Cycle all photos"
