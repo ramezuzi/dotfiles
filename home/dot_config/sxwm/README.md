@@ -136,10 +136,11 @@ each as a crisp kitty-graphics photo inside kitty or as high-resolution
 block art via `~/.local/bin/fastfetch-art` everywhere else (including tmux),
 sized to the terminal and the photo's aspect ratio but capped at a compact
 56x28 cells so the info stays beside the logo, never below it. The fallback
-samples each terminal cell on a 2x3 grid and fills it with the best Unicode
-sextant block in two optimal colors (truecolor outside tmux, Rose Pine-aware
-256 colors inside tmux with Floyd–Steinberg error diffusion for smooth
-gradients), so photos stay recognizable and photo-like at small sizes. **Fastfetch** in the control
+samples each terminal cell on a 2x4 grid and fills it with the best Unicode
+octant block (or a legacy block glyph for the rare shapes the octant
+blocks cannot express) in two optimal colors (truecolor outside tmux,
+Rose Pine-aware 256 colors inside tmux), so photos stay recognizable and
+photo-like at small sizes. **Fastfetch** in the control
 center lists those photos with **Cycle all photos** and **Back**. Choosing a
 photo pins it immediately to `~/.config/fastfetch/photo` and reopens the picker
 so another photo can be selected; **Cycle all photos** removes the pin. No
