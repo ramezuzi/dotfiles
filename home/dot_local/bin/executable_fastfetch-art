@@ -8,10 +8,17 @@ is sampled on a 2x3 grid inside every terminal cell, and each cell is drawn
 with the Unicode sextant block whose shape best matches those six pixels, in
 two optimal colors (foreground and background). That gives six subpixels per
 cell instead of one glyph per cell, while still being plain colored text, so
-it works in any UTF-8 terminal and through tmux. Inside tmux it picks colors
-from the fixed 256-color cube plus the Rose Pine ANSI palette colors (matching
-this repo's alacritty/kitty themes and tmux's 256-color config); elsewhere it
-emits truecolor unless COLORTERM does not advertise it.
+it works in any UTF-8 terminal and through tmux.
+
+Inside tmux it picks colors from the fixed 256-color cube plus the Rose Pine
+ANSI palette colors (matching this repo's alacritty/kitty themes and tmux's
+256-color config) and diffuses quantization error between cells
+(Floyd-Steinberg, serpentine) so gradients stay smooth instead of banding.
+Elsewhere it emits truecolor unless COLORTERM does not advertise it.
+
+Environment overrides:
+  FASTFETCH_ART_COLORS   truecolor|256|tmux    color mode
+  FASTFETCH_ART_DITHER   0..1                 dither strength, default 0.75 (256 mode only)
 
 This is the terminal fallback used by ~/.local/bin/fastfetch when kitty
 graphics is unavailable (including inside tmux).
@@ -147,6 +154,30 @@ def color_mode():
     return "256", False
 
 
+def dither_strength():
+    """Dithering strength for palette mode: 0.0 disables, 1.0 is full.
+
+    The default 0.75 smooths gradients and banding noticeably while keeping
+    the diffusion speckle subtle instead of noisy at text-cell resolution.
+    """
+    override = os.environ.get("FASTFETCH_ART_DITHER", "").strip().lower()
+    if override == "":
+        return 0.75
+    if override in ("on", "yes", "true"):
+        return 1.0
+    if override in ("off", "no", "false", "0"):
+        return 0.0
+    try:
+        value = float(override)
+    except ValueError:
+        return 1.0
+    if value <= 0.0:
+        return 0.0
+    if value > 1.0:
+        return 1.0
+    return value
+
+
 def load_pixels(magick, photo, grid_cols, grid_rows):
     cmd = [
         magick,
@@ -185,9 +216,159 @@ def load_pixels(magick, photo, grid_cols, grid_rows):
     return raw
 
 
-def render(raw, cols, rows, mode, use_theme=False):
+# Floyd-Steinberg weights, applied to the neighboring cells of the subpixel
+# grid: (weight, column offset, row offset). The column offsets are mirrored
+# on serpentine rows so error always flows into cells not processed yet.
+DIFFUSE = (
+    (7.0 / 16.0, 1, 0),
+    (3.0 / 16.0, -1, 1),
+    (5.0 / 16.0, 0, 1),
+    (1.0 / 16.0, 1, 1),
+)
+
+
+def _render_dither(raw, cols, rows, use_theme, strength):
+    """Palette render with serpentine Floyd-Steinberg error diffusion.
+
+    Cells are processed as a unit, so each subpixel pushes its quantization
+    error into the same subpixel slot of the neighboring unprocessed cells.
+    """
     grid_cols = cols * 2
-    grid_rows = rows * 3
+    pending = {}
+    lines = []
+    for cy in range(rows):
+        if cy % 2 == 0:
+            order = range(cols)
+            direction = 1
+        else:
+            order = range(cols - 1, -1, -1)
+            direction = -1
+        row_cells = [None] * cols
+        for cx in order:
+            incoming = pending.pop((cy, cx), None)
+            points = []
+            for i in range(6):
+                sy, sx = divmod(i, 2)
+                offset = ((cy * 3 + sy) * grid_cols + (cx * 2 + sx)) * 3
+                r = raw[offset]
+                g = raw[offset + 1]
+                b = raw[offset + 2]
+                if incoming:
+                    j = i * 3
+                    r += incoming[j]
+                    g += incoming[j + 1]
+                    b += incoming[j + 2]
+                if r < 0.0:
+                    r = 0.0
+                elif r > 255.0:
+                    r = 255.0
+                if g < 0.0:
+                    g = 0.0
+                elif g > 255.0:
+                    g = 255.0
+                if b < 0.0:
+                    b = 0.0
+                elif b > 255.0:
+                    b = 255.0
+                points.append((r, g, b))
+
+            total_r = total_g = total_b = 0.0
+            for point in points:
+                total_r += point[0]
+                total_g += point[1]
+                total_b += point[2]
+
+            best_gain = None
+            best_mask = 1
+            best_fg = None
+            best_bg = None
+            best_fg_rgb = None
+            best_bg_rgb = None
+            for mask, group_a, group_b, count_a, count_b in PARTITIONS:
+                ar = ag = ab = 0.0
+                for i in group_a:
+                    point = points[i]
+                    ar += point[0]
+                    ag += point[1]
+                    ab += point[2]
+                br = total_r - ar
+                bg_sum = total_g - ag
+                bb = total_b - ab
+                fg = quantize_rgb(
+                    ar / count_a, ag / count_a, ab / count_a, use_theme
+                )
+                bg = quantize_rgb(
+                    br / count_b, bg_sum / count_b, bb / count_b, use_theme
+                )
+                gain = (
+                    2 * (fg[1] * ar + fg[2] * ag + fg[3] * ab)
+                    - count_a * (fg[1] ** 2 + fg[2] ** 2 + fg[3] ** 2)
+                    + 2 * (bg[1] * br + bg[2] * bg_sum + bg[3] * bb)
+                    - count_b * (bg[1] ** 2 + bg[2] ** 2 + bg[3] ** 2)
+                )
+                if best_gain is None or gain > best_gain + 1e-9:
+                    best_gain = gain
+                    best_mask = mask
+                    best_fg = fg[0]
+                    best_bg = bg[0]
+                    best_fg_rgb = (fg[1], fg[2], fg[3])
+                    best_bg_rgb = (bg[1], bg[2], bg[3])
+
+            char = " " if best_fg == best_bg else SEXT[best_mask]
+            row_cells[cx] = (char, best_fg, best_bg)
+
+            # Push each subpixel's quantization error into future cells.
+            for i in range(6):
+                point = points[i]
+                if best_mask & (1 << i):
+                    rendered = best_fg_rgb
+                else:
+                    rendered = best_bg_rgb
+                er = (point[0] - rendered[0]) * strength
+                eg = (point[1] - rendered[1]) * strength
+                eb = (point[2] - rendered[2]) * strength
+                if er == eg == eb == 0.0:
+                    continue
+                j = i * 3
+                for weight, column_step, row_step in DIFFUSE:
+                    tcx = cx + column_step * direction
+                    tcy = cy + row_step
+                    if 0 <= tcx < cols and tcy < rows:
+                        key = (tcy, tcx)
+                        target = pending.get(key)
+                        if target is None:
+                            target = [0.0] * 18
+                            pending[key] = target
+                        target[j] += er * weight
+                        target[j + 1] += eg * weight
+                        target[j + 2] += eb * weight
+
+        # Rows are diffused in serpentine order but always drawn left to right.
+        parts = []
+        last_fg = None
+        last_bg = None
+        for char, best_fg, best_bg in row_cells:
+            if best_bg != last_bg:
+                parts.append(f"\x1b[48;5;{best_bg}m")
+                last_bg = best_bg
+            if char != " ":
+                if best_fg != last_fg:
+                    parts.append(f"\x1b[38;5;{best_fg}m")
+                    last_fg = best_fg
+                parts.append(char)
+            else:
+                parts.append(" ")
+        parts.append("\x1b[0m")
+        lines.append("".join(parts))
+
+    return "\n".join(lines)
+
+
+def render(raw, cols, rows, mode, use_theme=False, strength=0.0):
+    if mode == "256" and strength > 0.0:
+        return _render_dither(raw, cols, rows, use_theme, strength)
+
+    grid_cols = cols * 2
     palette_mode = mode == "256"
     lines = []
 
@@ -327,9 +508,10 @@ def main(argv):
         sys.stderr.write(f"fastfetch-art: failed to read {photo}: {exc}\n")
         return 1
     mode, use_theme = color_mode()
+    strength = dither_strength() if mode == "256" else 0.0
     try:
         sys.stdout.buffer.write(
-            render(raw, cols, rows, mode, use_theme).encode("utf-8")
+            render(raw, cols, rows, mode, use_theme, strength).encode("utf-8")
         )
     except BrokenPipeError:
         pass
