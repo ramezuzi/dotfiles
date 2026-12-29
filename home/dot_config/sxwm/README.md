@@ -132,14 +132,13 @@ Run any of them directly, e.g. `~/.config/sxwm/scripts/menu.sh wifi`.
 Plain `fastfetch` runs the wrapper in `~/.local/bin/fastfetch`, which cycles
 through every photo in `~/Pictures/fastfetch` (with or without a file
 extension) in sorted filename order, wrapping back to the first, and draws
-each as a crisp kitty-graphics photo inside kitty or as high-quality chafa
-symbol art everywhere else (including tmux), sized to the terminal and the
-photo's aspect ratio but capped at a compact 36x14 cells so the info stays
-beside the logo and the output ends with the fastfetch info. The chafa
-fallback uses symbol mode with no dithering (256 colors inside tmux, truecolor
-outside tmux when available) so photos stay recognizable at small sizes.
-**Fastfetch** in the control center lists those photos with **Cycle all
-photos** and **Back**. Choosing a photo pins it immediately to
+each as a crisp kitty-graphics photo inside kitty or as compact ImageMagick
+half-block art everywhere else (including tmux), sized to the terminal and the
+photo's aspect ratio but capped to 36x14 cells so the info stays beside the
+logo and the output ends with the fastfetch info. The fallback uses
+ImageMagick-resized truecolor/256-color half blocks with no dithering (256
+colors inside tmux). **Fastfetch** in the control center lists those photos
+with **Cycle all photos** and **Back**. Choosing a photo pins it immediately to
 `~/.config/fastfetch/photo` and reopens the picker so another photo can be
 selected; **Cycle all photos** removes the pin. No preview window is opened.
 

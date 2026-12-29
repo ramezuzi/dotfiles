@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Render a photo as compact half-block terminal art for fastfetch.
+
+Usage: fastfetch-img COLS ROWS IMAGE
+
+Prints ROWS lines (no trailing newline) of COLS cells each. Each cell shows two
+vertical pixels from the photo using the upper-half block glyph (▀) with the
+top pixel as foreground and the bottom pixel as background, so the photo keeps
+its original colors at small size. Uses 256-color output inside tmux / when
+truecolor is not advertised; truecolor otherwise. No dithering.
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+# xterm-256 color cube/grayscale (indices 16-255) for 256-color mode.
+CUBE_LEVELS = (0, 95, 135, 175, 215, 255)
+
+def _cube_index(v):
+    # nearest cube level index 0..5
+    best = 0
+    bestd = 10**9
+    for i, l in enumerate(CUBE_LEVELS):
+        d = (v - l) * (v - l)
+        if d < bestd:
+            bestd = d
+            best = i
+    return best
+
+CUBE_ANSI = {v: 16 + 36 * _cube_index(v[0]) + 6 * _cube_index(v[1]) + _cube_index(v[2])
+             for v in []}  # unused
+
+def rgb_to_256(r, g, b):
+    # color cube
+    ri, gi, bi = _cube_index(r), _cube_index(g), _cube_index(b)
+    cr, cg, cb = CUBE_LEVELS[ri], CUBE_LEVELS[gi], CUBE_LEVELS[bi]
+    cube_idx = 16 + 36 * ri + 6 * gi + bi
+    cube_dist = (r-cr)*(r-cr) + (g-cg)*(g-cg) + (b-cb)*(b-cb)
+
+    # grayscale ramp 232..255 (24 levels, 8 + 10*i)
+    if r == g == b:
+        gray = r
+    else:
+        gray = int(round(0.299 * r + 0.587 * g + 0.114 * b))
+    # map to nearest gray step
+    if gray < 4:
+        gi2 = 0; gv = 0
+    elif gray > 246:
+        gi2 = 25; gv = 255
+    else:
+        gi2 = min(23, max(0, int(round((gray - 8) / 10.0))))
+        gv = 8 + 10 * gi2
+        # also consider 0 and 255 endpoints
+        # pick closest among 0, ramp, 255
+    # build candidates
+    best_gi = 0
+    best_gv = 0
+    best_gd = (gray - 0) * (gray - 0)
+    # black endpoint
+    # grayscale ramp
+    gci = int(round((gray - 8) / 10.0))
+    gci = max(0, min(23, gci))
+    gv2 = 8 + 10 * gci
+    gd2 = (gray - gv2) * (gray - gv2)
+    if gd2 < best_gd:
+        best_gd = gd2; best_gv = gv2; best_gi = gci + 1
+    # white endpoint
+    gd3 = (gray - 255) * (gray - 255)
+    if gd3 < best_gd:
+        best_gd = gd3; best_gv = 255; best_gi = 25
+    # grayscale index in 256-color table
+    if best_gi == 0:
+        gray_idx = 16  # black from cube is same; use 16
+        gray_dist = (r-0)*(r-0) + (g-0)*(g-0) + (b-0)*(b-0)
+    elif best_gi == 25:
+        gray_idx = 231  # white
+        gray_dist = (r-255)*(r-255) + (g-255)*(g-255) + (b-255)*(b-255)
+    else:
+        gray_idx = 232 + (best_gi - 1)
+        gray_dist = (r-best_gv)*(r-best_gv) + (g-best_gv)*(g-best_gv) + (b-best_gv)*(b-best_gv)
+
+    if gray_dist < cube_dist:
+        return gray_idx
+    return cube_idx
+
+
+def use_truecolor():
+    if os.environ.get('TMUX'):
+        return False
+    ct = os.environ.get('COLORTERM', '').lower()
+    if 'truecolor' in ct or '24bit' in ct:
+        return True
+    return False
+
+
+def main(argv):
+    if len(argv) != 4:
+        print('usage: fastfetch-img COLS ROWS IMAGE', file=sys.stderr)
+        return 2
+    try:
+        cols = int(argv[1])
+        rows = int(argv[2])
+    except ValueError:
+        print('fastfetch-img: COLS and ROWS must be integers', file=sys.stderr)
+        return 2
+    if cols < 1 or rows < 1 or cols > 500 or rows > 500:
+        print('fastfetch-img: COLS and ROWS must be between 1 and 500', file=sys.stderr)
+        return 2
+    photo = argv[3]
+    if not os.path.isfile(photo):
+        print(f'fastfetch-img: no such image: {photo}', file=sys.stderr)
+        return 2
+
+    magick = shutil.which('magick') or shutil.which('convert')
+    if not magick:
+        print('fastfetch-img: ImageMagick (magick) is required', file=sys.stderr)
+        return 2
+
+    px_w = cols
+    px_h = rows * 2
+    # Resize to exact cell grid. No dithering, just resample.
+    cmd = [magick, photo, '-filter', 'Lanczos', '-resize', f'{px_w}x{px_h}!', '-depth', '8', 'rgb:-']
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    except Exception as e:
+        print(f'fastfetch-img: failed to run magick: {e}', file=sys.stderr)
+        return 2
+    if proc.returncode != 0:
+        err = proc.stderr.decode('utf-8', errors='replace').strip()
+        print(f'fastfetch-img: magick failed: {err}', file=sys.stderr)
+        return 2
+
+    data = proc.stdout
+    expected = px_w * px_h * 3
+    if len(data) < expected:
+        # pad with black
+        data = data + b'\x00' * (expected - len(data))
+
+    truecolor = use_truecolor()
+    out = []
+    for y in range(rows):
+        top_row = y * 2
+        bot_row = top_row + 1
+        last_fg = None
+        last_bg = None
+        line = []
+        for x in range(cols):
+            ti = (top_row * px_w + x) * 3
+            bi = (bot_row * px_w + x) * 3
+            tr, tg, tb = data[ti], data[ti+1], data[ti+2]
+            br, bgc, bb = data[bi], data[bi+1], data[bi+2]
+            if truecolor:
+                fg = (tr, tg, tb)
+                bg = (br, bgc, bb)
+                if fg != last_fg:
+                    line.append(f'\x1b[38;2;{tr};{tg};{tb}m')
+                    last_fg = fg
+                if bg != last_bg:
+                    line.append(f'\x1b[48;2;{br};{bgc};{bb}m')
+                    last_bg = bg
+            else:
+                fg = rgb_to_256(tr, tg, tb)
+                bg = rgb_to_256(br, bgc, bb)
+                if fg != last_fg:
+                    line.append(f'\x1b[38;5;{fg}m')
+                    last_fg = fg
+                if bg != last_bg:
+                    line.append(f'\x1b[48;5;{bg}m')
+                    last_bg = bg
+            line.append('▀')
+        line.append('\x1b[0m')
+        out.append(''.join(line))
+
+    sys.stdout.write('\n'.join(out))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv))

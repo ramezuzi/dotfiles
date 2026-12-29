@@ -4,8 +4,8 @@
         // Direct runs of /usr/bin/fastfetch use kitty graphics in kitty and
         // chafa elsewhere. ~/.local/bin/fastfetch picks the photo, fits it to
         // the terminal and aspect ratio (compact, max 36x14 cells), and
-        // renders chafa symbol art outside kitty; these are the fallback
-        // defaults.
+        // renders compact ImageMagick half-block art outside kitty; these are
+        // the fallback defaults.
         "type": "auto",
         "width": 36,
         "height": 14,
