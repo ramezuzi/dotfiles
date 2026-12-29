@@ -1,91 +1,116 @@
 #!/usr/bin/env python3
-"""Render a photo as small, crisp truecolor ASCII art for fastfetch.
+"""Render a photo as crisp, high-resolution block art for fastfetch.
 
 Usage: fastfetch-art COLS ROWS IMAGE
 
-Prints exactly ROWS lines (no trailing newline) of COLS cells each. Every cell
-picks an ASCII glyph by its measured ink coverage in the terminal font and
-takes its foreground color from the photo, so the result reads as a small
-photo without needing a graphics protocol. This is the terminal fallback used
-by ~/.local/bin/fastfetch when kitty graphics is unavailable (including tmux).
+Prints exactly ROWS lines (no trailing newline) of COLS cells each. The photo
+is sampled on a 2x3 grid inside every terminal cell, and each cell is drawn
+with the Unicode sextant block whose shape best matches those six pixels, in
+two optimal colors (foreground and background). That gives six subpixels per
+cell instead of one glyph per cell, while still being plain colored text, so
+it works in any UTF-8 terminal and through tmux. Inside tmux it picks colors
+from the fixed 256-color cube plus the Rose Pine ANSI palette colors (matching
+this repo's alacritty/kitty themes and tmux's 256-color config); elsewhere it
+emits truecolor unless COLORTERM does not advertise it.
+
+This is the terminal fallback used by ~/.local/bin/fastfetch when kitty
+graphics is unavailable (including inside tmux).
 """
 import os
 import shutil
 import subprocess
 import sys
 
-# ASCII glyphs ordered by measured ink coverage in JetBrainsMonoNL Nerd Font
-# Bold. Matching glyph coverage to brightness keeps gradients smooth without
-# block characters or dithering.
-GLYPHS = (
-    (" ", 0.0),
-    (".", 0.0327),
-    ("-", 0.0477),
-    (",", 0.0489),
-    (":", 0.0596),
-    (";", 0.0794),
-    ("~", 0.0862),
-    ("!", 0.0968),
-    ("=", 0.1101),
-    ("*", 0.1403),
-    ("#", 0.2247),
-    ("$", 0.2761),
-    ("@", 0.3081),
+# Unicode Symbols for Legacy Computing block sextants, U+1FB00..U+1FB3B, in
+# ascending mask order with masks 21 (left half) and 42 (right half) skipped.
+# Bit 0..5 = top-left, top-right, mid-left, mid-right, bottom-left, bottom-right.
+SEXTANT_CHARS = (
+    "\U0001fb00\U0001fb01\U0001fb02\U0001fb03\U0001fb04\U0001fb05\U0001fb06\U0001fb07\U0001fb08\U0001fb09\U0001fb0a\U0001fb0b"
+    "\U0001fb0c\U0001fb0d\U0001fb0e\U0001fb0f\U0001fb10\U0001fb11\U0001fb12\U0001fb13\U0001fb14\U0001fb15\U0001fb16\U0001fb17"
+    "\U0001fb18\U0001fb19\U0001fb1a\U0001fb1b\U0001fb1c\U0001fb1d\U0001fb1e\U0001fb1f\U0001fb20\U0001fb21\U0001fb22\U0001fb23"
+    "\U0001fb24\U0001fb25\U0001fb26\U0001fb27\U0001fb28\U0001fb29\U0001fb2a\U0001fb2b\U0001fb2c\U0001fb2d\U0001fb2e\U0001fb2f"
+    "\U0001fb30\U0001fb31\U0001fb32\U0001fb33\U0001fb34\U0001fb35\U0001fb36\U0001fb37\U0001fb38\U0001fb39\U0001fb3a\U0001fb3b"
 )
-LOW_PERCENTILE = 4.0
-HIGH_PERCENTILE = 99.0
-GAMMA = 1.1
-SATURATION = 1.8
-VALUE_BOOST = 1.08
-DARK_CUTOFF = 0.05
-SHARPEN = "0x1.0+0.6+0.02"
-BACKGROUND = "#0e0b00"
+SEXT = {0: " ", 21: "\u258c", 42: "\u2590", 63: "\u2588"}
+for _mask, _char in zip(
+    [m for m in range(1, 63) if m not in (21, 42)], SEXTANT_CHARS
+):
+    SEXT[_mask] = _char
+del _mask, _char
+
+# Every unordered split of six subpixels into two non-empty groups. Fixing
+# subpixel 0 in group A avoids evaluating each split and its complement.
+PARTITIONS = []
+for _bits in range(1, 63):
+    if not (_bits & 1):
+        continue
+    _a = tuple(i for i in range(6) if _bits & (1 << i))
+    _b = tuple(i for i in range(6) if not (_bits & (1 << i)))
+    PARTITIONS.append((_bits, _a, _b, len(_a), len(_b)))
+del _bits, _a, _b
+
+# Fixed xterm 256-color palette (indices 16..255). Indices 0..15 are terminal
+# theme colors, so they are only used inside tmux where the Rose Pine theme
+# from this repo's alacritty/kitty configs is in effect.
+CUBE = (0, 95, 135, 175, 215, 255)
+GRAYS = tuple(8 + 10 * i for i in range(24))
+# alacritty's rose-pine.toml: normal black, red, green, yellow, blue, magenta,
+# cyan, white, then bright black (bright 9..15 duplicate 1..7).
+THEME_COLORS = (
+    (0, 38, 35, 58),
+    (1, 235, 111, 146),
+    (2, 49, 116, 143),
+    (3, 246, 193, 119),
+    (4, 156, 207, 216),
+    (5, 196, 167, 231),
+    (6, 235, 188, 186),
+    (7, 224, 222, 244),
+    (8, 110, 106, 134),
+)
 
 
-def clamp(value, low=0.0, high=1.0):
-    if value < low:
-        return low
-    if value > high:
-        return high
-    return value
+def _nearest_cube_level(value):
+    best = 0
+    best_distance = 10**9
+    for index, level in enumerate(CUBE):
+        distance = (value - level) ** 2
+        if distance < best_distance:
+            best_distance = distance
+            best = index
+    return best
 
 
-def rgb_to_hsv(r, g, b):
-    r, g, b = r / 255.0, g / 255.0, b / 255.0
-    high = max(r, g, b)
-    low = min(r, g, b)
-    delta = high - low
-    if delta == 0:
-        hue = 0.0
-    elif high == r:
-        hue = ((g - b) / delta) % 6
-    elif high == g:
-        hue = (b - r) / delta + 2
-    else:
-        hue = (r - g) / delta + 4
-    hue *= 60
-    sat = 0.0 if high == 0 else delta / high
-    return hue, sat, high
+NEAREST_LEVEL = [_nearest_cube_level(v) for v in range(256)]
 
 
-def hsv_to_rgb(hue, sat, value):
-    hue = (hue % 360) / 60.0
-    chroma = value * sat
-    x = chroma * (1 - abs(hue % 2 - 1))
-    m = value - chroma
-    if hue < 1:
-        rgb = (chroma, x, 0.0)
-    elif hue < 2:
-        rgb = (x, chroma, 0.0)
-    elif hue < 3:
-        rgb = (0.0, chroma, x)
-    elif hue < 4:
-        rgb = (0.0, x, chroma)
-    elif hue < 5:
-        rgb = (x, 0.0, chroma)
-    else:
-        rgb = (chroma, 0.0, x)
-    return tuple(int(round((c + m) * 255)) for c in rgb)
+def quantize_rgb(r, g, b, use_theme=False):
+    """Return (palette_index, r, g, b) nearest to an RGB triple."""
+    ri = NEAREST_LEVEL[int(round(r))]
+    gi = NEAREST_LEVEL[int(round(g))]
+    bi = NEAREST_LEVEL[int(round(b))]
+    pr, pg, pb = CUBE[ri], CUBE[gi], CUBE[bi]
+    index = 16 + 36 * ri + 6 * gi + bi
+    best_distance = (r - pr) ** 2 + (g - pg) ** 2 + (b - pb) ** 2
+
+    average = (r + g + b) / 3.0
+    gray_index = int(round((average - 8) / 10.0))
+    if gray_index < 0:
+        gray_index = 0
+    elif gray_index > 23:
+        gray_index = 23
+    gray = GRAYS[gray_index]
+    distance = (r - gray) ** 2 + (g - gray) ** 2 + (b - gray) ** 2
+    if distance < best_distance:
+        best_distance = distance
+        index, pr, pg, pb = 232 + gray_index, gray, gray, gray
+
+    if use_theme:
+        for theme_index, cr, cg, cb in THEME_COLORS:
+            distance = (r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2
+            if distance < best_distance:
+                best_distance = distance
+                index, pr, pg, pb = theme_index, cr, cg, cb
+    return index, pr, pg, pb
 
 
 def find_magick():
@@ -103,86 +128,175 @@ def find_magick():
     return None
 
 
-def load_pixels(magick, photo, cols, rows):
+def color_mode():
+    """Return (mode, use_theme_colors); mode is truecolor or 256."""
+    override = os.environ.get("FASTFETCH_ART_COLORS", "").strip().lower()
+    if override in ("truecolor", "24bit", "rgb"):
+        return "truecolor", False
+    if override in ("256", "256color"):
+        return "256", False
+    if override in ("tmux", "tmux256", "rosepine"):
+        return "256", True
+    # The repo's tmux config intentionally disables RGB to keep its muted
+    # 256-color palette, so go straight to palette colors when inside tmux.
+    if os.environ.get("TMUX"):
+        return "256", True
+    colorterm = os.environ.get("COLORTERM", "").lower()
+    if colorterm in ("truecolor", "24bit"):
+        return "truecolor", False
+    return "256", False
+
+
+def load_pixels(magick, photo, grid_cols, grid_rows):
     cmd = [
         magick,
         photo,
         "-auto-orient",
         "-background",
-        BACKGROUND,
+        "#0e0b00",
         "-alpha",
         "remove",
         "-alpha",
         "off",
         "-colorspace",
         "sRGB",
+        "-modulate",
+        "100,108,100",
         "-unsharp",
-        SHARPEN,
+        "0x0.7+0.6+0.02",
         "-filter",
         "Lanczos",
         "-resize",
-        f"{cols}x{rows}!",
+        f"{grid_cols}x{grid_rows}!",
         "-depth",
         "8",
         "rgb:-",
     ]
-    raw = subprocess.check_output(
-        cmd, stderr=subprocess.DEVNULL, timeout=30
+    result = subprocess.run(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30
     )
-    if len(raw) != cols * rows * 3:
-        raise ValueError(f"expected {cols * rows * 3} bytes from {magick}, got {len(raw)}")
-    return [
-        (raw[i], raw[i + 1], raw[i + 2]) for i in range(0, len(raw), 3)
-    ]
+    if result.returncode != 0:
+        message = result.stderr.decode("utf-8", "replace").strip()
+        raise ValueError(message or f"{magick} exited with {result.returncode}")
+    raw = result.stdout
+    expected = grid_cols * grid_rows * 3
+    if len(raw) != expected:
+        raise ValueError(f"expected {expected} bytes from {magick}, got {len(raw)}")
+    return raw
 
 
-def render(pixels, cols, rows):
-    luma = [
-        (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0 for r, g, b in pixels
-    ]
-    ordered = sorted(luma)
-    count = len(ordered)
-    low = ordered[min(count - 1, int(count * LOW_PERCENTILE / 100.0))]
-    high = ordered[min(count - 1, int(count * HIGH_PERCENTILE / 100.0))]
-    if high - low < 0.05:
-        low, high = 0.0, max(high, 0.5)
-
-    norm = [clamp((value - low) / (high - low)) for value in luma]
-    max_coverage = GLYPHS[-1][1]
-
+def render(raw, cols, rows, mode, use_theme=False):
+    grid_cols = cols * 2
+    grid_rows = rows * 3
+    palette_mode = mode == "256"
     lines = []
-    for y in range(rows):
+
+    for cy in range(rows):
         parts = []
         last_fg = None
-        inked = False
-        for x in range(cols):
-            index = y * cols + x
-            raw = norm[index]
-            t = clamp(raw) ** GAMMA
-            ch = " "
-            if raw >= DARK_CUTOFF and t > 0.001:
-                target = t * max_coverage
-                ch = min(GLYPHS, key=lambda glyph: abs(glyph[1] - target))[0]
-            if ch == " ":
-                parts.append(" ")
-                continue
+        last_bg = None
+        for cx in range(cols):
+            base_x = cx * 2
+            base_y = cy * 3
+            points = []
+            total_r = total_g = total_b = 0
+            for sy in range(3):
+                offset = ((base_y + sy) * grid_cols + base_x) * 3
+                p0 = (raw[offset], raw[offset + 1], raw[offset + 2])
+                p1 = (raw[offset + 3], raw[offset + 4], raw[offset + 5])
+                points.append(p0)
+                points.append(p1)
+                total_r += p0[0] + p1[0]
+                total_g += p0[1] + p1[1]
+                total_b += p0[2] + p1[2]
 
-            r, g, b = pixels[index]
-            hue, sat, _ = rgb_to_hsv(r, g, b)
-            value = min(1.0, t * VALUE_BOOST)
-            if sat > 0.05:
-                fg = hsv_to_rgb(hue, min(1.0, sat * SATURATION), value)
+            best_gain = None
+            best_mask = 1
+            best_fg = None
+            best_bg = None
+            for mask, group_a, group_b, count_a, count_b in PARTITIONS:
+                ar = ag = ab = 0
+                for i in group_a:
+                    point = points[i]
+                    ar += point[0]
+                    ag += point[1]
+                    ab += point[2]
+                br = total_r - ar
+                bg_sum = total_g - ag
+                bb = total_b - ab
+
+                if palette_mode:
+                    fg = quantize_rgb(
+                        ar / count_a, ag / count_a, ab / count_a, use_theme
+                    )
+                    bg = quantize_rgb(
+                        br / count_b, bg_sum / count_b, bb / count_b, use_theme
+                    )
+                    gain = (
+                        2 * (fg[1] * ar + fg[2] * ag + fg[3] * ab)
+                        - count_a * (fg[1] ** 2 + fg[2] ** 2 + fg[3] ** 2)
+                        + 2 * (bg[1] * br + bg[2] * bg_sum + bg[3] * bb)
+                        - count_b * (bg[1] ** 2 + bg[2] ** 2 + bg[3] ** 2)
+                    )
+                    if best_gain is None or gain > best_gain + 1e-9:
+                        best_gain = gain
+                        best_mask = mask
+                        best_fg = fg[0]
+                        best_bg = bg[0]
+                else:
+                    gain = (
+                        (ar * ar + ag * ag + ab * ab) / count_a
+                        + (br * br + bg_sum * bg_sum + bb * bb) / count_b
+                    )
+                    if best_gain is None or gain > best_gain + 1e-9:
+                        best_gain = gain
+                        best_mask = mask
+                        best_fg = (
+                            int(round(ar / count_a)),
+                            int(round(ag / count_a)),
+                            int(round(ab / count_a)),
+                        )
+                        best_bg = (
+                            int(round(br / count_b)),
+                            int(round(bg_sum / count_b)),
+                            int(round(bb / count_b)),
+                        )
+
+            if best_fg == best_bg:
+                char = " "
             else:
-                gray = int(round(value * 255))
-                fg = (gray, gray, gray)
-            if fg != last_fg:
-                parts.append(f"\x1b[38;2;{fg[0]};{fg[1]};{fg[2]}m")
-                last_fg = fg
-            parts.append(ch)
-            inked = True
-        if inked:
-            parts.append("\x1b[0m")
+                char = SEXT[best_mask]
+
+            if palette_mode:
+                if best_bg != last_bg:
+                    parts.append(f"\x1b[48;5;{best_bg}m")
+                    last_bg = best_bg
+                if char != " ":
+                    if best_fg != last_fg:
+                        parts.append(f"\x1b[38;5;{best_fg}m")
+                        last_fg = best_fg
+                    parts.append(char)
+                else:
+                    parts.append(" ")
+            else:
+                if best_bg != last_bg:
+                    parts.append(
+                        f"\x1b[48;2;{best_bg[0]};{best_bg[1]};{best_bg[2]}m"
+                    )
+                    last_bg = best_bg
+                if char != " ":
+                    if best_fg != last_fg:
+                        parts.append(
+                            f"\x1b[38;2;{best_fg[0]};{best_fg[1]};{best_fg[2]}m"
+                        )
+                        last_fg = best_fg
+                    parts.append(char)
+                else:
+                    parts.append(" ")
+
+        parts.append("\x1b[0m")
         lines.append("".join(parts))
+
     return "\n".join(lines)
 
 
@@ -208,11 +322,17 @@ def main(argv):
         sys.stderr.write("fastfetch-art: ImageMagick (magick) is required\n")
         return 1
     try:
-        pixels = load_pixels(magick, photo, cols, rows)
+        raw = load_pixels(magick, photo, cols * 2, rows * 3)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         sys.stderr.write(f"fastfetch-art: failed to read {photo}: {exc}\n")
         return 1
-    sys.stdout.write(render(pixels, cols, rows))
+    mode, use_theme = color_mode()
+    try:
+        sys.stdout.buffer.write(
+            render(raw, cols, rows, mode, use_theme).encode("utf-8")
+        )
+    except BrokenPipeError:
+        pass
     return 0
 
 

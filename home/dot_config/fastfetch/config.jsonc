@@ -3,7 +3,7 @@
     "logo": {
         // Direct runs of /usr/bin/fastfetch use kitty graphics in kitty and
         // chafa elsewhere. ~/.local/bin/fastfetch picks the photo, fits it to
-        // the terminal and aspect ratio, and renders crisp truecolor ASCII art
+        // the terminal and aspect ratio, and renders crisp sextant block art
         // with fastfetch-art outside kitty; these are the fallback defaults.
         "type": "auto",
         "width": 56,

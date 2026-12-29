@@ -3,10 +3,10 @@
 #
 # Each run picks the next file in ~/Pictures/fastfetch (sorted, wrapping
 # around, however many there are) and has fastfetch draw it as a crisp photo
-# with the kitty graphics protocol inside kitty, or as small truecolor ASCII
-# art via fastfetch-art everywhere else (including tmux). The logo is fitted to
-# the photo's aspect ratio and capped at a moderate size beside the 44-column
-# info column.
+# with the kitty graphics protocol inside kitty, or as high-resolution
+# sextant block art via fastfetch-art everywhere else (including tmux). The
+# logo is fitted to the photo's aspect ratio and capped at a moderate size
+# beside the 44-column info column.
 #
 # The sxwm Fastfetch menu pins one photo in ~/.config/fastfetch/photo and
 # offers "Cycle all photos" to remove the pin. Explicit --logo/-l overrides
@@ -22,7 +22,7 @@ MODULE_COLS=44
 # Config logo padding: one column left + one column right.
 PADDING_COLS=2
 MAX_COLS=56
-MAX_ROWS=22
+MAX_ROWS=28
 DEFAULT_TERM_COLS=145
 DEFAULT_TERM_ROWS=36
 # Kitty JetBrains Mono 16 pt cell: 13x29 px.
@@ -152,7 +152,7 @@ if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ]; then
     --logo-width "$cols" --logo-height "$rows" "$@"
 fi
 
-# Anywhere else fastfetch prints the renderer's colored ASCII lines as-is
+# Anywhere else fastfetch prints the renderer's colored block-art lines as-is
 # (command-raw), keeping the info modules aligned beside the logo box.
 RENDERER="$HOME/.local/bin/fastfetch-art"
 if [ -x "$RENDERER" ]; then
