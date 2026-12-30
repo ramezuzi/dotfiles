@@ -3,9 +3,11 @@
 #
 # Each run picks the next file in ~/Pictures/fastfetch (sorted, wrapping
 # around, however many there are) and has fastfetch draw it as a crisp photo
-# with the kitty graphics protocol inside kitty, or as compact ImageMagick half-block art everywhere else (including tmux). The logo is fitted to the
-# photo's aspect ratio and capped to a small size beside the 44-column info
-# column, so the info stays beside the logo and the output ends with the info.
+# with the kitty graphics protocol inside kitty, or as high-resolution
+# sextant block art via fastfetch-art everywhere else (including tmux). The
+# logo is fitted to the photo's aspect ratio and capped at a compact size
+# beside the 44-column info column, so the info stays beside the logo
+# instead of wrapping below it.
 #
 # The sxwm Fastfetch menu pins one photo in ~/.config/fastfetch/photo and
 # offers "Cycle all photos" to remove the pin. Explicit --logo/-l overrides
@@ -20,10 +22,10 @@ PIN_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/photo"
 MODULE_COLS=44
 # Config logo padding: one column left + one column right.
 PADDING_COLS=2
-# Compact caps: keep the logo small beside the 44-column info column and no
-# taller than the info block, so the output ends with the fastfetch info.
-MAX_COLS=46
-MAX_ROWS=15
+# Compact caps: keep the logo small beside the 44-column info column, so
+# the info never wraps below it even on tall panes.
+MAX_COLS=56
+MAX_ROWS=28
 DEFAULT_TERM_COLS=145
 DEFAULT_TERM_ROWS=36
 # Kitty JetBrains Mono 16 pt cell: 13x29 px.
@@ -153,6 +155,19 @@ if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ]; then
     --logo-width "$cols" --logo-height "$rows" "$@"
 fi
 
-# Anywhere else, show the actual photo via fastfetch's native image logo.
-exec "$REAL" --logo-type auto --logo "$photo" \
+# Anywhere else fastfetch prints the renderer's colored block-art lines as-is
+# (command-raw), keeping the info modules aligned beside the logo box.
+RENDERER="$HOME/.local/bin/fastfetch-art"
+if [ -x "$RENDERER" ]; then
+  shell_quote() {
+    _quoted=$(printf '%s' "$1" | sed "s/'/'\\\\''/g")
+    printf "'%s'" "$_quoted"
+  }
+  logo_cmd="$(shell_quote "$RENDERER") $cols $rows $(shell_quote "$photo")"
+  exec "$REAL" --logo-type command-raw --logo "$logo_cmd" \
+    --logo-width "$cols" --logo-height "$rows" "$@"
+fi
+
+# Last resort if the renderer helper is not deployed.
+exec "$REAL" --logo-type chafa --logo "$photo" \
   --logo-width "$cols" --logo-height "$rows" "$@"
