@@ -1,11 +1,10 @@
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
-        // Direct runs of /usr/bin/fastfetch use kitty graphics in kitty and
-        // chafa elsewhere. ~/.local/bin/fastfetch picks the photo, fits it to
-        // the terminal and aspect ratio (compact, max 56x28 cells), and
-        // renders crisp, error-diffused sextant block art with fastfetch-art
-        // outside kitty; these are the fallback defaults.
+        // Direct runs of /usr/bin/fastfetch use these as fallback defaults.
+        // Plain `fastfetch` runs the wrapper in ~/.local/bin/fastfetch, which
+        // picks the rotating photo, selects the terminal's image protocol and
+        // passes explicit logo type and fitted dimensions for the photo.
         "type": "auto",
         "width": 56,
         "height": 18,
@@ -14,7 +13,8 @@
             "left": 1,
             "right": 1
         },
-        // Fallback rendering for terminals without kitty graphics support.
+        // Fallback for direct /usr/bin/fastfetch in terminals without a
+        // native image protocol.
         "chafa": {
             "canvasMode": "TRUECOLOR",
             "colorSpace": "DIN99D",

@@ -1,13 +1,20 @@
 #!/bin/sh
-# Plain `fastfetch` with a rotating photo logo.
+# Plain `fastfetch` with a rotating real-photo logo.
 #
 # Each run picks the next file in ~/Pictures/fastfetch (sorted, wrapping
-# around, however many there are) and has fastfetch draw it as a crisp photo
-# with the kitty graphics protocol inside kitty, or as high-resolution
-# sextant block art via fastfetch-art everywhere else (including tmux). The
-# logo is fitted to the photo's aspect ratio and capped at a compact size
-# beside the 44-column info column, so the info stays beside the logo
-# instead of wrapping below it.
+# around, however many there are) and shows it as an actual photo using the
+# terminal's image protocol:
+#   - kitty graphics in kitty, WezTerm and Ghostty outside tmux
+#   - iTerm2 inline images in iTerm2
+#   - sixel in sixel-capable terminals
+#   - inside tmux, the attached client is queried: sixel when the client
+#     supports it (e.g. WezTerm), kitty graphics (passed through tmux) for a
+#     kitty client, iTerm inline images for iTerm2, and kitty-direct for
+#     other kitty-graphics terminals.
+#
+# The photo is fitted to its own aspect ratio and capped to the height of the
+# fastfetch information block, so the information stays beside the photo and
+# the output always ends with the information, never with logo below it.
 #
 # The sxwm Fastfetch menu pins one photo in ~/.config/fastfetch/photo and
 # offers "Cycle all photos" to remove the pin. Explicit --logo/-l overrides
@@ -20,22 +27,24 @@ CURSOR_FILE="$CACHE_DIR/last-photo"
 PIN_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/photo"
 # The compact module formats in config.jsonc stay within 44 columns.
 MODULE_COLS=44
-# Config logo padding: one column left + one column right.
+# Config logo padding: one column left + one column right, one row top.
 PADDING_COLS=2
-# Compact caps: keep the logo small beside the 44-column info column, so
-# the info never wraps below it even on tall panes.
-MAX_COLS=56
-MAX_ROWS=28
+PADDING_TOP=1
 DEFAULT_TERM_COLS=145
 DEFAULT_TERM_ROWS=36
-# Kitty JetBrains Mono 16 pt cell: 13x29 px.
-CELL_ASPECT=0.4483
+# Fallback cell aspect (13x29 px, JetBrains Mono 16 pt bold) when the
+# terminal does not report its pixel dimensions.
+DEFAULT_CELL_ASPECT=0.4483
 
-# Leave help, version, config generation and explicit logo choices alone.
+# Leave help, version, config generation, non-display formats and explicit
+# logo choices alone.
 for arg in "$@"; do
   case "$arg" in
     -h|--help|-v|--version|--version-raw|--list-*|--print-*|--gen-config*|\
+    --format|--format=*|-j|--json|--json=*|--pipe|--pipe=*|\
+    -w|--watch|--watch=*|--dynamic-interval|--dynamic-interval=*|\
     -l|--logo|--logo=*|--logo-type|--logo-type=*|--file|--file=*|\
+    --file-raw|--file-raw=*|--data|--data=*|--data-raw|--data-raw=*|\
     --chafa|--chafa=*|--kitty|--kitty=*|--kitty-direct|--kitty-direct=*|\
     --kitty-icat|--kitty-icat=*|--sixel|--sixel=*|--iterm|--iterm=*|\
     --raw|--raw=*)
@@ -57,6 +66,185 @@ save_cursor() {
   else
     rm -f "$CURSOR_FILE.$$"
   fi
+}
+
+# Pick the image protocol the current terminal (or the tmux client attached
+# to this pane) actually supports. Outside tmux the terminal's environment is
+# enough; inside tmux the pane's own TERM only says tmux, so ask tmux about
+# the attached client.
+detect_logo_type() {
+  if [ -n "${TMUX:-}" ]; then
+    info=$(tmux display-message -p '#{client_termtype}|#{client_termfeatures}' 2>/dev/null) || info=
+    ctype=${info%%|*}
+    cfeat=${info#*|}
+    [ "$cfeat" = "$info" ] && cfeat=
+
+    case "$ctype" in
+      *[Kk]itty*)
+        echo kitty-tmux
+        return ;;
+      *[Ii][Tt]erm*)
+        echo iterm
+        return ;;
+    esac
+
+    case ",$cfeat," in
+      *,sixel,*)
+        echo sixel
+        return ;;
+    esac
+
+    case "$ctype" in
+      *[Ww]ez[Tt]erm*|*[Gg]hostty*|*[Ww]ayst*|*[Ww]arp*)
+        echo kitty-tmux
+        return ;;
+      *[Kk]onsole*|*[Ff]oot*|*[Cc]ontour*|mlterm*|*sixel*|yaft*|Beatrix*)
+        echo sixel
+        return ;;
+    esac
+
+    if [ -n "${KITTY_WINDOW_ID:-}" ] || [ -n "${KITTY_PID:-}" ] || \
+       [ "${TERM:-}" = "xterm-kitty" ]; then
+      echo kitty-tmux
+      return
+    fi
+    case "${TERM_PROGRAM:-}" in
+      WezTerm|wezterm|ghostty|Ghostty) echo kitty-tmux; return ;;
+      iTerm.app|iTerm2|iTerm) echo iterm; return ;;
+    esac
+    case "${LC_TERMINAL:-}" in
+      iTerm2|iTerm) echo iterm; return ;;
+    esac
+    if [ -n "${WEZTERM_EXECUTABLE:-}" ] || [ -n "${WEZTERM_PANE:-}" ] || \
+       [ -n "${GHOSTTY_RESOURCES_DIR:-}" ]; then
+      echo kitty-tmux
+      return
+    fi
+    case "${TERM:-}" in
+      foot*|contour*|mlterm*|*sixel*|yaft*|Beatrix*|konsole*)
+        echo sixel
+        return ;;
+    esac
+    # Unknown tmux client: kitty-direct is passed through tmux without
+    # printing sixel placeholder text when unsupported.
+    echo kitty-direct
+    return
+  fi
+
+  if [ -n "${KITTY_WINDOW_ID:-}" ] || [ -n "${KITTY_PID:-}" ] || \
+     [ "${TERM:-}" = "xterm-kitty" ]; then
+    echo kitty
+    return
+  fi
+  case "${TERM_PROGRAM:-}" in
+    WezTerm|wezterm|ghostty|Ghostty) echo kitty; return ;;
+    iTerm.app|iTerm2|iTerm) echo iterm; return ;;
+  esac
+  case "${LC_TERMINAL:-}" in
+    iTerm2|iTerm) echo iterm; return ;;
+  esac
+  if [ -n "${WEZTERM_EXECUTABLE:-}" ] || [ -n "${WEZTERM_PANE:-}" ] || \
+     [ -n "${GHOSTTY_RESOURCES_DIR:-}" ]; then
+    echo kitty
+    return
+  fi
+  case "${TERM:-}" in
+    xterm-ghostty|wezterm*) echo kitty; return ;;
+    foot*|contour*|mlterm*|*sixel*|yaft*|Beatrix*|konsole*|*[Kk]onsole*)
+      echo sixel; return ;;
+  esac
+  if [ -n "${KONSOLE_VERSION:-}" ]; then
+    echo sixel
+    return
+  fi
+  # Last resort: native sixel; terminals without an image protocol ignore it.
+  echo sixel
+}
+
+# Run fastfetch with the kitty graphics protocol inside tmux. tmux only
+# forwards APC sequences when they are wrapped in its DCS passthrough, so run
+# fastfetch on a pty (keeping its tty geometry and colors) and wrap each kitty
+# graphics chunk on the way out. This keeps kitty's real photo path fastfetch
+# native without kitty-icat's screen/scrollback clear.
+run_tmux_kitty() {
+  python3 -c '
+import ctypes, errno, fcntl, os, pty, struct, subprocess, sys, termios, tty
+try:
+    ctypes.CDLL("libc.so.6").prctl(15, ctypes.c_char_p(b"script"), 0, 0, 0)
+except Exception:
+    pass
+ws = None
+for fd in (1, 0, 2):
+    try:
+        buf = fcntl.ioctl(fd, termios.TIOCGWINSZ, b"\0" * 8)
+        rows, cols, xpix, ypix = struct.unpack("HHHH", buf)
+        if rows and cols:
+            ws = buf
+            break
+    except OSError:
+        pass
+master, slave = pty.openpty()
+if ws is not None:
+    try:
+        fcntl.ioctl(slave, termios.TIOCSWINSZ, ws)
+    except OSError:
+        pass
+try:
+    tty.setraw(slave)
+except termios.error:
+    pass
+try:
+    proc = subprocess.Popen(sys.argv[1:], stdout=slave)
+except OSError as e:
+    sys.stderr.write("fastfetch: %s\n" % e)
+    sys.exit(127)
+os.close(slave)
+data = bytearray()
+while True:
+    try:
+        chunk = os.read(master, 65536)
+    except OSError as e:
+        if e.errno == errno.EIO:
+            break
+        raise
+    if not chunk:
+        break
+    data += chunk
+os.close(master)
+rc = proc.wait()
+# tmux does not advance its pane cursor for passthrough images the way
+# fastfetch expects, so undo that part of its cursor-up after the image.
+pos = data.find(b"\x1b[1G\x1b[")
+if pos >= 0:
+    end = data.find(b"A", pos + 6)
+    if end > pos + 6 and data[pos + 6:end].isdigit():
+        data = data[:pos] + b"\x1b[1G\x1b[1A" + data[end + 1:]
+out = bytearray()
+i = 0
+n = len(data)
+while i < n:
+    j = data.find(b"\x1b_G", i)
+    if j < 0:
+        out += data[i:]
+        break
+    k = data.find(b"\x1b\\", j)
+    if k < 0:
+        out += data[i:]
+        break
+    out += data[i:j]
+    payload = data[j:k+2]
+    out += b"\x1bPtmux;" + payload.replace(b"\x1b", b"\x1b\x1b") + b"\x1b\\"
+    i = k + 2
+view = memoryview(out)
+while view:
+    try:
+        w = os.write(1, view)
+    except InterruptedError:
+        continue
+    view = view[w:]
+sys.exit(rc)
+' "$REAL" --logo-type kitty --logo "$photo" \
+    --logo-width "$cols" --logo-height "$rows" --logo-position left "$@"
 }
 
 photo=
@@ -92,29 +280,92 @@ fi
 
 save_cursor "$photo"
 
-term_cols=$DEFAULT_TERM_COLS
+# Terminal size plus the real cell aspect ratio (pixel width / pixel height)
+# from TIOCGWINSZ. Inside tmux this still reports the pane's pixel size. If
+# python3 or the pixel size is unavailable, fall back to stty and the default
+# cell aspect.
 term_rows=$DEFAULT_TERM_ROWS
-size=$(stty size 2>/dev/null) || size=
-if [ -z "$size" ]; then
-  size=$(stty size 2>/dev/null </dev/tty) || size=
-fi
-if [ -n "$size" ]; then
-  tr=${size%% *}
-  tc=${size#* }
-  case "$tr" in ''|*[!0-9]*) tr= ;; esac
-  case "$tc" in ''|*[!0-9]*) tc= ;; esac
-  if [ -n "$tr" ] && [ -n "$tc" ] && [ "$tr" -gt 0 ] && [ "$tc" -gt 0 ]; then
-    term_rows=$tr
-    term_cols=$tc
+term_cols=$DEFAULT_TERM_COLS
+cell_aspect=$DEFAULT_CELL_ASPECT
+geom=$(python3 -c '
+import fcntl, struct, termios
+for fd in (1, 0, 2):
+    try:
+        rows, cols, xpix, ypix = struct.unpack("HHHH", fcntl.ioctl(fd, termios.TIOCGWINSZ, b"\0" * 8))
+    except OSError:
+        continue
+    if rows and cols:
+        aspect = (xpix / cols) / (ypix / rows) if xpix and ypix else 0.0
+        print(rows, cols, aspect)
+        break
+' 2>/dev/null) || geom=
+if [ -n "$geom" ]; then
+  gr=${geom%% *}
+  grest=${geom#* }
+  gc=${grest%% *}
+  ga=${grest#* }
+  case "$gr" in ''|*[!0-9]*) gr= ;; esac
+  case "$gc" in ''|*[!0-9]*) gc= ;; esac
+  if [ -n "$gr" ] && [ -n "$gc" ] && [ "$gr" -gt 0 ] && [ "$gc" -gt 0 ]; then
+    term_rows=$gr
+    term_cols=$gc
+    case "$ga" in
+      ''|0|0.0|*[!0-9.]*|.*) ;;
+      *) cell_aspect=$ga ;;
+    esac
+  fi
+else
+  size=$(stty size 2>/dev/null) || size=
+  if [ -z "$size" ]; then
+    size=$(stty size 2>/dev/null </dev/tty) || size=
+  fi
+  if [ -n "$size" ]; then
+    tr=${size%% *}
+    tc=${size#* }
+    case "$tr" in ''|*[!0-9]*) tr= ;; esac
+    case "$tc" in ''|*[!0-9]*) tc= ;; esac
+    if [ -n "$tr" ] && [ -n "$tc" ] && [ "$tr" -gt 0 ] && [ "$tc" -gt 0 ]; then
+      term_rows=$tr
+      term_cols=$tc
+    fi
   fi
 fi
 
+logo_type=$(detect_logo_type)
+
+if [ "$logo_type" = "kitty-tmux" ]; then
+  if [ ! -t 1 ]; then
+    logo_type=kitty
+  elif command -v python3 >/dev/null 2>&1; then
+    : # run through the PTY passthrough bridge below
+  elif command -v kitten >/dev/null 2>&1; then
+    logo_type=kitty-icat
+  else
+    logo_type=kitty-direct
+  fi
+fi
+
+# Count the info lines fastfetch will print (GPU count, colors block, etc. can
+# vary). The photo may occupy at most the height of that info block, minus
+# the logo's top padding, so it never extends below the info block.
+info_rows=$("$REAL" --logo none "$@" 2>/dev/null | awk 'END { print NR + 0 }')
+case "$info_rows" in ''|*[!0-9]*|0) info_rows=18 ;; esac
+
+# The fixed-cell protocols (iTerm inline images and kitty-direct) add their
+# own newline after the image, so cap them one row shorter to avoid a blank
+# line below the info block.
+row_extra=0
+case "$logo_type" in
+  iterm|kitty-direct|kitty-icat) row_extra=1 ;;
+esac
+
 max_cols=$((term_cols - MODULE_COLS - PADDING_COLS))
-[ "$max_cols" -lt 16 ] && max_cols=16
-[ "$max_cols" -gt "$MAX_COLS" ] && max_cols=$MAX_COLS
-max_rows=$((term_rows - 2))
-[ "$max_rows" -lt 8 ] && max_rows=8
-[ "$max_rows" -gt "$MAX_ROWS" ] && max_rows=$MAX_ROWS
+[ "$max_cols" -lt 1 ] && max_cols=1
+max_rows=$((info_rows - PADDING_TOP - row_extra))
+[ "$max_rows" -lt 1 ] && max_rows=1
+term_max_rows=$((term_rows - PADDING_TOP - 1))
+[ "$term_max_rows" -lt 1 ] && term_max_rows=1
+[ "$max_rows" -gt "$term_max_rows" ] && max_rows=$term_max_rows
 
 cols=$max_cols
 rows=$max_rows
@@ -126,7 +377,7 @@ if [ -n "$dims" ]; then
   case "$ih" in ''|*[!0-9]*) ih=0 ;; esac
   if [ "$iw" -gt 0 ] && [ "$ih" -gt 0 ]; then
     fitted=$(awk -v w="$iw" -v h="$ih" -v maxc="$max_cols" \
-      -v maxr="$max_rows" -v aspect="$CELL_ASPECT" 'BEGIN {
+      -v maxr="$max_rows" -v aspect="$cell_aspect" 'BEGIN {
         ratio = w / h
         cols = maxc
         rows = cols * aspect / ratio
@@ -149,25 +400,16 @@ if [ -n "$dims" ]; then
   fi
 fi
 
-# Use kitty graphics only when kitty can display it (not inside tmux).
-if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ]; then
-  exec "$REAL" --logo-type kitty --logo "$photo" \
-    --logo-width "$cols" --logo-height "$rows" "$@"
+if [ "$logo_type" = "kitty-tmux" ]; then
+  run_tmux_kitty "$@"
+  exit $?
 fi
 
-# Anywhere else fastfetch prints the renderer's colored block-art lines as-is
-# (command-raw), keeping the info modules aligned beside the logo box.
-RENDERER="$HOME/.local/bin/fastfetch-art"
-if [ -x "$RENDERER" ]; then
-  shell_quote() {
-    _quoted=$(printf '%s' "$1" | sed "s/'/'\\\\''/g")
-    printf "'%s'" "$_quoted"
-  }
-  logo_cmd="$(shell_quote "$RENDERER") $cols $rows $(shell_quote "$photo")"
-  exec "$REAL" --logo-type command-raw --logo "$logo_cmd" \
-    --logo-width "$cols" --logo-height "$rows" "$@"
+if [ "$logo_type" = "iterm" ]; then
+  exec "$REAL" --logo-type iterm --logo "$photo" \
+    --logo-width "$cols" --logo-height "$rows" \
+    --logo-preserve-aspect-ratio true --logo-position left "$@"
 fi
 
-# Last resort if the renderer helper is not deployed.
-exec "$REAL" --logo-type chafa --logo "$photo" \
-  --logo-width "$cols" --logo-height "$rows" "$@"
+exec "$REAL" --logo-type "$logo_type" --logo "$photo" \
+  --logo-width "$cols" --logo-height "$rows" --logo-position left "$@"

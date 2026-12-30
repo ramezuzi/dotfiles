@@ -130,20 +130,19 @@ Run any of them directly, e.g. `~/.config/sxwm/scripts/menu.sh wifi`.
 ### Fastfetch menu
 
 Plain `fastfetch` runs the wrapper in `~/.local/bin/fastfetch`, which cycles
-through every photo in `~/Pictures/fastfetch` (with or without a file
-extension) in sorted filename order, wrapping back to the first, and draws
-each as a crisp kitty-graphics photo inside kitty or as high-resolution
-block art via `~/.local/bin/fastfetch-art` everywhere else (including tmux),
-sized to the terminal and the photo's aspect ratio but capped at a compact
-56x28 cells so the info stays beside the logo, never below it. The fallback
-samples each terminal cell on a 2x3 grid and fills it with the best Unicode
-sextant block in two optimal colors (truecolor outside tmux, Rose Pine-aware
-256 colors inside tmux with Floyd–Steinberg error diffusion for smooth
-gradients), so photos stay recognizable and photo-like at small sizes. **Fastfetch** in the control
-center lists those photos with **Cycle all photos** and **Back**. Choosing a
-photo pins it immediately to `~/.config/fastfetch/photo` and reopens the picker
-so another photo can be selected; **Cycle all photos** removes the pin. No
-preview window is opened.
+through every regular file in `~/Pictures/fastfetch` (with or without a file
+extension) in sorted filename order, wrapping back to the first, and shows
+each as the real photo via the terminal's native image protocol: kitty
+graphics in kitty, WezTerm and Ghostty, iTerm2 inline images in iTerm2, sixel
+in sixel-capable terminals, and tmux passthrough inside tmux (with a PTY
+bridge for kitty graphics so it works without clearing the screen). The photo
+is fitted to the terminal cell aspect ratio and the fastfetch information
+height, so the info stays beside the photo and the output ends with the info,
+never with the logo below it. **Fastfetch** in the control center lists those
+photos with **Cycle all photos** and **Back**. Choosing a photo pins it
+immediately to `~/.config/fastfetch/photo` and reopens the picker so another
+photo can be selected; **Cycle all photos** removes the pin. No preview window
+is opened.
 
 ### Display menu
 
