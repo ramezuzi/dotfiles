@@ -153,20 +153,6 @@ if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ]; then
     --logo-width "$cols" --logo-height "$rows" "$@"
 fi
 
-# Anywhere else render the photo as compact ImageMagick half-block art and let
-# fastfetch print it beside the info (command-raw), so the output ends with the
-# fastfetch info.
-RENDERER="$HOME/.local/bin/fastfetch-img"
-if [ -x "$RENDERER" ]; then
-  shell_quote() {
-    _quoted=$(printf '%s' "$1" | sed "s/'/'\\''/g")
-    printf "'%s'" "$_quoted"
-  }
-  logo_cmd="$(shell_quote "$RENDERER") $cols $rows $(shell_quote "$photo")"
-  exec "$REAL" --logo-type command-raw --logo "$logo_cmd" \
-    --logo-width "$cols" --logo-height "$rows" "$@"
-fi
-
-# Last resort if the renderer helper is not deployed.
-exec "$REAL" --logo-type chafa --logo "$photo" \
+# Anywhere else, show the actual photo via fastfetch's native image logo.
+exec "$REAL" --logo-type auto --logo "$photo" \
   --logo-width "$cols" --logo-height "$rows" "$@"
