@@ -136,8 +136,8 @@ each as a crisp kitty-graphics photo inside kitty or as compact ImageMagick
 half-block art everywhere else (including tmux), sized to the terminal and the
 photo's aspect ratio but capped to 36x14 cells so the info stays beside the
 logo and the output ends with the fastfetch info. The fallback uses
-ImageMagick-resized truecolor/256-color half blocks with no dithering (256
-colors inside tmux). **Fastfetch** in the control center lists those photos
+chafa symbol art with no dithering (256 colors inside tmux, truecolor
+outside tmux when available). **Fastfetch** in the control center lists those photos
 with **Cycle all photos** and **Back**. Choosing a photo pins it immediately to
 `~/.config/fastfetch/photo` and reopens the picker so another photo can be
 selected; **Cycle all photos** removes the pin. No preview window is opened.
