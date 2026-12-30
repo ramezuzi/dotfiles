@@ -3,7 +3,7 @@
 #
 # Each run picks the next file in ~/Pictures/fastfetch (sorted, wrapping
 # around, however many there are) and has fastfetch draw it as a crisp photo
-# with the kitty graphics protocol inside kitty, or as chafa symbol art everywhere else (including tmux). The logo is fitted to the
+# with the kitty graphics protocol inside kitty, or as compact ImageMagick half-block art everywhere else (including tmux). The logo is fitted to the
 # photo's aspect ratio and capped to a small size beside the 44-column info
 # column, so the info stays beside the logo and the output ends with the info.
 #
@@ -22,7 +22,7 @@ MODULE_COLS=44
 PADDING_COLS=2
 # Compact caps: keep the logo small beside the 44-column info column and no
 # taller than the info block, so the output ends with the fastfetch info.
-MAX_COLS=40
+MAX_COLS=46
 MAX_ROWS=15
 DEFAULT_TERM_COLS=145
 DEFAULT_TERM_ROWS=36
@@ -153,24 +153,20 @@ if [ -n "${KITTY_WINDOW_ID:-}" ] && [ -z "${TMUX:-}" ]; then
     --logo-width "$cols" --logo-height "$rows" "$@"
 fi
 
-# Anywhere else render the photo as chafa symbol art and let fastfetch print it
-# beside the info (command-raw), so the output ends with the fastfetch info.
-if command -v chafa >/dev/null 2>&1; then
+# Anywhere else render the photo as compact ImageMagick half-block art and let
+# fastfetch print it beside the info (command-raw), so the output ends with the
+# fastfetch info.
+RENDERER="$HOME/.local/bin/fastfetch-img"
+if [ -x "$RENDERER" ]; then
   shell_quote() {
     _quoted=$(printf '%s' "$1" | sed "s/'/'\\''/g")
     printf "'%s'" "$_quoted"
   }
-  chafa_colors=256
-  if [ -z "${TMUX:-}" ]; then
-    case "${COLORTERM:-}" in
-      *truecolor*|*24bit*) chafa_colors=full ;;
-    esac
-  fi
-  logo_cmd="chafa -f symbols --polite on --probe off --dither none --color-space din99d --colors $chafa_colors --symbols sextant,block,half,vhalf,hhalf,quad,space --font-ratio=13/29 --margin-bottom=0 --margin-right=0 -s ${cols}x${rows} -- $(shell_quote "$photo")"
+  logo_cmd="$(shell_quote "$RENDERER") $cols $rows $(shell_quote "$photo")"
   exec "$REAL" --logo-type command-raw --logo "$logo_cmd" \
     --logo-width "$cols" --logo-height "$rows" "$@"
 fi
 
-# Last resort if chafa is not installed.
+# Last resort if the renderer helper is not deployed.
 exec "$REAL" --logo-type chafa --logo "$photo" \
   --logo-width "$cols" --logo-height "$rows" "$@"
