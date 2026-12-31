@@ -1146,6 +1146,8 @@ tscrolldown(int orig, int n, int copyhist)
 	Line temp;
 
 	LIMIT(n, 0, term.bot-orig+1);
+	/* Sixel images are pixel-positioned; drop them on scroll. */
+	xclearsixels();
 
 	if (copyhist) {
 		term.histi = (term.histi - 1 + HISTSIZE) % HISTSIZE;
@@ -1174,6 +1176,8 @@ tscrollup(int orig, int n, int copyhist)
 	Line temp;
 
 	LIMIT(n, 0, term.bot-orig+1);
+	/* Sixel images are pixel-positioned; drop them on scroll. */
+	xclearsixels();
 
 	if (copyhist) {
 		term.histi = (term.histi + 1) % HISTSIZE;

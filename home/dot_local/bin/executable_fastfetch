@@ -220,10 +220,14 @@ detect_logo_type() {
   case "${TERM:-}" in
     xterm-ghostty|wezterm*) echo kitty; return ;;
     alacritty*) echo chafa; return ;;
-    st|st-*|foot*|contour*|mlterm*|*sixel*|yaft*|Beatrix*|konsole*|*[Kk]onsole*)
+    st|st-*|xterm|xterm-*|foot*|contour*|mlterm*|*sixel*|yaft*|Beatrix*|konsole*|*[Kk]onsole*)
       echo sixel; return ;;
   esac
   if [ -n "${KONSOLE_VERSION:-}" ]; then
+    echo sixel
+    return
+  fi
+  if [ -n "${XTERM_VERSION:-}" ] || [ "${TERM_PROGRAM:-}" = "xterm" ]; then
     echo sixel
     return
   fi
