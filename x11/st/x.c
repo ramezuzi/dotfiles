@@ -1864,6 +1864,93 @@ xstartdraw(void)
 	return IS_SET(MODE_VISIBLE);
 }
 
+struct sixel_store {
+	int px, py, w, h;
+	XImage *img;
+	struct sixel_store *next;
+};
+static struct sixel_store *sixel_store;
+static int sixel_count;
+
+void
+xclearsixels(void)
+{
+	struct sixel_store *it, *next;
+	for (it = sixel_store; it; it = next) {
+		next = it->next;
+		if (it->img)
+			XDestroyImage(it->img);
+		free(it);
+	}
+	sixel_store = NULL;
+	sixel_count = 0;
+}
+
+/* Redraw stored SIXEL images over the cell grid. */
+void
+xdrawsixel_all(void)
+{
+	struct sixel_store *it;
+	for (it = sixel_store; it; it = it->next)
+		XPutImage(xw.dpy, xw.buf, dc.gc, it->img, 0, 0, it->px, it->py,
+		          MIN(it->w, MAX(0, win.w - it->px)),
+		          MIN(it->h, MAX(0, win.h - it->py)));
+}
+
+/* Draw a decoded SIXEL image at the current cursor cell. Returns the
+ * number of text rows the image occupies. */
+int
+xdrawsixel(const char *s, size_t len, int cx, int cy)
+{
+	unsigned char *rgba;
+	int w, h, x, y, rows, px, py;
+	XImage *img;
+	extern int sixel_decode(const char *, size_t, unsigned char **, int *, int *);
+
+	if (!sixel_decode(s, len, &rgba, &w, &h))
+		return 0;
+	img = XCreateImage(xw.dpy, xw.vis, xw.depth, ZPixmap, 0, NULL, w, h, 32, 0);
+	if (!img) {
+		free(rgba);
+		return 0;
+	}
+	img->data = calloc((size_t)img->bytes_per_line, h);
+	if (!img->data) {
+		XDestroyImage(img);
+		free(rgba);
+		return 0;
+	}
+	for (y = 0; y < h; y++) {
+		for (x = 0; x < w; x++) {
+			unsigned char *p = rgba + ((size_t)y * w + x) * 4;
+			if (p[3])
+				XPutPixel(img, x, y, ((unsigned long)p[0] << 16) |
+					((unsigned long)p[1] << 8) | p[2]);
+		}
+	}
+	px = borderpx + cx * win.cw;
+	py = borderpx + cy * win.ch;
+	rows = (h + win.ch - 1) / win.ch;
+	XPutImage(xw.dpy, xw.buf, dc.gc, img, 0, 0, px, py,
+	          MIN(w, win.w > px ? win.w - px : 0),
+	          MIN(h, win.h > py ? win.h - py : 0));
+	{
+		struct sixel_store *st = calloc(1, sizeof(*st));
+		if (st && sixel_count < 32) {
+			st->px = px; st->py = py; st->w = w; st->h = h;
+			st->img = img;
+			st->next = sixel_store;
+			sixel_store = st;
+			sixel_count++;
+		} else {
+			if (st) free(st);
+			XDestroyImage(img);
+		}
+	}
+	free(rgba);
+	return rows;
+}
+
 void
 xdrawline(Line line, int x1, int y1, int x2)
 {

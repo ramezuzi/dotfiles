@@ -13,6 +13,9 @@ Xft.rgba: rgb
 Xft.lcdfilter: lcddefault
 
 XTerm*termName: xterm-256color
+! Advertise VT340 + sixel (Device Attributes 4) so xterm can render the
+! fastfetch photo and tmux passes sixel through; TERM stays xterm-256color.
+XTerm*decTerminalID: vt340
 XTerm*locale: true
 XTerm*utf8: 2
 XTerm*utf8Title: true

@@ -40,3 +40,11 @@ its sha256, applies the patch in a temporary build directory and cleans up.
 To upgrade xterm, bump `VERSION`/`SHA256` and refresh the patch in `build.sh`;
 if upstream fixes the overhang handling, remove the build step and use the
 package binary again.
+
+## SIXEL for the fastfetch photo
+
+The built xterm already has `--enable-sixel-graphics`. `~/.Xresources` sets
+`XTerm*decTerminalID: vt340` (while keeping `XTerm*termName: xterm-256color`)
+so xterm advertises SIXEL in its Device Attributes; the fastfetch wrapper
+then uses sixel both directly and through tmux (tmux lists `sixel` in the
+client's terminal features).

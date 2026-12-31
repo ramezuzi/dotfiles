@@ -25,3 +25,21 @@ Clipboard behavior (also see `~/.Xresources` for xterm):
 - `Ctrl+Shift+C` copies, `Ctrl+Shift+V` pastes `CLIPBOARD`.
 - `Shift+Insert` pastes `PRIMARY`; middle-click does the same.
 - Backspace sends `DEL` (`^?`), and `Ctrl` + `+`/`-`/`0` zooms.
+
+## SIXEL graphics
+
+`st.c`, `x.c` and `sixel.c` add DEC SIXEL support so `fastfetch` shows the
+rotating photo directly (no block-art fallback):
+
+- DCS sequences with a SIXEL payload are decoded into a 24-bit image and
+  drawn at the cursor cell on st's backing pixmap; stored images are
+  re-applied after every cell redraw, so the photo is not erased by the
+  info text drawn beside it.
+- The cursor advances by the image's text rows, matching the cursor-up
+  fastfetch uses to place the information beside the photo.
+- `vtiden` advertises VT340 + SIXEL (`ESC[?62;4c`), so tmux's
+  `client_termfeatures` lists `sixel` and the fastfetch wrapper picks the
+  sixel protocol inside tmux too.
+
+Black-box behavior, small limitation: images stay at their screen position
+and are not scrolled with the text grid.

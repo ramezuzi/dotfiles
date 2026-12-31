@@ -1061,6 +1061,7 @@ tcursor(int mode)
 void
 treset(void)
 {
+	xclearsixels();
 	uint i;
 
 	term.c = (TCursor){{
@@ -1874,6 +1875,7 @@ csihandle(void)
 			break;
 		case 2: /* all */
 			tclearregion(0, 0, term.col-1, term.row-1);
+			xclearsixels();
 			break;
 		default:
 			goto unknown;
@@ -2049,6 +2051,20 @@ strhandle(void)
 		{ defaultcs, "cursor" }
 	};
 
+	if (strescseq.type == 'P') {
+		char *q = memchr(strescseq.buf, 'q', strescseq.len);
+		if (q) {
+			int rows = xdrawsixel(q + 1,
+				strescseq.len - (size_t)(q - strescseq.buf) - 1,
+				term.c.x, term.c.y);
+			if (rows > 0) {
+				while (rows-- > 0)
+					tnewline(1);
+			}
+		}
+		term.esc &= ~(ESC_STR_END|ESC_STR);
+		return;
+	}
 	term.esc &= ~(ESC_STR_END|ESC_STR);
 	strparse();
 	par = (narg = strescseq.narg) ? atoi(strescseq.args[0]) : 0;
@@ -2850,6 +2866,7 @@ draw(void)
 		cx--;
 
 	drawregion(0, 0, term.col, term.row);
+	xdrawsixel_all();
 	if (term.scr == 0)
 		xdrawcursor(cx, term.c.y, term.line[term.c.y][cx],
 				term.ocx, term.ocy, term.line[term.ocy][term.ocx],

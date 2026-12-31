@@ -68,12 +68,56 @@ save_cursor() {
   fi
 }
 
+# Identify the terminal emulator that owns the tmux client by walking the
+# process ancestors of the client's controlling tty. tmux's own
+# client_termtype is empty for some terminals (Alacritty), so this is the
+# fallback that tells an attached Alacritty from a generic xterm.
+tmux_outer_term() {
+  tty=$(tmux display-message -p '#{client_tty}' 2>/dev/null) || return 0
+  case "$tty" in
+    /dev/pts/*|/dev/tty*) ;;
+    pts/*|tty*) tty="/dev/$tty" ;;
+    *) return 0 ;;
+  esac
+  [ -c "$tty" ] || return 0
+  short=${tty#/dev/}
+  for p in $(ps -t "$short" -o pid= 2>/dev/null); do
+    cur=$p
+    for _ in 1 2 3 4 5 6 7 8; do
+      [ -r "/proc/$cur/comm" ] || break
+      comm=$(cat "/proc/$cur/comm" 2>/dev/null)
+      case "$comm" in
+        alacritty|Alacritty) echo alacritty; return 0 ;;
+        st|st-*|stterm) echo st; return 0 ;;
+        xterm|XTerm) echo xterm; return 0 ;;
+        kitty) echo kitty; return 0 ;;
+        wezterm-gui|WezTerm) echo wezterm; return 0 ;;
+        ghostty|Ghostty) echo ghostty; return 0 ;;
+        foot|footclient) echo foot; return 0 ;;
+        contour) echo contour; return 0 ;;
+        konsole) echo konsole; return 0 ;;
+        iTerm2|iTerm) echo iterm; return 0 ;;
+      esac
+      ppid=$(awk '/^PPid:/{print $2}' "/proc/$cur/status" 2>/dev/null)
+      case "$ppid" in ''|0|1) break ;; esac
+      cur=$ppid
+    done
+  done
+  return 0
+}
+
 # Pick the image protocol the current terminal (or the tmux client attached
 # to this pane) actually supports. Outside tmux the terminal's environment is
 # enough; inside tmux the pane's own TERM only says tmux, so ask tmux about
 # the attached client.
 detect_logo_type() {
   if [ -n "${TMUX:-}" ]; then
+    # Environment inherited from the terminal that first started this tmux
+    # server is a useful hint when tmux's own client fields are blank.
+    if [ -n "${ALACRITTY_SOCKET:-}" ] || [ -n "${ALACRITTY_WINDOW_ID:-}" ]; then
+      echo chafa
+      return
+    fi
     info=$(tmux display-message -p '#{client_termtype}|#{client_termfeatures}' 2>/dev/null) || info=
     ctype=${info%%|*}
     cfeat=${info#*|}
@@ -85,6 +129,9 @@ detect_logo_type() {
         return ;;
       *[Ii][Tt]erm*)
         echo iterm
+        return ;;
+      *[Aa]lacritty*)
+        echo chafa
         return ;;
     esac
 
@@ -125,12 +172,34 @@ detect_logo_type() {
         echo sixel
         return ;;
     esac
-    # Unknown tmux client: kitty-direct is passed through tmux without
-    # printing sixel placeholder text when unsupported.
+    # tmux fields can be blank (Alacritty); identify the outer emulator from
+    # the client tty's process tree.
+    outer=$(tmux_outer_term)
+    case "$outer" in
+      alacritty) echo chafa; return ;;
+      st|xterm|foot|contour|konsole|wezterm) echo sixel; return ;;
+      kitty|ghostty) echo kitty-tmux; return ;;
+      iterm) echo iterm; return ;;
+    esac
+    # With no client attached yet (fastfetch started while the session is
+    # detached, e.g. at session creation) tmux drops graphics sequences, so
+    # use text art that stays in the pane and renders when a client attaches.
+    client_tty=$(tmux display-message -p '#{client_tty}' 2>/dev/null) || client_tty=
+    if [ -z "$client_tty" ]; then
+      echo chafa
+      return
+    fi
+    # Unknown attached tmux client: kitty-direct is passed through tmux
+    # without printing sixel placeholder text when unsupported.
     echo kitty-direct
     return
   fi
 
+  if [ -n "${ALACRITTY_SOCKET:-}" ] || [ -n "${ALACRITTY_WINDOW_ID:-}" ] || \
+     [ "${TERM:-}" = "alacritty" ]; then
+    echo chafa
+    return
+  fi
   if [ -n "${KITTY_WINDOW_ID:-}" ] || [ -n "${KITTY_PID:-}" ] || \
      [ "${TERM:-}" = "xterm-kitty" ]; then
     echo kitty
@@ -150,7 +219,8 @@ detect_logo_type() {
   fi
   case "${TERM:-}" in
     xterm-ghostty|wezterm*) echo kitty; return ;;
-    foot*|contour*|mlterm*|*sixel*|yaft*|Beatrix*|konsole*|*[Kk]onsole*)
+    alacritty*) echo chafa; return ;;
+    st|st-*|foot*|contour*|mlterm*|*sixel*|yaft*|Beatrix*|konsole*|*[Kk]onsole*)
       echo sixel; return ;;
   esac
   if [ -n "${KONSOLE_VERSION:-}" ]; then
