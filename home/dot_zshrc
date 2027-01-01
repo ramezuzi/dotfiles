@@ -49,6 +49,19 @@ fi
 # ====================== Extra Completions ======================
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
+# ====================== fzf-tab ======================
+# Floating fzf completion popup, kept as the fallback for a second Tab
+# (hachikuji below handles the automatic as-you-type popup). Must load
+# AFTER compinit (Oh My Zsh above) and BEFORE zsh-autosuggestions, and be
+# the last thing to bind Tab. pacman/AUR: `fzf-tab`; fallback: the git clone.
+for _ft in \
+  /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh \
+  "$HOME/.local/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh"
+do
+  [ -f "$_ft" ] && source "$_ft" && break
+done
+unset _ft
+
 # ====================== System zsh plugins ======================
 # autosuggestions must load before syntax-highlighting
 for _p in \
@@ -57,6 +70,19 @@ for _p in \
 do
   [ -f "$_p" ] && source "$_p" && break
 done
+
+# ====================== hachikuji ======================
+# IDE-style completion popup that opens as you type in a bordered panel with
+# descriptions (drawn by ZLE). Arrows/Ctrl-N/Ctrl-P select, Tab inserts, Esc
+# closes, Enter runs. Loads AFTER zsh-autosuggestions and BEFORE
+# zsh-syntax-highlighting (which must load last). install.sh builds the helper
+# in ~/.local/bin and puts the spec index + plugin in ~/.local/share/hachikuji;
+# hachikuji-nvim.zsh below recolors the popup with Neovim's Rose Pine Pmenu.
+if [ -f "$HOME/.local/share/hachikuji/hachikuji.zsh" ] && [ -x "$HOME/.local/bin/hachikuji" ]; then
+  HACHIKUJI_BIN="$HOME/.local/bin/hachikuji" source "$HOME/.local/share/hachikuji/hachikuji.zsh"
+  [ -f "$HOME/.config/zsh/hachikuji-nvim.zsh" ] && source "$HOME/.config/zsh/hachikuji-nvim.zsh"
+fi
+
 for _p in \
   /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
   /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
@@ -104,6 +130,12 @@ command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
 # fzf
 command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"
+# `fzf --zsh` binds its own completion-dwim widget to Tab; fzf-tab (loaded above)
+# is the zsh-integrated popup we want, so hand Tab back to it in every keymap.
+if (( ${+functions[fzf-tab-complete]} )); then
+  bindkey -M emacs '^I' fzf-tab-complete
+  bindkey -M viins '^I' fzf-tab-complete
+fi
 
 # fzf git bindings
 [ -f "$HOME/scripts/fzf-git.sh" ] && source "$HOME/scripts/fzf-git.sh"
@@ -126,6 +158,25 @@ if command -v carapace >/dev/null 2>&1; then
     zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
     source <(carapace _carapace zsh)
 fi
+
+# ====================== fzf-tab completion popup ======================
+# fzf-tab (loaded above, after compinit) draws completion in a floating fzf
+# popup. Colors are copied from Neovim's Rose Pine popup menu (the colors as
+# quantized to xterm-256 in ~/.config/nvim):
+#   Pmenu      bg #262626  fg #8787af
+#   PmenuSel   bg #303030  fg #d7d7ff
+#   FloatBorder / PmenuThumb #5f5f87
+#   match highlight = love #eb6f92
+# Files are tinted with the shell's LS_COLORS. In the popup: ctrl-j/ctrl-k
+# (or the arrows) move, Enter/Tab accept, Ctrl-Space picks several, F1/F2
+# switch groups, / completes deeper.
+zstyle ':completion:*:*:*:*:*' menu no                    # fzf owns the menu, not zsh's inline one
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"   # colorize files in the list
+zstyle ':completion:*:descriptions' format '[%d]'         # group headers (no %F escapes; fzf ignores them)
+zstyle ':fzf-tab:*' fzf-flags \
+  --height=~40% --border=rounded --layout=reverse \
+  --info=inline-right --no-separator '--gutter= ' '--pointer= ' \
+  '--color=bg:#262626,bg+:#303030,fg:#8787af,fg+:#d7d7ff,hl:#eb6f92,hl+:#eb6f92,border:#5f5f87,pointer:#eb6f92,marker:#9ccfd8,spinner:#9ccfd8,info:#8787af,query:#d7d7ff,prompt:#c4a7e7,header:#f6c177,scrollbar:#5f5f87'
 
 # ============= Sesh Tmux conf ==============
 if command -v sesh >/dev/null 2>&1; then
@@ -205,6 +256,9 @@ alias lg="lazygit"
 
 # superfile
 alias spf="superfile"
+
+# lazyfile
+alias lf="lazyfile"
 
 # mpd start alias
 alias mpds="mpd ~/.config/mpd/mpd.conf"

@@ -79,7 +79,7 @@ PACMAN_PKGS=(
 # AUR packages used by the configs (plus paru itself, bootstrapped below).
 AUR_PKGS=(
   sesh-bin workmux-bin herdr-bin zsh-vi-mode
-  bun-bin wtp-bin carapace-bin
+  bun-bin wtp-bin carapace-bin fzf-tab
   lazyfile-git
 )
 
@@ -164,6 +164,50 @@ if [ ! -d /usr/share/zsh/plugins/zsh-vi-mode ] \
     "$HOME/.local/share/zsh/plugins/zsh-vi-mode"
 fi
 
+log "Installing fzf-tab fallback (if the AUR package is missing)"
+if [ ! -f /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh ] \
+   && [ ! -f "$HOME/.local/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh" ]; then
+  git clone --depth=1 https://github.com/Aloxaf/fzf-tab.git \
+    "$HOME/.local/share/zsh/plugins/fzf-tab"
+fi
+
+# hachikuji ships no x86_64 Linux release, so the helper is built from source
+# with cargo; the platform-independent spec index and zsh plugin come from the
+# pinned release archive. Its popup colors are overridden in ~/.config/zsh.
+log "Installing hachikuji (IDE-style zsh completion popup)"
+HK_VERSION=1.1.2
+if [ ! -x "$HOME/.local/bin/hachikuji" ] \
+   || [ ! -f "$HOME/.local/share/hachikuji/hachikuji.zsh" ] \
+   || [ ! -f "$HOME/.local/share/hachikuji/specs.idx" ]; then
+  hk_tmp="$(mktemp -d)"
+  if [ ! -f "$HOME/.local/share/hachikuji/hachikuji.zsh" ] \
+     || [ ! -f "$HOME/.local/share/hachikuji/specs.idx" ]; then
+    if curl -fsSL "https://github.com/glpecile/hachikuji/releases/download/v$HK_VERSION/hachikuji-$HK_VERSION-aarch64-unknown-linux-gnu.tar.gz" \
+      | tar --warning=no-unknown-keyword -xzf - -C "$hk_tmp" 2>/dev/null; then
+      install -d "$HOME/.local/share/hachikuji"
+      install -m 644 "$hk_tmp"/hachikuji-*/share/hachikuji/{specs.idx,hachikuji.zsh,FIG-LICENSE} \
+        "$HOME/.local/share/hachikuji/"
+    else
+      warn "Could not download hachikuji release files"
+    fi
+  fi
+  if [ ! -x "$HOME/.local/bin/hachikuji" ]; then
+    if command -v cargo >/dev/null 2>&1; then
+      log "Building hachikuji $HK_VERSION from source"
+      if git clone --depth 1 --branch "v$HK_VERSION" \
+          https://github.com/glpecile/hachikuji.git "$hk_tmp/src" >/dev/null 2>&1 \
+        && (cd "$hk_tmp/src" && cargo build --release --locked); then
+        install -Dm755 "$hk_tmp/src/target/release/hachikuji" "$HOME/.local/bin/hachikuji"
+      else
+        warn "Could not build hachikuji; install rust/cargo, then rerun ./install.sh"
+      fi
+    else
+      warn "cargo is missing; cannot build hachikuji (zsh skips the popup without it)"
+    fi
+  fi
+  rm -rf "$hk_tmp"
+fi
+
 log "Refreshing font cache"
 fc-cache -f >/dev/null 2>&1 || true
 
@@ -195,7 +239,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/ghostty" "$HOME/.config/kitty" "$HOME/.config/superfile"
     "$HOME/.config/mpd" "$HOME/.config/rmpc" "$HOME/.config/zed"
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
-    "$HOME/.config/zsh"
+    "$HOME/.config/zsh" "$HOME/.config/hachikuji"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
     "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
     "$HOME/.Xresources" "$HOME/.xinitrc"

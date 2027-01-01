@@ -1,0 +1,11 @@
+# hachikuji: IDE-style completion popup drawn by ZLE.
+# Opens automatically while typing; arrows/Ctrl-N/Ctrl-P select, Tab inserts
+# (inserting also opens the popup for the next word), Esc closes, Enter runs.
+# Colors are overridden in ~/.config/zsh/hachikuji-nvim.zsh to match Neovim.
+max_rows = 12
+border = "rounded"
+nerd_font = true
+descriptions = true
+selected = "reverse"
+open = "auto"
+fuzzy = true
