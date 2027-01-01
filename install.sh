@@ -173,31 +173,39 @@ fi
 
 # hachikuji ships no x86_64 Linux release, so the helper is built from source
 # with cargo; the platform-independent spec index and zsh plugin come from the
-# pinned release archive. Its popup colors are overridden in ~/.config/zsh.
+# pinned release archive. The source is patched (hachikuji/v1.1.2-icons.patch)
+# to give every command, file, folder and generator its own Nerd Font icon.
+# Its popup colors are overridden in ~/.config/zsh.
 log "Installing hachikuji (IDE-style zsh completion popup)"
 HK_VERSION=1.1.2
+HK_DIR="$HOME/.local/share/hachikuji"
+HK_ICONS_MARK="$HK_DIR/icons-patch-v1"
 if [ ! -x "$HOME/.local/bin/hachikuji" ] \
-   || [ ! -f "$HOME/.local/share/hachikuji/hachikuji.zsh" ] \
-   || [ ! -f "$HOME/.local/share/hachikuji/specs.idx" ]; then
+   || [ ! -f "$HK_ICONS_MARK" ] \
+   || [ ! -f "$HK_DIR/hachikuji.zsh" ] \
+   || [ ! -f "$HK_DIR/specs.idx" ]; then
   hk_tmp="$(mktemp -d)"
-  if [ ! -f "$HOME/.local/share/hachikuji/hachikuji.zsh" ] \
-     || [ ! -f "$HOME/.local/share/hachikuji/specs.idx" ]; then
+  if [ ! -f "$HK_DIR/hachikuji.zsh" ] \
+     || [ ! -f "$HK_DIR/specs.idx" ]; then
     if curl -fsSL "https://github.com/glpecile/hachikuji/releases/download/v$HK_VERSION/hachikuji-$HK_VERSION-aarch64-unknown-linux-gnu.tar.gz" \
       | tar --warning=no-unknown-keyword -xzf - -C "$hk_tmp" 2>/dev/null; then
-      install -d "$HOME/.local/share/hachikuji"
+      install -d "$HK_DIR"
       install -m 644 "$hk_tmp"/hachikuji-*/share/hachikuji/{specs.idx,hachikuji.zsh,FIG-LICENSE} \
-        "$HOME/.local/share/hachikuji/"
+        "$HK_DIR/"
     else
       warn "Could not download hachikuji release files"
     fi
   fi
-  if [ ! -x "$HOME/.local/bin/hachikuji" ]; then
+  if [ ! -x "$HOME/.local/bin/hachikuji" ] || [ ! -f "$HK_ICONS_MARK" ]; then
     if command -v cargo >/dev/null 2>&1; then
-      log "Building hachikuji $HK_VERSION from source"
+      log "Building hachikuji $HK_VERSION from source (with Nerd Font icons)"
       if git clone --depth 1 --branch "v$HK_VERSION" \
           https://github.com/glpecile/hachikuji.git "$hk_tmp/src" >/dev/null 2>&1 \
+        && git -C "$hk_tmp/src" apply --whitespace=nowarn "$REPO_DIR/hachikuji/v$HK_VERSION-icons.patch" \
         && (cd "$hk_tmp/src" && cargo build --release --locked); then
         install -Dm755 "$hk_tmp/src/target/release/hachikuji" "$HOME/.local/bin/hachikuji"
+        mkdir -p "$HK_DIR"
+        touch "$HK_ICONS_MARK"
       else
         warn "Could not build hachikuji; install rust/cargo, then rerun ./install.sh"
       fi

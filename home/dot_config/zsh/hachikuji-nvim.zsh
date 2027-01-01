@@ -9,8 +9,8 @@
 #   PmenuSel    bg #303030  fg #d7d7ff   (selected row)
 #   FloatBorder fg #5f5f87               (frame)
 #
-# Icons keep Rose Pine accents: foam #9ccfd8, iris #c4a7e7, gold #f6c177,
-# rose #ebbcba.
+# Icons keep Rose Pine accents: love #eb6f92, foam #9ccfd8, iris #c4a7e7,
+# gold #f6c177, rose #ebbcba (helper palette indices 1/2/4/5/6).
 #
 # The bottom border also gets the reference popup's footer: current/total and
 # the completion round-trip time, e.g. `╰─ 1/29: 3.9ms ─────╯`.
@@ -63,6 +63,7 @@ _hk_draw() {
         fg=default,bg=*)       s[3]='fg=#d7d7ff,bg=#303030' ;;
         'fg=8')                s[3]='fg=#5f5f87,bg=#262626' ;;
         'fg=default')          s[3]='fg=#8787af,bg=#262626' ;;
+        'fg=1')                s[3]='fg=#eb6f92,bg=#262626' ;;
         'fg=2')                s[3]='fg=#9ccfd8,bg=#262626' ;;
         'fg=4')                s[3]='fg=#c4a7e7,bg=#262626' ;;
         'fg=5')                s[3]='fg=#f6c177,bg=#262626' ;;
