@@ -77,6 +77,7 @@ A quick overview of what each `Space` prefix is for.
 | `<leader>v` | Code actions / help pages |
 | `<leader>w` | Worktrees / sessions |
 | `<leader>x` | Trouble diagnostics / lists / todos |
+| `<leader>z` | Zathura PDF reader / TeX compile / SyncTeX forward search |
 
 ---
 
@@ -933,6 +934,9 @@ keys are listed in section 2.
 | `:checkhealth` | Run Neovim health checks |
 | `:RenderMarkdown` | Toggle render-markdown |
 | `:ColorizerToggle` | Toggle color highlighting |
+| `:ZathuraOpen [file]` | Open a PDF (or the current TeX file's sibling PDF) in Zathura |
+| `:ZathuraCompile` | Compile the current TeX file with SyncTeX (`tectonic --synctex`) |
+| `:ZathuraForward` | Forward search from the current TeX line to Zathura |
 | `:restart` | Restart Neovim and restore the session (0.13) |
 | `:restart!` | Restart without restoring the session (old behavior) |
 | `:packupdate` / `:packdel` | Neovim 0.13 built-in plugin update/remove (lowercase; the uppercase `:Pack*` commands above are config wrappers) |
@@ -1056,6 +1060,33 @@ plugin is not loaded, or the feature was replaced.
 | `<Tab>` | Snippet jump / picker selection |
 | `<CR>` | Confirm / autopairs / picker open |
 | `<Esc>` | Picker close / mode change |
+
+---
+
+## 23. PDF reading and SyncTeX (Zathura)
+
+Zathura uses `~/.config/zathura/zathurarc` (Rose Pine theme, dark recolored
+pages, love/gold search highlights, Vim-style visual selection, clipboard
+copy) and is the default PDF handler.
+
+| Key / action | Mode | Action |
+| --- | --- | --- |
+| `<leader>zo` | n | Open the PDF under the cursor / beside the current TeX file in Zathura; falls back to a picker of PDFs under the cwd. Works from Oil too. |
+| `<leader>zf` | n | SyncTeX forward search: save the TeX buffer, compile with `tectonic --synctex` if the PDF/synctex data is missing or stale, then jump Zathura to the current line/column. |
+| `<leader>zc` | n | Compile the current TeX file with SyncTeX data only. |
+| `Ctrl+Click` in Zathura | Zathura | Inverse SyncTeX: run `zathura-nvim-edit` to open the source file at the clicked position in the running Neovim instance. |
+| `/` or `?` | Zathura | Search forward / backward (incremental); `n` / `N` jump between matches. |
+| `x` | Zathura | Clear search highlights (`nohlsearch`). |
+| `v` / `V` | Zathura | Vim-style visual text selection; `y` copies to clipboard. |
+| `Shift+drag` | Zathura | Freehand highlighter region (highlight colour). |
+| `s` / `a` | Zathura | Fit width / best fit. |
+| `j`/`k`/`h`/`l`, `Ctrl-d`/`Ctrl-u`, `Ctrl-f`/`Ctrl-b`, `Space` | Zathura | Vim-style scrolling; `J`/`K` previous/next page. |
+| `Tab` | Zathura | Toggle document index. |
+
+Commands: `:ZathuraOpen [file]`, `:ZathuraCompile`, `:ZathuraForward`.
+The inverse-search helper is `~/.local/bin/zathura-nvim-edit`; it finds the
+running Neovim server automatically (preferring one that already has the
+source file open). Zathura's `--find=TEXT` can also be used from the shell.
 
 ---
 

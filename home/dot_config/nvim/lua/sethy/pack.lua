@@ -121,6 +121,7 @@ require("sethy.plugins.snacks")
 require("sethy.plugins.oil")
 require("sethy.plugins.fff")
 require("sethy.plugins.telescope")
+require("sethy.plugins.zathura")
 
 -- Editing Helpers
 -- require("sethy.plugins.harpoon")

@@ -31,6 +31,7 @@ run it with `sudo`). It:
   setup for DWM and a dmenu-only, no-bar setup for sxwm
 - bootstraps `paru` from `paru-bin` if no AUR helper exists (no `yay` needed)
 - installs the AUR packages the configs use
+- configures Zathura as the default PDF reader
 - points chezmoi at this checkout and applies every dotfile
 - installs Oh My Zsh, tpm and tmux plugins, Neovim plugins/LSP servers, Mermaid
   support, and the tldr cache
@@ -120,7 +121,8 @@ outside the source tree, so chezmoi ignores them.
 | Source | Target | Arch package(s) | Notes |
 | --- | --- | --- | --- |
 | `home/dot_zshrc`, `home/dot_zprofile`, `home/dot_config/zsh` | `~/.zshrc`, `~/.zprofile`, `~/.config/zsh` | `zsh`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-vi-mode` (AUR), `carapace-bin` (AUR), `fnm`, `starship`, `zoxide`, `atuin`, `fzf`, `eza` | Homebrew paths removed; Carapace completions enabled; block cursor in all vi modes; eza aliases include icons, octal permissions, and Git status. |
-| `home/dot_config/nvim` | `~/.config/nvim` | `neovim`, `ripgrep`, `fd`, `nodejs`, `python`, `go`, `rust`, `tree-sitter`, `unzip`, `tectonic` | Native `vim.pack` (Neovim 0.13); automatic Mason LSPs for common languages; built-in multicursor enabled, Oil/devicons, Flash, SnipRun, Neoscroll, and quiet one-time LSP-ready notifications. `:LspGuide` explains the setup. `tectonic` renders LaTeX math in markdown. |
+| `home/dot_config/nvim` | `~/.config/nvim` | `neovim`, `ripgrep`, `fd`, `nodejs`, `python`, `go`, `rust`, `tree-sitter`, `unzip`, `tectonic`, `zathura`, `zathura-pdf-poppler` | Native `vim.pack` (Neovim 0.13); automatic Mason LSPs for common languages; built-in multicursor enabled, Oil/devicons, Flash, SnipRun, Neoscroll, and quiet one-time LSP-ready notifications. `:LspGuide` explains the setup. `tectonic` renders LaTeX math in markdown and compiles TeX for Zathura (`<leader>zc`), `<leader>zf` SyncTeX forward search, `<leader>zo` opens PDFs in Zathura. |
+| `home/dot_config/zathura`, `home/dot_local/bin/executable_zathura-nvim-edit` | `~/.config/zathura`, `~/.local/bin/zathura-nvim-edit` | `zathura`, `zathura-pdf-poppler`, `libsynctex`, `poppler` | Rose Pine PDF reader (recolored dark pages, love/gold search highlights, vim-style visual mode and clipboard); Ctrl+Click in a synced PDF jumps back to the matching line in the running Neovim via the inverse-SyncTeX helper. `install.sh` sets Zathura as the default PDF handler. |
 | `home/dot_config/tmux` | `~/.config/tmux` | `tmux`, `fzf`, `gum`, `sesh-bin` (AUR), `yazi`, `lazygit`, `rmpc` | tpm plugins moved to `~/.local/share/tmux/plugins` so they do not pollute the repo. |
 | `home/dot_config/starship` | `~/.config/starship` | `starship` | Unchanged. |
 | `home/dot_config/fastfetch` | `~/.config/fastfetch` | `fastfetch`, `chafa`, `imagemagick`, `python` | Rotating real-photo logo. Module formats are compacted to 44 columns so the photo sits beside the info; the wrapper fits the photo to the terminal and image aspect ratio. |
@@ -222,6 +224,13 @@ keymap and differences are in `~/.config/sxwm/README.md`.
 - Mermaid diagrams use `mmdc` (`@mermaid-js/mermaid-cli`), installed with
   `npm install -g --prefix ~/.local @mermaid-js/mermaid-cli`.
 - The installer refreshes the `tldr` cache and installs tmux plugins automatically.
+- Zathura PDFs match the Rose Pine palette and integrate with Neovim:
+  `<leader>zo` opens a PDF (or the current TeX file's PDF), `<leader>zc`
+  compiles TeX with SyncTeX via `tectonic`, `<leader>zf` forward-searches to
+  Zathura, and Ctrl+Click in Zathura jumps back to the source line through
+  `zathura-nvim-edit`. SyncTeX is built into the Arch `zathura` package
+  (`libsynctex`); Ctrl+Click uses the `synctex-editor-command` in
+  `~/.config/zathura/zathurarc`.
 - Neovim extras: Flash (`s`/`S`), SnipRun (`<leader>sr` selection,
   `<leader>sf` whole file), Neoscroll smooth scrolling (disabled inside
   Neovide), and `:LspGuide` for the simplified LSP guide.

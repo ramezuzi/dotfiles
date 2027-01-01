@@ -1,0 +1,105 @@
+# Zathura PDF reader -- Rose Pine theme matching the terminal, tmux and Neovim.
+# The colours are the same muted Rose Pine palette used in Neovim's
+# quantized highlights: #262626 panel, #303030 overlay, #d7d7ff text,
+# #8787af muted text, #5f5f87 border, love #eb6f92, gold #f6c177,
+# iris #c4a7e7, foam #9ccfd8 and rose #ebbcba.
+
+# ---------------------------------------------------------------- rendering --
+# Recolor PDF pages to a dark Rose Pine surface while keeping a readable,
+# high-contrast foreground. recolor-keephue keeps diagrams/links tinted rather
+# than flattened to grey.
+set recolor true
+set recolor-keephue true
+set recolor-lightcolor "#262626"
+set recolor-darkcolor "#d7d7ff"
+set default-bg "#262626"
+set default-fg "#d7d7ff"
+set render-loading-bg "#262626"
+set render-loading-fg "#8787af"
+
+# Reading layout: fit width for legible text, continuous scrolling with a
+# small gap between pages and a little context preserved on full-page jumps.
+set adjust-open width
+set pages-per-row 1
+set page-v-padding 10
+set page-h-padding 10
+set scroll-step 80
+set scroll-page-aware true
+set scroll-full-overlap 0.05
+set scroll-wrap false
+set vertical-center false
+set zoom-step 10
+
+# --------------------------------------------------------------- UI / bars --
+set font "Iosevka Nerd Font 10"
+set window-width 900
+set window-height 1000
+set window-title-basename true
+set window-title-page true
+set statusbar-home-tilde true
+set statusbar-page-percent true
+set statusbar-h-padding 10
+set statusbar-v-padding 4
+set guioptions "s"
+
+# Surfaces (Neovim Pmenu / PmenuSel / FloatBorder).
+set statusbar-bg "#303030"
+set statusbar-fg "#d7d7ff"
+set inputbar-bg "#303030"
+set inputbar-fg "#d7d7ff"
+set completion-bg "#262626"
+set completion-fg "#8787af"
+set completion-group-bg "#262626"
+set completion-group-fg "#c4a7e7"
+set completion-highlight-bg "#303030"
+set completion-highlight-fg "#d7d7ff"
+set index-bg "#262626"
+set index-fg "#d7d7ff"
+set index-active-bg "#303030"
+set index-active-fg "#d7d7ff"
+set notification-bg "#303030"
+set notification-fg "#d7d7ff"
+set notification-warning-bg "#f6c177"
+set notification-warning-fg "#262626"
+set notification-error-bg "#eb6f92"
+set notification-error-fg "#262626"
+set signature-success-color "rgba(156,207,216,0.9)"
+set signature-warning-color "rgba(246,193,119,0.9)"
+set signature-error-color "rgba(235,111,146,0.9)"
+
+# -------------------------------------------------------- search / highlight --
+# All matches are translucent love, the current match is gold. Text stays
+# readable under the overlay; dark foreground labels sit on gold/rose boxes.
+set highlight-color "rgba(235,111,146,0.35)"
+set highlight-active-color "rgba(246,193,119,0.55)"
+set highlight-fg "#262626"
+set visual-caret-color "#f6c177"
+set visual-flash-duration 250
+set selection-clipboard clipboard
+set selection-keep-highlight true
+set selection-notification false
+set incremental-search true
+set search-hadjust true
+set abort-clear-search false
+set highlighter-modifier shift
+
+# Vim-like extras: x clears the current search highlight (like Neovim <C-c>).
+map x nohlsearch
+
+# --------------------------------------------------------------- behaviour --
+set show-recent 5
+set open-first-page false
+set filemonitor glib
+set database sqlite
+set dbus-service true
+set link-preview true
+set open-link-confirm true
+
+# --------------------------------------------------------------- SyncTeX ---
+# Ctrl+Click in Zathura jumps to the source line in the running Neovim.
+# zathura-nvim-edit is installed in ~/.local/bin and finds the right Neovim
+# server socket automatically. /bin/sh expands $HOME so this works even when
+# Zathura is launched from a desktop session with a minimal PATH.
+set synctex true
+set synctex-edit-modifier ctrl
+set synctex-editor-command "/bin/sh -c '$HOME/.local/bin/zathura-nvim-edit \"$1\" \"$2\" \"$3\"' sh %{input} %{line} %{column}"

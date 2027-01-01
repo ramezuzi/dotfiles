@@ -60,6 +60,7 @@ PACMAN_PKGS=(
   libpulse gst-plugin-pipewire
   # media, documents, archives
   chafa imagemagick ffmpeg poppler 7zip tectonic tree-sitter-cli
+  zathura zathura-pdf-poppler libsynctex
   # language runtimes and build tools for LSPs, Treesitter and AUR builds
   base-devel go rust nodejs npm python python-pip deno
   # fonts and icons (Ghostty, Kitty, terminals, Neovim)
@@ -247,12 +248,13 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/ghostty" "$HOME/.config/kitty" "$HOME/.config/superfile"
     "$HOME/.config/mpd" "$HOME/.config/rmpc" "$HOME/.config/zed"
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
-    "$HOME/.config/zsh" "$HOME/.config/hachikuji"
+    "$HOME/.config/zsh" "$HOME/.config/hachikuji" "$HOME/.config/zathura"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
     "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
     "$HOME/.Xresources" "$HOME/.xinitrc"
     "$HOME/.config/systemd/user/mpd.service"
     "$HOME/scripts" "$HOME/.local/bin/fastfetch"
+    "$HOME/.local/bin/zathura-nvim-edit"
   )
 
   log "Removing old GNU Stow symlinks owned by this repo"
@@ -304,6 +306,14 @@ EOF
   printf '    %s files applied from %s/home\n' \
     "$(chezmoi --source "$REPO_DIR" managed --include=files | wc -l)" \
     "$REPO_DIR"
+
+  if command -v xdg-mime >/dev/null 2>&1 \
+     && { [ -f /usr/share/applications/org.pwmt.zathura-pdf-poppler.desktop ] \
+          || [ -f "$HOME/.local/share/applications/org.pwmt.zathura-pdf-poppler.desktop" ]; }; then
+    log "Setting Zathura as the default PDF reader"
+    xdg-mime default org.pwmt.zathura-pdf-poppler.desktop application/pdf \
+      || warn "Could not set Zathura as the default PDF handler"
+  fi
 fi
 
 # ---------------------------------------------------------- X11 sessions ----

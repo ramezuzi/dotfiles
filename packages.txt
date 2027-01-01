@@ -26,6 +26,18 @@ libpulse gst-plugin-pipewire
 
 ### Media, documents, archives
 chafa imagemagick ffmpeg poppler 7zip tectonic tree-sitter-cli
+zathura zathura-pdf-poppler libsynctex
+
+`zathura` is the PDF reader, using the Poppler backend plugin
+`zathura-pdf-poppler`; `libsynctex` (pulled in by `zathura`) provides SyncTeX.
+`~/.config/zathura/zathurarc` styles it in the same Rose Pine palette as the
+terminal and Neovim (dark recolored pages, translucent love/gold search
+highlights, vim-style scrolling/visual selection and clipboard copy).
+Neovim integration lives in `lua/sethy/plugins/zathura.lua` and the
+`~/.local/bin/zathura-nvim-edit` helper: `<leader>zo` opens a PDF,
+`<leader>zc` compiles the current TeX file with `tectonic --synctex`, and
+`<leader>zf` jumps to the matching place in Zathura; Ctrl+Click in Zathura
+jumps back to the source line in the running Neovim instance.
 
 ### Language runtimes and build tools (LSPs, Treesitter, AUR builds)
 base-devel go rust nodejs npm python python-pip deno
