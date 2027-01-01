@@ -821,6 +821,7 @@ cresize(int width, int height)
 void
 xresize(int col, int row)
 {
+	xclearsixels();
 	win.tw = col * win.cw;
 	win.th = row * win.ch;
 
@@ -1884,6 +1885,34 @@ xclearsixels(void)
 	}
 	sixel_store = NULL;
 	sixel_count = 0;
+}
+
+/* Drop stored SIXEL images that overlap the given cell rectangle. */
+void
+xsixel_erase(int x1, int y1, int x2, int y2)
+{
+	struct sixel_store **pp = &sixel_store;
+	int px1, py1, px2, py2;
+
+	if (!sixel_store)
+		return;
+	px1 = borderpx + x1 * win.cw;
+	py1 = borderpx + y1 * win.ch;
+	px2 = borderpx + (x2 + 1) * win.cw;
+	py2 = borderpx + (y2 + 1) * win.ch;
+	while (*pp) {
+		struct sixel_store *it = *pp;
+		if (it->px < px2 && it->px + it->w > px1 &&
+		    it->py < py2 && it->py + it->h > py1) {
+			*pp = it->next;
+			if (it->img)
+				XDestroyImage(it->img);
+			free(it);
+			sixel_count--;
+		} else {
+			pp = &it->next;
+		}
+	}
 }
 
 /* Redraw stored SIXEL images over the cell grid. */

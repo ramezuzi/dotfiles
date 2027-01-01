@@ -137,7 +137,8 @@ graphics in kitty, WezTerm and Ghostty, iTerm2 inline images in iTerm2, sixel
 in sixel-capable terminals, and tmux passthrough inside tmux (with a PTY
 bridge for kitty graphics so it works without clearing the screen). Alacritty has no image protocol, so there the wrapper falls back to
 fastfetch's truecolor sextant chafa rendering of the same photo; st and
-xterm (VT340 SIXEL enabled in `~/.Xresources`) show it natively. The photo
+xterm show it natively (the patched xterm defaults to VT340 SIXEL with 1024
+colour registers, and `~/.Xresources` sets the same values explicitly). The photo
 is fitted to the terminal cell aspect ratio and the fastfetch information
 height, so the info stays beside the photo and the output ends with the info,
 never with the logo below it. **Fastfetch** in the control center lists those

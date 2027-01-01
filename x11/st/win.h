@@ -30,6 +30,7 @@ void xdrawline(Line, int, int, int);
 int xdrawsixel(const char *, size_t, int, int);
 void xdrawsixel_all(void);
 void xclearsixels(void);
+void xsixel_erase(int, int, int, int);
 void xfinishdraw(void);
 void xloadcols(void);
 int xsetcolorname(int, const char *);

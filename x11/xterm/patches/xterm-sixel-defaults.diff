@@ -1,0 +1,23 @@
+--- a/charproc.c
++++ b/charproc.c
+@@ -738,7 +738,8 @@
+ #endif
+ 
+ #if OPT_GRAPHICS
+-    Sres(XtNdecGraphicsID, XtCDecGraphicsID, screen.graph_termid, DFT_DECID),
++    /* Local: default to VT340 graphics so SIXEL works without X resources. */
++    Sres(XtNdecGraphicsID, XtCDecGraphicsID, screen.graph_termid, "vt340"),
+     Sres(XtNmaxGraphicSize, XtCMaxGraphicSize, screen.graphics_max_size,
+ 	 "1000x1000"),
+ #endif
+@@ -758,8 +759,9 @@
+ #endif
+ 
+ #if OPT_GRAPHICS
++    /* Local: fastfetch SIXEL needs 256 colors; 16 registers corrupt them. */
+     Ires(XtNnumColorRegisters, XtCNumColorRegisters,
+-	 screen.numcolorregisters, 0),
++	 screen.numcolorregisters, 1024),
+     Bres(XtNprivateColorRegisters, XtCPrivateColorRegisters,
+ 	 screen.privatecolorregisters, True),
+     Bres(XtNincrementalGraphics, XtCIncrementalGraphics,

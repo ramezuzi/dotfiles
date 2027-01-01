@@ -13,9 +13,15 @@ Xft.rgba: rgb
 Xft.lcdfilter: lcddefault
 
 XTerm*termName: xterm-256color
-! Advertise VT340 + sixel (Device Attributes 4) so xterm can render the
-! fastfetch photo and tmux passes sixel through; TERM stays xterm-256color.
-XTerm*decTerminalID: vt340
+! Advertise VT420 + SIXEL graphics (Device Attributes 4) so xterm can render
+! the fastfetch photo and tmux passes sixel through; TERM stays
+! xterm-256color. The rebuilt binary also carries these defaults, so sessions
+! that never reloaded xrdb still get SIXEL.
+XTerm*decTerminalID: vt420
+XTerm*decGraphicsID: vt340
+! SIXEL images use up to 256 colour registers; the VT340 default of 16
+! corrupts fastfetch's palette (pink/posterized photo).
+XTerm*numColorRegisters: 1024
 XTerm*locale: true
 XTerm*utf8: 2
 XTerm*utf8Title: true

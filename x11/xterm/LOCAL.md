@@ -43,8 +43,19 @@ package binary again.
 
 ## SIXEL for the fastfetch photo
 
-The built xterm already has `--enable-sixel-graphics`. `~/.Xresources` sets
-`XTerm*decTerminalID: vt340` (while keeping `XTerm*termName: xterm-256color`)
-so xterm advertises SIXEL in its Device Attributes; the fastfetch wrapper
-then uses sixel both directly and through tmux (tmux lists `sixel` in the
-client's terminal features).
+The built xterm has `--enable-sixel-graphics` and
+`patches/xterm-sixel-defaults.diff`, which changes two built-in defaults in
+`charproc.c`:
+
+- `decGraphicsID` defaults to `vt340` instead of the VT420 terminal id, so
+  xterm advertises SIXEL (DA1 parameter 4) even if `~/.Xresources` was never
+  loaded (for example in a session that started before the resource was
+  added). `XTerm*decTerminalID: vt420` stays in `~/.Xresources`.
+- `numColorRegisters` defaults to `1024` instead of `0` (which resolves to
+  the VT340's 16 registers). fastfetch's SIXEL uses 256 colours, so the old
+  default corrupted the palette into a pink/posterized photo.
+
+`~/.Xresources` also sets `XTerm*decGraphicsID: vt340` and
+`XTerm*numColorRegisters: 1024` explicitly. The fastfetch wrapper then uses
+sixel both directly and through tmux (tmux lists `sixel` in the client's
+terminal features).

@@ -8,7 +8,7 @@ SHA256=1c51b31fa05e07cc4d9f18d72b1ceb5cb7bebb6575118f99e6fe2539467ad2b4
 URL="https://invisible-island.net/archives/xterm/xterm-$VERSION.tgz"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PATCH="$HERE/patches/xterm-nerd-font-overhang.diff"
+PATCHES_DIR="$HERE/patches"
 DEST="${1:-$HOME/.local/bin/xterm}"
 
 if ! command -v make >/dev/null 2>&1 || ! command -v gcc >/dev/null 2>&1; then
@@ -49,7 +49,9 @@ fi
 
 tar -xzf "$tarball" -C "$tmp"
 cd "$tmp/xterm-$VERSION"
-patch -p1 --forward < "$PATCH"
+for patch_file in "$PATCHES_DIR"/*.diff; do
+  patch -p1 --forward < "$patch_file"
+done
 
 if ! ./configure \
   --prefix=/usr \

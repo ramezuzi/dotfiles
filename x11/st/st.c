@@ -1100,6 +1100,7 @@ tswapscreen(void)
 {
 	Line *tmp = term.line;
 
+	xclearsixels();
 	term.line = term.alt;
 	term.alt = tmp;
 	term.mode ^= MODE_ALTSCREEN;
@@ -1358,6 +1359,8 @@ tsetchar(Rune u, const Glyph *attr, int x, int y)
 		"│", "≤", "≥", "π", "≠", "£", "·", /* x - ~ */
 	};
 
+	xsixel_erase(x, y, x, y);
+
 	/*
 	 * The table is proudly stolen from rxvt.
 	 */
@@ -1397,6 +1400,8 @@ tclearregion(int x1, int y1, int x2, int y2)
 	LIMIT(x2, 0, term.col-1);
 	LIMIT(y1, 0, term.row-1);
 	LIMIT(y2, 0, term.row-1);
+
+	xsixel_erase(x1, y1, x2, y2);
 
 	for (y = y1; y <= y2; y++) {
 		term.dirty[y] = 1;
@@ -1664,6 +1669,8 @@ tsetmode(int priv, int set, const int *args, int narg)
 			case 19: /* DECPEX -- Printer extent (IGNORED) */
 			case 42: /* DECNRCM -- National characters (IGNORED) */
 			case 12: /* att610 -- Start blinking cursor (IGNORED) */
+			case 2026: /* Synchronized output (ignored) */
+			case 2031: /* Light/dark theme report (ignored) */
 				break;
 			case 25: /* DECTCEM -- Text Cursor Enable Mode */
 				xsetmode(!set, MODE_HIDE);
@@ -1953,6 +1960,8 @@ csihandle(void)
 			ttywrite(buf, len, 0);
 			break;
 		default:
+			if (csiescseq.priv && csiescseq.arg[0] == 996)
+				break; /* SIXEL geometry query */
 			goto unknown;
 		}
 		break;
@@ -1986,6 +1995,19 @@ csihandle(void)
 			goto unknown;
 		}
 		break;
+	case '>': /* Secondary DA / XTVERSION queries */
+		switch (csiescseq.mode[1]) {
+		case 'c': /* DA2 */
+		case 'q': /* XTVERSION */
+			break;
+		default:
+			goto unknown;
+		}
+		break;
+	case '$': /* DECRQM -- Mode query */
+		if (csiescseq.mode[1] == 'p')
+			break;
+		goto unknown;
 	}
 }
 
