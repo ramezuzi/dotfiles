@@ -1,0 +1,51 @@
+# ~/.config/lazyfile/config.toml — every setting is optional; these are the defaults
+# (:config opens this file, :config_reset writes it again)
+icons = "nerd"            # "nerd", "emoji" or "ascii"
+show_hidden = true
+keyboard_layout = "us"    # what Shift+1…9 and the key above Tab type: "us", "uk", "de", "ch", "fr", or nine characters
+folder_sizes = true
+scan_network = true      # also count folders on network and FUSE mounts
+preview_max_bytes = 262144
+preview_enlarge = 4       # small pictures enlarged to fill the preview, at most this many times (1: never, 0: no limit)
+picture_strip = true      # reading a picture, video or PDF: the files around it as thumbnails beside it (Konsole)
+film_strip = true         # reading a video or PDF: positions or pages in it as thumbnails below it (Konsole)
+image_protocol = "auto"   # "kitty-direct", "kitty", "sixel", "iterm2", "halfblocks", "none"
+size_format = "magnitude" # or "bytes"
+search_max_entries = 2000000   # paths the search lists at most
+drive_roots = []          # where drives are mounted; empty: /run/media/$USER, /media, /mnt (Windows: the drive letters)
+mount_phones = true       # mount iPhones/iPads plugged in (needs ifuse) and list them as drives
+start_in = "last"          # started without a folder: "last" (where you left it) or "here" (the shell's folder)
+drive_low_free = 0.15     # free space below this share is drawn peach, below a third of it red
+index = []                # drives that get an index (names or mount points, * for anything)
+search_hide = []          # hidden in every search, counted: "obj/" (everywhere), "~/.claude/" (that place)
+search_skip = [".git", "node_modules"]  # folder names the search never reads (no counts)
+compare_skip = [".Spotlight-V100", ".Trashes", ".Trash-*", ".fseventsd", ".TemporaryItems", ".DocumentRevisions-V100", "$RECYCLE.BIN", "System Volume Information"]  # folder names :compare leaves out (with search_skip; * for anything), counted as skipped
+folder_index = true       # the jump list finds folders by name, from an index of home and the bookmarks
+folder_index_skip = ["node_modules", "target", "obj", "build", "dist", "__pycache__", "venv", "AppData", "Library"]  # never walked into (nor hidden folders)
+duplicates = true         # say when a previewed file's content is in another folder too (hashes kept in the state folder)
+confirm_trash = "folders" # the trash asks first for: "folders" (with a file below; and several items), "multiple", "always"
+edit_max_bytes = 1048576  # quick edit opens text files up to this size
+wrap = true               # long lines wrap in the preview and quick edit (Alt+Z toggles)
+keys = "oil"              # vim keys + oil.nvim's: Enter edits files, `-` parent, `g.` hidden, `gs` sort, `gx` external, `g?` help
+editor = "external"          # → on a file being read: "quick" edit, or "external" (below)
+editor_command = "nvim"       # the editor for E (and editor = "external"); empty: $VISUAL, $EDITOR, vi
+unbind = []               # built-in keys taken away, e.g. ["d"]
+size_underline = true     # bytes: underline the first digit of each group of three
+size_bars = true          # a bar beside each size, against the folder's biggest item
+git = true                # in a git repository: change marks, ignored dimmed, the branch
+permission_marks = true   # after a name: (read-only), (no access), (executable), (set-uid), …
+keyboard_guard_ms = 500   # two different weighty commands this fast (ms): the second is held back; 0: off
+transitions = true        # folders slide in and out; panels ease into place when the layout changes
+transition_ms = 100       # how long going into a folder takes; panels take 1.5 times as long
+
+# Outside programs that preview files (before the built-in previews), e.g. camera RAW:
+# [[previewers]]
+# name = "RAW"
+# match = ["*.cr3", "*.nef", "*.arw"]
+# command = ["exiftool", "-b", "-PreviewImage", "{path}"]
+# output = "image-stdout"
+
+[theme]
+name = "kanagawa-dragon"
+
+[bindings]                # keys of your own: action = "key" or ["key", …] (see Key bindings)

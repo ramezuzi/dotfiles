@@ -90,6 +90,7 @@ PACMAN_PKGS=(
 AUR_PKGS=(
   sesh-bin workmux-bin herdr-bin zsh-vi-mode
   bun-bin wtp-bin carapace-bin
+  lazyfile-git
   umbriel-git luciole-git xdg-desktop-portal-umbriel-git
   bibata-cursor-theme-bin whitesur-icon-theme
 )
