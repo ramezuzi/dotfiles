@@ -69,6 +69,8 @@ PACMAN_PKGS=(
   # desktop session: ly login manager, portals, brightness tools
   ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
   ddcutil brightnessctl
+  # ratspace: Wayland desktop runtime libs and X11 app support in sessions
+  libseat xorg-xwayland xwayland-satellite
   # X11/DWM/sxwm sessions (dwm, st, sxwm and patched xterm are built by this script)
   xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
   xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
@@ -243,6 +245,36 @@ if ! command -v lazyfile >/dev/null 2>&1; then
   rm -rf "$lf_tmp"
 fi
 
+# ratspace is not in the AUR. Install the pinned upstream release binary into
+# ~/.local/bin, with a cargo build from the same tag as a fallback. The release
+# binary needs the libseat/libinput/PAM runtime libraries (installed above) and
+# xwayland-satellite for X11 apps inside sessions.
+log "Installing ratspace (programmable Wayland desktop)"
+RS_VERSION=0.6.0
+if [ ! -x "$HOME/.local/bin/ratspace" ] \
+   || [ "$("$HOME/.local/bin/ratspace" --version 2>/dev/null | awk 'NR==1{print $2}')" != "$RS_VERSION" ]; then
+  rs_tmp="$(mktemp -d)"
+  rs_url="https://github.com/orhun/ratspace/releases/download/v$RS_VERSION/ratspace-linux-x86_64.tar.gz"
+  if [ "$(uname -m)" = "x86_64" ] \
+     && curl -fsSL "$rs_url" -o "$rs_tmp/ratspace.tar.gz" \
+     && tar -xzf "$rs_tmp/ratspace.tar.gz" -C "$rs_tmp" ratspace 2>/dev/null \
+     && [ -x "$rs_tmp/ratspace" ]; then
+    install -Dm755 "$rs_tmp/ratspace" "$HOME/.local/bin/ratspace"
+  elif command -v cargo >/dev/null 2>&1; then
+    log "Release download unavailable; building ratspace $RS_VERSION from source"
+    if git clone --depth 1 --branch "v$RS_VERSION" \
+        https://github.com/orhun/ratspace.git "$rs_tmp/src" >/dev/null 2>&1 \
+      && (cd "$rs_tmp/src" && cargo build --release --locked); then
+      install -Dm755 "$rs_tmp/src/target/release/ratspace" "$HOME/.local/bin/ratspace"
+    else
+      warn "Could not build ratspace; install rust/cargo, then rerun ./install.sh"
+    fi
+  else
+    warn "Could not download ratspace; cargo is missing for the source fallback"
+  fi
+  rm -rf "$rs_tmp"
+fi
+
 log "Refreshing font cache"
 fc-cache -f >/dev/null 2>&1 || true
 
@@ -276,7 +308,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/lazyfile" "$HOME/.config/eza"
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
     "$HOME/.config/zsh" "$HOME/.config/hachikuji" "$HOME/.config/zathura"
-    "$HOME/.config/paru"
+    "$HOME/.config/paru" "$HOME/.config/ratspace"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
     "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
     "$HOME/.Xresources" "$HOME/.xinitrc"

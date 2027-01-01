@@ -49,6 +49,7 @@ ttf-nerd-fonts-symbols-mono noto-fonts noto-fonts-emoji
 ### Desktop session
 ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
 ddcutil brightnessctl
+libseat xorg-xwayland xwayland-satellite
 
 `ly` is the login manager. The two portals provide the desktop portal stack;
 `ddcutil` and `brightnessctl` back brightness keys for external and internal
@@ -89,6 +90,7 @@ RemoveMake, SudoLoop, CleanAfter, UpgradeMenu, NewsOnUpgrade and SkipReview.
 - tmux plugins: installed automatically with tpm (prefix + I retries)
 - fzf-tab fallback clone (if the AUR package is missing): https://github.com/Aloxaf/fzf-tab -> ~/.local/share/zsh/plugins/fzf-tab
 - lazyfile `v0.2.0` (no longer in the AUR): `install.sh` downloads the pinned Linux x86_64 release binary -> ~/.local/bin/lazyfile (falling back to `cargo build --release --locked` from the `v0.2.0` tag); its config is `.config/lazyfile/config.toml`, using the Oil key scheme (Enter edits files in nvim), and zsh aliases `lf`.
+- ratspace `v0.6.0` (not in the AUR): `install.sh` downloads the pinned Linux x86_64 release binary -> ~/.local/bin/ratspace (falling back to `cargo build --release --locked` from the `v0.6.0` tag). The release binary needs the libseat/libinput/PAM runtime libraries, and `xwayland-satellite` + `xorg-xwayland` let X11 apps run inside sessions. Config is `.config/ratspace/ratspace.toml` (v0.6.0 defaults retuned to this setup: Iosevka Nerd Font, Rose Pine iris/overlay borders, `detach_on_close = true`, `us(colemak_dh_ortho)` + caps:escape + 200/25 repeat to match the X11 sessions). Run `ratspace` in a terminal to try it in a window or from a TTY as the desktop; `ratspace open`/`attach`/`detach` manage sessions, `ratspace reload` applies config changes.
 - hachikuji `v1.1.2` (auto as-you-type zsh completion popup; not in Arch/AUR): `install.sh` builds the helper from source with cargo -> ~/.local/bin/hachikuji, applying `hachikuji/v1.1.2-icons.patch` (per-command, per-file/folder and per-generator Nerd Font icons: 632 commands, nvim-web-devicons file names/extensions, mini.icons folders, git/ssh/npm/make result icons), and unpacks its plugin + Fig spec index from the pinned release -> ~/.local/share/hachikuji (marker `.icons-patch-v1` forces a rebuild of older binaries). `~/.config/hachikuji/config.toml` sets 12 rows, rounded border, descriptions and auto-open; `~/.config/zsh/hachikuji-nvim.zsh` recolors it to Neovim's Rose Pine `Pmenu` palette (`#262626` panel, `#303030`/`#d7d7ff` selection, `#5f5f87` border, icon accents love/foam/iris/gold/rose), and fills the bottom border with current/total plus completion round-trip time (`1/29: 3.9ms`). `fzf-tab` stays as the double-Tab fallback.
 - Neovim plugins: native vim.pack -> ~/.local/share/nvim/site/pack/core/opt
 - Neovim LSP/tools: Mason -> ~/.local/share/nvim/mason
