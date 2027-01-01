@@ -1,7 +1,7 @@
 # sxwm session
 
-`sxwm` is the no-bar X11 session: the same Super-key layout as the DWM and
-Umbriel sessions, but instead of Polybar every widget is a dmenu menu. It is
+`sxwm` is the no-bar X11 session: the same Super-key layout as the DWM
+session, but instead of Polybar every widget is a dmenu menu. It is
 built from the vendored sources in `x11/sxwm/` by `./install.sh` and installed
 to `~/.local/bin/sxwm`. `Super+Return` launches the patched xterm built from
 `x11/xterm/` (see `x11/xterm/LOCAL.md`), and `Super+Shift+Return` launches st
@@ -165,8 +165,8 @@ value in `~/.Xresources`.
 
 ## Differences from DWM
 
-sxwm 1.9 is deliberately smaller than DWM. These DWM/Umbriel features do not
-exist and are approximated or dropped:
+sxwm 1.9 is deliberately smaller than DWM. These DWM features do not exist
+and are approximated or dropped:
 
 - **No bar.** Polybar is not started; use the menus above.
 - **No scratchpads** (removed upstream). `Super+Tab` and `Super+Ctrl+Space`
@@ -188,7 +188,7 @@ exist and are approximated or dropped:
   workspace like DWM's sticky toggle.
 - **No system tray and no overview grid**: the tray has no X11 counterpart
   without a bar; `Super+Shift+O` (and the top-left hot corner) opens the
-  window list instead of Noctalia's overview.
+  window list instead of an overview grid.
 - **Mouse bindings are built in**, not configurable: Super+drag moves a
   floating window and Super+right-drag resizes it. DWM's Mod+Button2
   toggle-floating and button bindings are not available.

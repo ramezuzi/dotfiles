@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Noctalia/DWM bar, without the bar.
+# The DWM bar, without the bar.
 #
 # Every widget that used to live in Polybar (power, media, workspaces,
 # window list, battery, Wi-Fi, volume, system info, notifications,

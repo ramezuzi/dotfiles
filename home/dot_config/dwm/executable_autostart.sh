@@ -20,7 +20,7 @@ running_on_display() {
   return 1
 }
 
-# Noctalia is Wayland-only. These are the X11 equivalents.
+# Start the session helpers if they are not running.
 running_on_display "picom.*dwm/picom.conf" || \
   picom --config "$DWM_DIR/picom.conf" -b
 running_on_display "dunst.*dwm/dunstrc" || \

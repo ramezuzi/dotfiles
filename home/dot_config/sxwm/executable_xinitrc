@@ -1,12 +1,12 @@
 #!/bin/sh
-# Start the sxwm X11 session: the no-bar counterpart of Umbriel + Noctalia.
+# Start the sxwm X11 session: the no-bar counterpart of DWM.
 # Installed to ~/.config/sxwm/xinitrc and used by the sxwm session entry.
 
 # ~/.local/bin holds sxwm, st and the other X11 programs built by install.sh.
 export PATH="$HOME/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin${PATH:+:$PATH}"
 
 # Subpixel antialiasing + full hinting for cairo/fontconfig clients
-# (dmenu, Dunst, GTK). Scoped to this session so Wayland is untouched.
+# (dmenu, Dunst, GTK). Scoped to this session.
 export FONTCONFIG_FILE="$HOME/.config/sxwm/fontconfig.conf"
 
 # This is an X11 session, including when nested under a Wayland desktop.
@@ -32,7 +32,7 @@ if [ -x "$HOME/.config/sxwm/scripts/menu.sh" ]; then
   "$HOME/.config/sxwm/scripts/menu.sh" display-apply || true
 fi
 
-# Same keyboard and repeat behavior as Umbriel and DWM.
+# Same keyboard and repeat behavior as DWM.
 setxkbmap us -variant colemak_dh_ortho -option caps:escape
 xset r rate 200 25
 xsetroot -cursor_name left_ptr

@@ -1,8 +1,7 @@
-# DWM/X11 counterpart of the Umbriel + Noctalia desktop
+# DWM/X11 desktop
 
-An optional X11 session, installed alongside the Wayland desktop. Umbriel,
-Noctalia and Luciole are Wayland-only, so this session recreates their look
-and key bindings with X11 tools.
+The X11 session installed by this repo: a flat black bar, numbered
+workspaces and Super-key bindings, built from X11 tools.
 
 ## Components
 
@@ -49,10 +48,10 @@ and key bindings with X11 tools.
 Text rendering is subpixel-RGB with full hinting. `~/.Xresources` sets the Xft
 defaults for Xft clients, and `~/.config/dwm/fontconfig.conf` is exported as
 `FONTCONFIG_FILE` for cairo/fontconfig clients such as Polybar and Dunst. Both
-are scoped to the DWM session, so Wayland is unaffected.
+are scoped to the DWM session.
 
-DWM's default monocle layout approximates Umbriel's full-width scrolling
-columns; `Super+H` also cycles tile, floating, spiral and dwindle layouts.
+DWM's default monocle layout is full-width; `Super+H` also cycles tile,
+floating, spiral and dwindle layouts.
 
 ## Build and install
 
@@ -165,6 +164,6 @@ and wheel scrollback).
   kitty/ghostty font features.
 - st/xterm scrollback is 10,000 lines; kitty and ghostty keep their own limits.
 - DWM tags always exist; this is the X11 equivalent of create-on-demand.
-- Umbriel's tabbed columns, compositor zoom and secondary-extent controls do
-  not have exact DWM equivalents.
+- Tabbed columns, compositor zoom and secondary-extent controls do not have
+  exact DWM equivalents.
 - Weather uses `wttr.in`; notes open `~/.local/share/notes.md` in Neovim.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# X11 replacement for the Noctalia session menu.
+# Session menu: lock, logout, reboot, shutdown.
 
 choice=$(printf '%s\n' Lock Logout Reboot Shutdown Cancel |
   rofi -dmenu -p 'Session')

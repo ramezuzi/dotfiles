@@ -1,5 +1,5 @@
 #!/bin/sh
-# Icon-only open application list, replacing the Noctalia taskbar widget.
+# Icon-only open application list (the bar's taskbar widget).
 # Each icon is clickable and activates that window.
 
 export PATH="$HOME/.config/dwm/bin:$PATH"
@@ -11,7 +11,7 @@ wmctrl -l -x 2>/dev/null | while read -r id desktop class host title; do
 
   case "$class" in
     *kitty*|*ghostty*|*Alacritty*|*alacritty*|*wezterm*|*xterm*|*XTerm*|*st-256color*|*st.st*) icon= ;;
-    *luciole*|*Luciole*|*Nautilus*|*nautilus*)                                  icon=󰉋 ;;
+    *Nautilus*|*nautilus*)                                  icon=󰉋 ;;
     *zen*|*firefox*|*Firefox*)                            icon=󰈹 ;;
     *helium*|*chrom*|*Chrom*)                             icon= ;;
     *nvim*|*neovide*|*Neovide*)                           icon= ;;

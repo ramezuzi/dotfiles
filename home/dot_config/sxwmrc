@@ -1,11 +1,10 @@
-# sxwm configuration: the X11 counterpart of the Umbriel + Noctalia desktop.
+# sxwm configuration: the no-bar counterpart of the DWM desktop.
 #
-# Mirrors ~/.config/umbriel/modules/keybinds.toml and the DWM x11/dwm/config.h
-# keymap, but with no bar: everything Polybar/Noctalia showed is a dmenu menu
-# from ~/.config/sxwm/scripts/menu.sh.
+# Mirrors the DWM x11/dwm/config.h keymap, but with no bar: everything
+# Polybar showed is a dmenu menu from ~/.config/sxwm/scripts/menu.sh.
 #
 # sxwm 1.9 has no scratchpads and only master-stack + monocle layouts, so a
-# few DWM/Umbriel actions have no equivalent. Those are listed in
+# few DWM actions have no equivalent. Those are listed in
 # ~/.config/sxwm/README.md.
 #
 # sxwm looks for this file at ~/.config/sxwmrc (not inside ~/.config/sxwm/).
@@ -41,7 +40,7 @@ bind : mod + b : "nautilus"
 bind : mod + Return : "xterm"
 bind : mod + shift + Return : "st"
 
-# Noctalia launcher.
+# Launcher.
 bind : mod + space : "$HOME/.config/sxwm/scripts/dmenu-run.sh"
 
 bind : mod + q : close_window
@@ -121,8 +120,8 @@ bind : mod + equal : master_increase
 bind : mod + ctrl + minus : master_decrease
 bind : mod + ctrl + equal : master_increase
 
-# DWM/Umbriel cycle the primary extent with Mod+R. sxwm resizes the master
-# area continuously instead.
+# DWM cycles the primary extent with Mod+R. sxwm resizes the master area
+# continuously instead.
 bind : mod + r : master_increase
 bind : mod + shift + r : master_decrease
 

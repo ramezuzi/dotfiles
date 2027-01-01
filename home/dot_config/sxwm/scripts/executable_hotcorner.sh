@@ -1,6 +1,6 @@
 #!/bin/sh
 # Top-left hot corner: rest the pointer there for 500ms to open the window
-# switcher (the X11 stand-in for Noctalia's overview-open action).
+# switcher (the X11 stand-in for DWM's window overview).
 
 while sleep 0.2; do
   eval "$(xdotool getmouselocation --shell 2>/dev/null)"

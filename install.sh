@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Install the Arch Linux port of these dotfiles.
 #
-#   ./install.sh                # packages (paru + AUR), dotfiles and Impasto
+#   ./install.sh                # packages (paru + AUR) and dotfiles
 #   ./install.sh --no-packages  # only apply dotfiles
 #   ./install.sh --no-dotfiles  # only install packages
 #   ./install.sh --no-aur       # skip paru and the AUR packages
-#   ./install.sh --no-impasto   # skip the Impasto Hyprland shell clone
 #
 # Run as your normal user, not root: this script calls sudo itself.
 
@@ -18,14 +17,12 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DO_PACKAGES=1
 DO_DOTFILES=1
 DO_AUR=1
-DO_IMPASTO=1
 
 for arg in "$@"; do
   case "$arg" in
     --no-packages) DO_PACKAGES=0 ;;
     --no-dotfiles) DO_DOTFILES=0 ;;
     --no-aur)      DO_AUR=0 ;;
-    --no-impasto)  DO_IMPASTO=0 ;;
     --no-stow)     DO_DOTFILES=0 ;; # kept as an alias for older notes
     -h|--help)
       sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
@@ -68,9 +65,8 @@ PACMAN_PKGS=(
   # fonts and icons (Ghostty, Kitty, terminals, Neovim)
   ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
   noto-fonts noto-fonts-emoji
-  # desktop session: Umbriel compositor, Noctalia shell, Luciole file manager
-  # (the compositor and file manager themselves are AUR packages below)
-  noctalia ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
+  # desktop session: ly login manager, portals, brightness tools
+  ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
   ddcutil brightnessctl
   # X11/DWM/sxwm sessions (dwm, st, sxwm and patched xterm are built by this script)
   xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
@@ -78,12 +74,6 @@ PACMAN_PKGS=(
   libx11 libxi libxinerama libxcursor libxfixes libxft freetype2 fontconfig harfbuzz pkgconf
   xterm dmenu polybar picom rofi dunst feh nautilus i3lock
   xdotool wmctrl playerctl pavucontrol htop
-  # Wayland/Hyprland session with the Impasto shell (dynamic island)
-  hyprland quickshell awww hypridle hyprlock hyprsunset
-  xdg-desktop-portal-hyprland polkit-kde-agent qt6ct hyprpicker hyprshutdown
-  grim slurp gtk3 libnotify xdg-user-dirs qt6-multimedia qt6-multimedia-ffmpeg
-  papirus-icon-theme breeze-icons inter-font adwaita-fonts
-  unicode-emoji unicode-cldr-annotations iso-codes noto-fonts-cjk
 )
 
 # AUR packages used by the configs (plus paru itself, bootstrapped below).
@@ -91,8 +81,6 @@ AUR_PKGS=(
   sesh-bin workmux-bin herdr-bin zsh-vi-mode
   bun-bin wtp-bin carapace-bin
   lazyfile-git
-  umbriel-git luciole-git xdg-desktop-portal-umbriel-git
-  bibata-cursor-theme-bin whitesur-icon-theme
 )
 
 install_paru() {
@@ -124,127 +112,6 @@ install_paru() {
   command -v paru >/dev/null 2>&1
 }
 
-# Link one file or directory of the Impasto checkout into place. Anything
-# already there that is not our symlink is moved aside, never deleted.
-link_impasto() {
-  local src="$1" dst="$2"
-  if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
-    return 0
-  fi
-  mkdir -p "$(dirname "$dst")"
-  if [ -e "$dst" ] || [ -L "$dst" ]; then
-    mv "$dst" "$dst.pre-impasto.$IMPASTO_STAMP"
-    printf '    backed up %s\n' "$dst"
-  fi
-  ln -s "$src" "$dst"
-}
-
-# Impasto is a full Quickshell shell (bar, dynamic island, panels). It lives
-# outside the dotfiles repo because its wallpaper collection is large; link
-# the shell, wallpapers and CLI into place here. The Hyprland modules in this
-# repo start it with `qs -d`.
-install_impasto() {
-  local dir="${XDG_DATA_HOME:-$HOME/.local/share}/impasto-src"
-  local shell="$dir/home/.config/quickshell"
-  local wallpapers="$dir/home/.local/share/wallpapers"
-  local state="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell"
-  local settings="$state/settings.json"
-  IMPASTO_STAMP="$(date +%Y%m%d-%H%M%S)"
-
-  if ! command -v git >/dev/null 2>&1; then
-    warn "git is missing; skipping the Impasto shell clone"
-    return 0
-  fi
-
-  if [ -d "$dir/.git" ]; then
-    log "Updating Impasto shell"
-    git -C "$dir" pull --ff-only --quiet \
-      || warn "Could not fast-forward Impasto; keeping the current checkout"
-  else
-    log "Cloning Impasto shell to $dir"
-    mkdir -p "$(dirname "$dir")"
-    if ! git clone --depth=1 https://github.com/andreumassanet/impasto.git "$dir"; then
-      warn "Could not clone Impasto; the Hyprland shell will be missing"
-      return 0
-    fi
-  fi
-
-  mkdir -p "$HOME/.config" "$HOME/.local/share" "$HOME/.local/bin"
-
-  link_impasto "$shell" "$HOME/.config/quickshell"
-
-  if [ -L "$HOME/.local/share/wallpapers" ]; then
-    if [ "$(readlink "$HOME/.local/share/wallpapers")" != "$wallpapers" ]; then
-      warn "Keeping existing ~/.local/share/wallpapers symlink"
-    fi
-  elif [ -d "$HOME/.local/share/wallpapers" ] \
-       && [ -n "$(ls -A "$HOME/.local/share/wallpapers" 2>/dev/null)" ]; then
-    warn "Keeping existing ~/.local/share/wallpapers (not linking Impasto's collection)"
-  else
-    link_impasto "$wallpapers" "$HOME/.local/share/wallpapers"
-  fi
-
-  # The small data folder (palette board, camera samples, example profiles):
-  # add whatever is missing without overwriting choices made in the shell.
-  mkdir -p "$HOME/.local/share/impasto"
-  cp -an "$dir/home/.local/share/impasto/." "$HOME/.local/share/impasto/" \
-    2>/dev/null || true
-
-  link_impasto "$dir/home/.local/bin/impasto" "$HOME/.local/bin/impasto"
-
-  # The rest of Impasto's shell-only file set: the greeting font, the file
-  # manager icon and the zsh completion for the `impasto` command.
-  local rel
-  for rel in \
-    "home/.local/share/fonts/GrapeNuts-Regular.ttf" \
-    "home/.local/share/fonts/GrapeNuts-OFL.txt" \
-    "home/.local/share/icons/hicolor/scalable/apps/impasto-files.svg" \
-    "home/.local/share/zsh/site-functions/_impasto"
-  do
-    link_impasto "$dir/$rel" "$HOME/.local/share/${rel#home/.local/share/}"
-  done
-
-  # Impasto paints kitty, GTK/Qt, Neovim and other apps from the wallpaper
-  # when `themeTargets` is null/absent. This repo keeps its own themes, so
-  # start with none selected, exactly as Impasto's `--shell-only` install
-  # does. A list already chosen in Settings is left alone.
-  if command -v python3 >/dev/null 2>&1; then
-    python3 - "$settings" <<'PYTHON' || warn "Could not write $settings; Impasto may repaint other apps until you choose targets in Settings"
-import json
-import os
-import sys
-
-path = sys.argv[1]
-try:
-    with open(path, encoding="utf-8") as handle:
-        settings = json.load(handle)
-except FileNotFoundError:
-    settings = {}
-if "themeTargets" not in settings:
-    settings["themeTargets"] = []
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path + ".tmp", "w", encoding="utf-8") as handle:
-        json.dump(settings, handle, indent=2)
-    os.replace(path + ".tmp", path)
-PYTHON
-  else
-    warn "python3 is missing; could not set themeTargets=[] in $settings"
-  fi
-
-  # Seed the greeting scenes once if ImageMagick is there, like `setup` does.
-  if [ ! -e "$state/greeting.gif" ] || [ ! -f "$state/greeting" ]; then
-    if command -v python3 >/dev/null 2>&1 \
-       && { command -v magick >/dev/null 2>&1 || command -v convert >/dev/null 2>&1; }; then
-      python3 "$shell/scripts/greeting.py" seed >/dev/null 2>&1 \
-        || warn "Could not seed Impasto's greeting scenes"
-    fi
-  fi
-
-  if ! command -v qs >/dev/null 2>&1 && ! command -v quickshell >/dev/null 2>&1; then
-    warn "quickshell is not installed; install it to run the Impasto shell"
-  fi
-}
-
 if (( DO_PACKAGES )); then
   log "Installing repository packages"
   sudo pacman -S --needed --noconfirm "${PACMAN_PKGS[@]}"
@@ -269,10 +136,6 @@ if (( DO_PACKAGES )); then
   fi
 fi
 
-if (( DO_IMPASTO )); then
-  install_impasto
-fi
-
 # -------------------------------------------------------------- user setup ---
 log "Creating runtime directories"
 mkdir -p \
@@ -280,7 +143,6 @@ mkdir -p \
   "$HOME/.local/share/mpd/playlists" \
   "$HOME/.local/share/tmux/plugins" \
   "$HOME/.config" "$HOME/.config/systemd/user" \
-  "$HOME/.config/umbriel" \
   "$HOME/Music" "$HOME/Projects" "$HOME/dev" "$HOME/Documents" \
   "$HOME/Pictures/Wallpapers" "$HOME/Pictures/fastfetch"
 
@@ -334,9 +196,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/mpd" "$HOME/.config/rmpc" "$HOME/.config/zed"
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
     "$HOME/.config/zsh"
-    "$HOME/.config/noctalia" "$HOME/.config/umbriel" "$HOME/.config/luciole"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
-    "$HOME/.config/hypr"
     "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
     "$HOME/.Xresources" "$HOME/.xinitrc"
     "$HOME/.config/systemd/user/mpd.service"
@@ -371,13 +231,6 @@ if (( DO_DOTFILES )); then
         printf '    backed up %s\n' "$target"
       fi
     done
-  fi
-
-  # This repo's Hyprland config replaces the old single-file generated one.
-  # Back that up even when chezmoi was already pointed here before this change.
-  if [ -e "$HOME/.config/hypr" ] && [ ! -d "$HOME/.config/hypr/modules" ]; then
-    mv "$HOME/.config/hypr" "$HOME/.config/hypr.pre-dotfiles.$stamp"
-    printf '    backed up %s\n' "$HOME/.config/hypr"
   fi
 
   log "Pointing chezmoi at $REPO_DIR"
@@ -535,15 +388,10 @@ Dotfiles are managed by chezmoi from home/ in this repository:
   chezmoi apply         # write the source state to $HOME
   chezmoi cd            # shell in the source directory
 
-This is a complete Wayland desktop: Umbriel is the compositor, Noctalia is
-the shell (bar, panels, notifications), and Luciole is the file manager.
-Log in through ly and choose the Umbriel session.
-
-An optional X11 session is installed too. Choose xinitrc in the ly session
-list to start DWM, the X11 counterpart of the same desktop: Polybar, Rofi,
-Dunst, Picom and Nautilus replace the Wayland-only shell, and st/xterm use
-kitty's palette and zoom keys with a larger 16pt face. Super+Shift+Return
-opens st and Super+Ctrl+Return opens xterm.
+Choose xinitrc in the ly session list to start DWM: Polybar, Rofi, Dunst,
+Picom and Nautilus make up the desktop, and st/xterm use kitty's palette
+and zoom keys with a larger 16pt face. Super+Shift+Return opens st and
+Super+Ctrl+Return opens xterm.
 
 Choose sxwm in the ly session list for the no-bar X11 session: same keymap
 as DWM, but no Polybar. Every bar widget is a dmenu menu; press
@@ -552,9 +400,6 @@ windows, volume, Wi-Fi and notifications. See ~/.config/sxwm/README.md for
 the keymap and the DWM features sxwm cannot reproduce.
 
 Desktop configs live in:
-  ~/.config/umbriel/     compositor (config.toml includes modules/*.toml)
-  ~/.config/noctalia/    shell and bar
-  ~/.config/luciole/     file manager base settings
   ~/.config/dwm/         X11 session, Polybar and helper scripts
   ~/.config/sxwm/        no-bar X11 session and dmenu menus
 

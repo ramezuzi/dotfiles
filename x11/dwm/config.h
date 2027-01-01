@@ -1,8 +1,8 @@
 /* See LICENSE file for copyright and license details.
  *
- * DWM port of the Umbriel + Noctalia desktop.
- * Flat black, zero borders/gaps, numbered workspaces, scratchpads and the
- * same Super-key bindings as ~/.config/umbriel/modules/keybinds.toml.
+ * DWM desktop configuration.
+ * Flat black, zero borders/gaps, numbered workspaces, scratchpads and
+ * Super-key bindings.
  */
 
 #include <X11/XF86keysym.h>
@@ -30,7 +30,7 @@ static const char *colors[][3]      = {
 	[SchemeSel]  = { col_text,     col_black, col_black },
 };
 
-/* tagging: Super+N and Super+Shift+N match Umbriel's --create behavior. */
+/* tagging: Super+N and Super+Shift+N tag, creating the workspace on demand. */
 static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
 static const Rule rules[] = {
@@ -40,7 +40,7 @@ static const Rule rules[] = {
 	{ NULL,      NULL,     "Picture in picture", 0,        1,          -1 },
 };
 
-/* layout(s): full-width monocle is closest to Umbriel scrolling extent 1.0. */
+/* layout(s): full-width monocle. */
 static const float mfact     = 0.50;
 static const int nmaster     = 1;
 static const int resizehints = 0;
@@ -129,7 +129,7 @@ scratchpad_restore(const Arg *arg)
 	scratchpad_show_first();
 }
 
-/* Umbriel's extent presets: 0.333, 0.5, 0.667. */
+/* extent presets: 0.333, 0.5, 0.667. */
 static void
 cyclemfact(const Arg *arg)
 {

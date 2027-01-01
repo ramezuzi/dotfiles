@@ -1,4 +1,4 @@
-/* Monochrome Rofi matching the Noctalia bar. */
+/* Monochrome Rofi matching the DWM bar. */
 * {
     background-color: transparent;
     text-color: #c8c8c8;
