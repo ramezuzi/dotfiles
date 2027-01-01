@@ -133,6 +133,7 @@ outside the source tree, so chezmoi ignores them.
 | `home/dot_config/kitty` | `~/.config/kitty` | `kitty` | Mirrors the Ghostty config: same Rosé Pine theme, font, padding, block cursor, ctrl+space leader, and split/tab keys. |
 | `home/dot_config/wezterm` | `~/.config/wezterm` | `wezterm` | `/Library/Fonts`, macOS blur removed; Wayland enabled. |
 | `home/dot_config/superfile` | `~/.config/superfile` | `superfile` | Editor changed from the `nvim-pack` appname to plain `nvim`. |
+| `home/dot_config/lazyfile`, `home/dot_config/eza` | `~/.config/lazyfile`, `~/.config/eza` | `eza`; lazyfile binary installed by `install.sh` (upstream release; no AUR package) | lazyfile uses the Oil key scheme (Enter edits files in nvim) and the `lf` alias; eza carries the icon theme. |
 | `home/dot_config/mpd`, `home/dot_config/systemd/user/mpd.service` | `~/.config/mpd`, `~/.config/systemd/user/mpd.service` | `mpd`, `mpc`, `rmpc` | macOS CoreAudio output replaced with PulseAudio/PipeWire; DB/log/state moved to `~/.local/share/mpd`; user service added and enabled. |
 | `home/dot_config/rmpc` | `~/.config/rmpc` | `rmpc` | Unchanged. |
 | `home/scripts` | `~/scripts` | `fd`, `fzf`, `bat`, `zoxide`, `eza` | Sessionizer search paths changed to `~/src`, `~/Projects`, `~/dev`, `~/Documents`; added PipeWire audio/mic switchers. |
@@ -206,7 +207,7 @@ keymap and differences are in `~/.config/sxwm/README.md`.
   `~/.cache/xterm/`, sha256-checked) with the local icon-overhang patch.
   Upstream patch files for dwm/st are kept for reference.
 - AUR packages: `sesh-bin`, `workmux-bin`, `herdr-bin`, `zsh-vi-mode`,
-  `bun-bin`, `wtp-bin`, `carapace-bin`, `lazyfile-git`. The installer
+  `bun-bin`, `wtp-bin`, `carapace-bin`. The installer
   bootstraps `paru` from `paru-bin` first, so no AUR helper or `yay` is
   required beforehand.
 - Official-repo dependencies are complete for the shipped configs: audio

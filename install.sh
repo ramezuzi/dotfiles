@@ -81,7 +81,6 @@ PACMAN_PKGS=(
 AUR_PKGS=(
   sesh-bin workmux-bin herdr-bin zsh-vi-mode
   bun-bin wtp-bin carapace-bin fzf-tab
-  lazyfile-git
 )
 
 install_paru() {
@@ -217,6 +216,33 @@ if [ ! -x "$HOME/.local/bin/hachikuji" ] \
   rm -rf "$hk_tmp"
 fi
 
+# lazyfile is no longer in the AUR. Install the pinned upstream Linux release
+# into ~/.local/bin, with a cargo build from the same tag as a fallback.
+log "Installing lazyfile (terminal file manager)"
+LF_VERSION=0.2.0
+if ! command -v lazyfile >/dev/null 2>&1; then
+  lf_tmp="$(mktemp -d)"
+  lf_asset="lazyfile-linux-x86_64"
+  lf_url="https://github.com/pixtur/lazyfile/releases/download/v$LF_VERSION/$lf_asset"
+  if [ "$(uname -m)" = "x86_64" ] \
+     && curl -fsSL "$lf_url" -o "$lf_tmp/$lf_asset" \
+     && [ -s "$lf_tmp/$lf_asset" ]; then
+    install -Dm755 "$lf_tmp/$lf_asset" "$HOME/.local/bin/lazyfile"
+  elif command -v cargo >/dev/null 2>&1; then
+    log "Release download unavailable; building lazyfile $LF_VERSION from source"
+    if git clone --depth 1 --branch "v$LF_VERSION" \
+        https://github.com/pixtur/lazyfile.git "$lf_tmp/src" >/dev/null 2>&1 \
+      && (cd "$lf_tmp/src" && cargo build --release --locked); then
+      install -Dm755 "$lf_tmp/src/target/release/lazyfile" "$HOME/.local/bin/lazyfile"
+    else
+      warn "Could not build lazyfile; install rust/cargo, then rerun ./install.sh"
+    fi
+  else
+    warn "Could not download lazyfile; cargo is missing for the source fallback"
+  fi
+  rm -rf "$lf_tmp"
+fi
+
 log "Refreshing font cache"
 fc-cache -f >/dev/null 2>&1 || true
 
@@ -247,6 +273,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/fastfetch" "$HOME/.config/atuin" "$HOME/.config/alacritty"
     "$HOME/.config/ghostty" "$HOME/.config/kitty" "$HOME/.config/superfile"
     "$HOME/.config/mpd" "$HOME/.config/rmpc" "$HOME/.config/zed"
+    "$HOME/.config/lazyfile" "$HOME/.config/eza"
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
     "$HOME/.config/zsh" "$HOME/.config/hachikuji" "$HOME/.config/zathura"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
