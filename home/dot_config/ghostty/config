@@ -3,8 +3,17 @@
 config-file = ~/.config/ghostty/themes/rosepine-custom
 background-opacity = 1.0
 
-font-family = JetBrainsMonoNL Nerd Font
-font-size = 16
+# font-family = JetBrainsMonoNL Nerd Font
+font-family = Iosevka Nerd Font
+# font-family = FiraCode Nerd Font
+# font-family = DejaVuSansM Nerd Font
+# font-family = Hack Nerd Font
+# font-style = Bold
+# font-style-bold = ExtraBold
+# font-style-italic = Bold Italic
+# font-style-bold-italic = ExtraBold Italic
+font-family = Symbols Nerd Font
+font-size = 15
 font-feature = -liga,-calt,-dlig
 cursor-style = block
 cursor-style-blink = false
@@ -16,7 +25,10 @@ split-divider-color = #524f67
 mouse-hide-while-typing = true
 
 confirm-close-surface = false
-window-decoration = auto
+window-decoration = false
+window-show-tab-bar = never
+gtk-tabs-location = hidden
+gtk-single-instance = false
 window-padding-x = 10
 window-padding-y = 10
 window-padding-balance = true
@@ -27,6 +39,11 @@ auto-update-channel = stable
 # extras
 shell-integration-features = no-cursor
 copy-on-select = clipboard
+
+# notification
+app-notifications = false
+desktop-notifications = false
+bell-features = no-system,no-audio,no-attention,no-title,no-border
 
 # Custom Keybinds & Config (super = Windows/Command key)
 # For Simple Keybinds

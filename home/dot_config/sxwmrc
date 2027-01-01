@@ -37,7 +37,7 @@ pinned_border_colour : #c8c8c8
 
 # ----------------------------------------------------------- applications ---
 bind : mod + b : "nautilus"
-bind : mod + Return : "xterm"
+bind : mod + Return : "ghostty"
 bind : mod + shift + Return : "st"
 
 # Launcher.

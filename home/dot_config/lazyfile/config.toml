@@ -46,6 +46,6 @@ transition_ms = 100       # how long going into a folder takes; panels take 1.5 
 # output = "image-stdout"
 
 [theme]
-name = "kanagawa-dragon"
+name = "kanagawa"
 
 [bindings]                # keys of your own: action = "key" or ["key", …] (see Key bindings)

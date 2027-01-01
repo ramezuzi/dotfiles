@@ -43,8 +43,8 @@ jumps back to the source line in the running Neovim instance.
 base-devel go rust nodejs npm python python-pip deno
 
 ### Fonts and icons
-ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
-noto-fonts noto-fonts-emoji
+ttf-jetbrains-mono-nerd ttf-iosevka-nerd ttf-nerd-fonts-symbols
+ttf-nerd-fonts-symbols-mono noto-fonts noto-fonts-emoji
 
 ### Desktop session
 ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
@@ -77,6 +77,9 @@ has to exist beforehand and `yay` is not required.
 
 sesh-bin workmux-bin herdr-bin zsh-vi-mode bun-bin wtp-bin carapace-bin
 fzf-tab
+
+paru reads `~/.config/paru/paru.conf` (managed by this repo): BottomUp,
+RemoveMake, SudoLoop, CleanAfter, UpgradeMenu, NewsOnUpgrade and SkipReview.
 
 ## Installed outside pacman
 

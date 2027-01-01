@@ -64,7 +64,7 @@ PACMAN_PKGS=(
   # language runtimes and build tools for LSPs, Treesitter and AUR builds
   base-devel go rust nodejs npm python python-pip deno
   # fonts and icons (Ghostty, Kitty, terminals, Neovim)
-  ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
+  ttf-jetbrains-mono-nerd ttf-iosevka-nerd ttf-nerd-fonts-symbols ttf-nerd-fonts-symbols-mono
   noto-fonts noto-fonts-emoji
   # desktop session: ly login manager, portals, brightness tools
   ly polkit xdg-desktop-portal xdg-desktop-portal-gtk
@@ -276,6 +276,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/lazyfile" "$HOME/.config/eza"
     "$HOME/.config/workmux" "$HOME/.config/herdr" "$HOME/.config/wezterm"
     "$HOME/.config/zsh" "$HOME/.config/hachikuji" "$HOME/.config/zathura"
+    "$HOME/.config/paru"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
     "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
     "$HOME/.Xresources" "$HOME/.xinitrc"
