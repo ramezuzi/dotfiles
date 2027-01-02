@@ -14,6 +14,7 @@ export PATH="$HOME/.local/bin:$HOME/.config/sxwm/scripts:/usr/local/sbin:/usr/lo
 SELF="$HOME/.config/sxwm/scripts/menu.sh"
 DMENU="$HOME/.config/sxwm/scripts/dmenu.sh"
 OSD="$HOME/.config/sxwm/scripts/osd.sh"
+IMG_PICK="$HOME/.config/sxwm/scripts/imgpick.sh"
 WEATHER_FILE="$HOME/.cache/sxwm/weather"
 WALLPAPER_FILE="$HOME/.config/sxwm/wallpaper"
 FASTFETCH_PHOTO_FILE="$HOME/.config/fastfetch/photo"
@@ -24,6 +25,13 @@ pick() {
   prompt=$1
   shift
   "$DMENU" -p "$prompt" "$@"
+}
+
+# Back out of the current submenu into the main menu. The menus go in and
+# out one level: main -> submenu, Back/Esc -> main, and the main menu only
+# closes through its own Exit entry or Esc.
+back_main() {
+  exec "$SELF" main
 }
 
 notify() {
@@ -676,7 +684,7 @@ Auto configure all displays
 Back"
     disp_choice=$(printf '%s\n' "$disp_items" | pick "Display" -l 18)
     case "$disp_choice" in
-      *Back*|"") return ;;
+*Back*|"") back_main ;;
       *"DPI:"*) display_dpi_menu ;;
       *"Auto configure all"*)
         if xrandr --auto 2>/dev/null; then
@@ -755,10 +763,12 @@ main() {
     "󰋩 Fastfetch" \
     "󰺿 Notes" \
     "󰋽 System" \
-    "󰥔 Clock: $(date '+%-I:%M %p')"
+    "󰥔 Clock: $(date '+%-I:%M %p')" \
+    "󰗼 Exit"
 
   choice=$(printf '%s\n' "$@" | pick "Menu" -l 18)
   case "$choice" in
+    *Exit*|"") exit 0 ;;
     *Apps*)      exec "$HOME/.config/sxwm/scripts/dmenu-run.sh" ;;
     *Windows*)   exec "$SELF" windows ;;
     *Workspaces*) exec "$SELF" workspaces ;;
@@ -792,12 +802,18 @@ windows() {
     return
   fi
 
-  choice=$(awk -F'\t' '{
-      if ($3 >= 0) printf "%d  %s  [ws %d]\n", $1, $4, $3 + 1
-      else print $1 "  " $4 "  [all]"
-    }' "$tmp" | pick "Windows")
+  choice=$({
+      awk -F'\t' '{
+        if ($3 >= 0) printf "%d  %s  [ws %d]\n", $1, $4, $3 + 1
+        else print $1 "  " $4 "  [all]"
+      }' "$tmp"
+      printf '%s\n' "󰐦 Back to menu"
+    } | pick "Windows")
 
   if [ -z "$choice" ]; then rm -f "$tmp"; return; fi
+  case "$choice" in
+    *Back*) rm -f "$tmp"; back_main ;;
+  esac
 
   num=${choice%%  *}
   id=$(awk -F'\t' -v n="$num" '$1 == n { print $2 }' "$tmp")
@@ -834,9 +850,11 @@ $1"; fi
     n=$((n + 1))
   done
   add "Previous workspace"
+  add "󰐦 Back to menu"
 
   choice=$(printf '%s\n' "$items" | pick "Workspaces")
   case "$choice" in
+    *Back*)     back_main ;;
     *Previous*) xdotool key --clearmodifiers super+Tab ;;
     *"Move window -> "*)
       n=${choice##*-> }
@@ -858,10 +876,12 @@ session() {
     "󰑐 Reload sxwm" \
     "󰒲 Suspend" \
     "󰜉 Reboot" \
-    "󰐥 Shutdown" |
+    "󰐥 Shutdown" \
+    "󰐦 Back to menu" |
     pick "Session")
 
   case "$choice" in
+    *Back*) back_main ;;
     *Lock*)
       if command -v i3lock >/dev/null 2>&1; then
         i3lock -c 000000
@@ -894,7 +914,7 @@ media() {
     if [ -z "$status" ]; then
       choice=$(printf '%s\n' "No active player" "Back" | pick "Media")
       case "$choice" in
-        *Back*|"") return ;;
+        *Back*|"") back_main ;;
       esac
       continue
     fi
@@ -912,7 +932,7 @@ media() {
       pick "Media")
 
     case "$choice" in
-      *Back*|"") return ;;
+      *Back*|"") back_main ;;
       *Play*)     playerctl play-pause ;;
       *Next*)     playerctl next ;;
       *Previous*) playerctl previous ;;
@@ -944,7 +964,7 @@ volume() {
       pick "Volume")
 
     case "$choice" in
-      *Back*|"") return ;;
+      *Back*|"") back_main ;;
       *Mute*)     "$OSD" volume-mute ;;
       *up*)       "$OSD" volume-up ;;
       *down*)     "$OSD" volume-down ;;
@@ -993,7 +1013,7 @@ Back"
     choice=$(printf '%s\n' "$items" | pick "Wi-Fi" -l 14)
 
     case "$choice" in
-      *Back*|"")      return ;;
+      *Back*|"") back_main ;;
       *"Turn Wi-Fi on"*)  nmcli radio wifi on ;;
       *"Turn Wi-Fi off"*) nmcli radio wifi off ;;
       *Disconnect*)
@@ -1062,7 +1082,7 @@ Back"
     choice=$(printf '%s\n' "$items" | pick "Bluetooth" -l 14)
 
     case "$choice" in
-      *Back*|"")             rm -f "$tmp"; return ;;
+      *Back*|"")             rm -f "$tmp"; back_main ;;
       *"Turn Bluetooth on"*) bluetoothctl power on >/dev/null 2>&1 ;;
       *"Turn Bluetooth off"*) bluetoothctl power off >/dev/null 2>&1 ;;
       *"Bluetooth:"*|*"No paired"*) : ;;
@@ -1098,7 +1118,7 @@ battery() {
       pick "Battery")
 
     case "$choice" in
-      *Back*|"") return ;;
+      *Back*|"") back_main ;;
     esac
   done
 }
@@ -1123,7 +1143,7 @@ brightness() {
       pick "Brightness")
 
     case "$choice" in
-      *Back*|"") return ;;
+      *Back*|"") back_main ;;
       *up*)      "$OSD" brightness-up ;;
       *down*)    "$OSD" brightness-down ;;
       *"25%"*)   "$OSD" brightness-set 25 ;;
@@ -1153,7 +1173,7 @@ notifications() {
       pick "Notifications")
 
     case "$choice" in
-      *Back*|"") return ;;
+      *Back*|"") back_main ;;
       *"Do not disturb"*) dunstctl set-paused toggle ;;
       *"Show last"*)      dunstctl history-pop ;;
       *"Clear all"*)      dunstctl clear-all ;;
@@ -1200,7 +1220,7 @@ weather() {
       pick "Weather" -l 10)
 
     case "$choice" in
-      *Back*|"") return ;;
+      *Back*|"") back_main ;;
       *Refresh*) weather_refresh ;;
       *Forecast*) kitty -e sh -c 'curl -s "wttr.in/?0" | less -R' ;;
     esac
@@ -1214,7 +1234,9 @@ wallpaper() {
       \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
       -printf '%f\n' 2>/dev/null | sort)
 
-    items="󰒲 Random
+    items="󰊕 Browse photos"
+    items="${items}
+󰒲 Random
 󰸉 Solid black"
     [ -n "$files" ] && items="${items}
 ${files}"
@@ -1224,7 +1246,11 @@ Back"
     choice=$(printf '%s\n' "$items" | pick "Wallpaper" -l 16)
 
     case "$choice" in
-      *Back*|"") return ;;
+      *Back*|"") back_main ;;
+      *"Browse photos"*)
+        picked=$("$IMG_PICK" "$dir" '.*\.\(jpe?g\|png\|webp\)')
+        [ -n "$picked" ] && apply_wallpaper "$picked"
+        ;;
       *Random*)
         file=$(printf '%s\n' "$files" | shuf -n 1)
         [ -n "$file" ] && apply_wallpaper "$dir/$file"
@@ -1247,7 +1273,8 @@ fastfetch_photo() {
     files=$(find "$dir" -maxdepth 1 -type f ! -name '.*' \
       -printf '%f\n' 2>/dev/null | LC_ALL=C sort)
 
-    items="󰋩 Cycle all photos"
+    items="󰊕 Browse photos
+󰋩 Cycle all photos"
     [ -n "$files" ] && items="${items}
 ${files}"
     items="${items}
@@ -1256,7 +1283,15 @@ Back"
     choice=$(printf '%s\n' "$items" | pick "Fastfetch" -l 16)
 
     case "$choice" in
-      ""|"Back") return ;;
+      ""|"Back") back_main ;;
+      *"Browse photos"*)
+        picked=$("$IMG_PICK" "$dir" '.*')
+        if [ -n "$picked" ]; then
+          mkdir -p "$(dirname "$FASTFETCH_PHOTO_FILE")"
+          printf '%s\n' "$picked" >"$FASTFETCH_PHOTO_FILE"
+          notify "Fastfetch" "Pinned $(basename "$picked")"
+        fi
+        ;;
       "󰋩 Cycle all photos")
         rm -f "$FASTFETCH_PHOTO_FILE"
         notify "Fastfetch" "Cycling all photos"
@@ -1293,21 +1328,29 @@ system() {
     "Disk /: $disk" \
     "Uptime: $up" \
     "Open htop" \
-    "Open fastfetch" |
+    "Open fastfetch" \
+    "Back" |
     pick "System" -l 10)
 
   case "$choice" in
+    *Back*)      back_main ;;
     *htop*)      kitty -e htop ;;
     *fastfetch*) kitty -e sh -c 'fastfetch; printf "\nPress Enter to close"; read _' ;;
   esac
 }
 
 clock() {
-  printf '%s\n' \
-    "󰥔 $(date '+%H:%M:%S')" \
-    "󰃭 $(date '+%A, %d %B %Y')" \
-    "$(cal)" |
-    pick "Clock" -l 12
+  while :; do
+    choice=$(printf '%s\n' \
+      "󰥔 $(date '+%H:%M:%S')" \
+      "󰃭 $(date '+%A, %d %B %Y')" \
+      "$(cal)" \
+      "Back" |
+      pick "Clock" -l 12)
+    case "$choice" in
+      *Back*|"") back_main ;;
+    esac
+  done
 }
 
 case "$section" in

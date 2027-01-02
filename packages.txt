@@ -59,7 +59,12 @@ displays.
 xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
 xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
 libx11 libxi libxinerama libxcursor libxfixes libxft freetype2 fontconfig harfbuzz pkgconf
-xterm dmenu polybar picom rofi dunst feh nautilus i3lock
+xterm dmenu polybar picom rofi dunst feh nsxiv nautilus i3lock
+
+`nsxiv` powers the photo pickers in the sxwm dmenu menus: the Wallpaper and
+Fastfetch menus have a "Browse photos" entry that opens a thumbnail grid
+(arrows/click to move, `m` marks, Enter picks, `q` quits); without nsxiv the
+menus fall back to a feh full-size preview with Next/Previous browsing.
 xdotool wmctrl playerctl pavucontrol htop
 
 `dwm`, `st`, `sxwm` and the patched `xterm` are not run as packaged binaries.

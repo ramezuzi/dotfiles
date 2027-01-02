@@ -75,7 +75,7 @@ PACMAN_PKGS=(
   xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
   xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
   libx11 libxi libxinerama libxcursor libxfixes libxft freetype2 fontconfig harfbuzz pkgconf
-  xterm dmenu polybar picom rofi dunst feh nautilus i3lock
+  xterm dmenu polybar picom rofi dunst feh nsxiv nautilus i3lock
   xdotool wmctrl playerctl pavucontrol htop
 )
 

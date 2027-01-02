@@ -99,7 +99,10 @@ the pointer disappears completely.
 
 ## Menus
 
-`menu.sh` takes a section name; every submenu has **Back**. The main menu is a
+`menu.sh` takes a section name; every submenu has **Back**. The menus go in
+and out one level: **Back** or `Esc` inside a submenu returns to the main
+menu, `windows`/`workspaces`/`session` also list **Back to menu**, and only
+the main menu closes (its **󰗼 Exit** entry or `Esc`). The main menu is a
 status dashboard as well: current media, volume, Wi-Fi SSID, Bluetooth power,
 battery, brightness, notification count, weather, and clock.
 
@@ -118,8 +121,8 @@ battery, brightness, notification count, weather, and clock.
 | `brightness` | ±5%, presets |
 | `notifications` | do-not-disturb, show last, clear all |
 | `weather` | current conditions, feels-like, humidity, wind, forecast |
-| `wallpaper` | every image in `~/Pictures/Wallpapers`, random, solid black |
-| `fastfetch` | every photo in `~/Pictures/fastfetch` (pins it), cycle all photos |
+| `wallpaper` | every image in `~/Pictures/Wallpapers`, thumbnail browser, random, solid black |
+| `fastfetch` | every photo in `~/Pictures/fastfetch` (pins it), thumbnail browser, cycle all photos |
 | `notes` | `~/.local/share/notes.md` in Neovim |
 | `system` | kernel, CPU, memory, disk, uptime, htop, fastfetch |
 | `clock` | time, date, calendar |
@@ -141,7 +144,14 @@ colour registers, and `~/.Xresources` sets the same values explicitly). The phot
 is fitted to the terminal cell aspect ratio and the fastfetch information
 height, so the info stays beside the photo and the output ends with the info,
 never with the logo below it. **Fastfetch** in the control center lists those
-photos with **Cycle all photos** and **Back**. Choosing a photo pins it
+photos with **Browse photos**, **Cycle all photos** and **Back**.
+
+**Browse photos** (in both the Fastfetch and Wallpaper menus) shows the
+actual pictures: `scripts/imgpick.sh` opens a thumbnail grid with `nsxiv`
+(arrows or click to move, `m` marks, `Enter` picks the selected photo, `q`
+quits; marked photos print on quit) and falls back to a borderless `feh`
+full-size preview with **Next**/**Previous** browsing when `nsxiv` is not
+installed, so the photos are always visible before choosing. Choosing a photo pins it
 immediately to `~/.config/fastfetch/photo` and reopens the picker so another
 photo can be selected; **Cycle all photos** removes the pin. No preview window
 is opened.
