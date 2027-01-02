@@ -17,6 +17,7 @@ OSD="$HOME/.config/sxwm/scripts/osd.sh"
 IMG_PICK="$HOME/.config/sxwm/scripts/imgpick.sh"
 WEATHER_FILE="$HOME/.cache/sxwm/weather"
 WALLPAPER_FILE="$HOME/.config/sxwm/wallpaper"
+WALLPAPER_MODE_FILE="$HOME/.config/sxwm/wallpaper-mode"
 FASTFETCH_PHOTO_FILE="$HOME/.config/fastfetch/photo"
 DISPLAY_CONF="$HOME/.config/sxwm/display.conf"
 section=${1:-main}
@@ -128,8 +129,34 @@ weather_status() {
 }
 
 apply_wallpaper() {
-  feh --no-fehbg --bg-fill "$1" || return 1
-  printf '%s\n' "$1" >"$WALLPAPER_FILE"
+  apply_wallpaper_mode "$1" "$(wallpaper_mode)"
+}
+
+# mode: fill (crop), fit (borders), stretch, center or tile
+wallpaper_mode() {
+  if [ -f "$WALLPAPER_MODE_FILE" ]; then
+    read -r mode <"$WALLPAPER_MODE_FILE"
+  fi
+  case "$mode" in
+    fill|fit|stretch|center|tile) printf '%s' "$mode" ;;
+    *) printf 'fill' ;;
+  esac
+}
+
+apply_wallpaper_mode() {
+  file=$1
+  mode=$2
+  case "$mode" in
+    fill)    flag=--bg-fill ;;
+    fit)     flag=--bg-max ;;
+    stretch) flag=--bg-scale ;;
+    center)  flag=--bg-center ;;
+    tile)    flag=--bg-tile ;;
+    *)       flag=--bg-fill ;;
+  esac
+  feh --no-fehbg "$flag" "$file" || return 1
+  printf '%s\n' "$file" >"$WALLPAPER_FILE"
+  printf '%s\n' "$mode" >"$WALLPAPER_MODE_FILE"
 }
 
 # ------------------------------------------------------------------ display ---
@@ -1227,40 +1254,70 @@ weather() {
   done
 }
 
+# Shared photo browser: shows each photo in a borderless feh window while a
+# dmenu offers actions for it. Next/Previous keep flipping through photos.
+# Emits "<choice>\t<file>" for every action that should be handled by the
+# caller, and handles Next/Previous/Back internally. Exits when Back/Esc.
+photo_browser() {
+  dir=$1
+  pattern=$2
+  prompt=$3
+  shift 3
+
+  files=$(find "$dir" -maxdepth 1 -type f -iregex "$pattern" 2>/dev/null | LC_ALL=C sort)
+  if [ -z "$files" ]; then
+    notify "$prompt" "No photos in $dir"
+    exit 0
+  fi
+  total=$(printf '%s\n' "$files" | wc -l)
+  i=1
+  while :; do
+    file=$(printf '%s\n' "$files" | sed -n "${i}p")
+    name=$(basename "$file")
+    feh -x -g 1020x660 --scale-down --image-bg black "$file" 2>/dev/null &
+    fpid=$!
+    choice=$(printf '%s\n' "$@" |
+      "$DMENU" -p "${prompt} ${i}/${total}: ${name}")
+    kill "$fpid" 2>/dev/null
+    wait "$fpid" 2>/dev/null
+    case "$choice" in
+      ""|Back)          exit 0 ;;
+      *Next*)           i=$(( i % total + 1 )) ;;
+      *Previous*)       i=$(( (i + total - 2) % total + 1 )) ;;
+      *Random*)         i=$(( (RANDOM % total) + 1 )) ;;
+      *)                printf '%s\t%s\n' "$choice" "$file" ;;
+    esac
+  done
+}
+
 wallpaper() {
   dir="$HOME/Pictures/Wallpapers"
   while :; do
-    files=$(find "$dir" -maxdepth 1 -type f \
-      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
-      -printf '%f\n' 2>/dev/null | sort)
-
-    items="󰊕 Browse photos"
-    items="${items}
-󰒲 Random
-󰸉 Solid black"
-    [ -n "$files" ] && items="${items}
-${files}"
-    items="${items}
-Back"
-
-    choice=$(printf '%s\n' "$items" | pick "Wallpaper" -l 16)
-
-    case "$choice" in
-      *Back*|"") back_main ;;
-      *"Browse photos"*)
-        picked=$("$IMG_PICK" "$dir" '.*\.\(jpe?g\|png\|webp\)')
-        [ -n "$picked" ] && apply_wallpaper "$picked"
-        ;;
-      *Random*)
-        file=$(printf '%s\n' "$files" | shuf -n 1)
-        [ -n "$file" ] && apply_wallpaper "$dir/$file"
-        ;;
+    result=$(photo_browser "$dir" '.*\.\(jpe?g\|png\|webp\)' "Wallpaper" \
+      "󰸉 Fill (crop)" \
+      "󰹣 Fit (borders)" \
+      "󰉬 Stretch" \
+      "󰍟 Center" \
+      "󰕮 Tile" \
+      "󰊕 Next" \
+      "󰊔 Previous" \
+      "󰒲 Random photo" \
+      "󰗼 Solid black" \
+      "Back")
+    if [ -z "$result" ]; then
+      back_main
+    fi
+    action=${result%%	*}
+    file=${result#*	}
+    case "$action" in
+      *"Fill (crop)"*)   apply_wallpaper_mode "$file" fill ;;
+      *"Fit (borders)"*) apply_wallpaper_mode "$file" fit ;;
+      *Stretch*)         apply_wallpaper_mode "$file" stretch ;;
+      *Center*)          apply_wallpaper_mode "$file" center ;;
+      *Tile*)            apply_wallpaper_mode "$file" tile ;;
       *"Solid black"*)
         xsetroot -solid '#000000'
         rm -f "$WALLPAPER_FILE"
-        ;;
-      *)
-        [ -f "$dir/$choice" ] && apply_wallpaper "$dir/$choice"
         ;;
     esac
   done
@@ -1270,38 +1327,27 @@ fastfetch_photo() {
   dir="$HOME/Pictures/fastfetch"
   while :; do
     # Every regular file counts, including photos saved without an extension.
-    files=$(find "$dir" -maxdepth 1 -type f ! -name '.*' \
-      -printf '%f\n' 2>/dev/null | LC_ALL=C sort)
-
-    items="󰊕 Browse photos
-󰋩 Cycle all photos"
-    [ -n "$files" ] && items="${items}
-${files}"
-    items="${items}
-Back"
-
-    choice=$(printf '%s\n' "$items" | pick "Fastfetch" -l 16)
-
-    case "$choice" in
-      ""|"Back") back_main ;;
-      *"Browse photos"*)
-        picked=$("$IMG_PICK" "$dir" '.*')
-        if [ -n "$picked" ]; then
-          mkdir -p "$(dirname "$FASTFETCH_PHOTO_FILE")"
-          printf '%s\n' "$picked" >"$FASTFETCH_PHOTO_FILE"
-          notify "Fastfetch" "Pinned $(basename "$picked")"
-        fi
+    result=$(photo_browser "$dir" '.*' "Fastfetch" \
+      "󰋩 Set as fastfetch photo" \
+      "󰊕 Next" \
+      "󰊔 Previous" \
+      "󰒲 Random photo" \
+      "󰋩 Cycle all photos" \
+      "Back")
+    if [ -z "$result" ]; then
+      back_main
+    fi
+    action=${result%%	*}
+    file=${result#*	}
+    case "$action" in
+      *"Set as fastfetch photo"*)
+        mkdir -p "$(dirname "$FASTFETCH_PHOTO_FILE")"
+        printf '%s\n' "$file" >"$FASTFETCH_PHOTO_FILE"
+        notify "Fastfetch" "Pinned $(basename "$file")"
         ;;
-      "󰋩 Cycle all photos")
+      *"Cycle all photos"*)
         rm -f "$FASTFETCH_PHOTO_FILE"
         notify "Fastfetch" "Cycling all photos"
-        ;;
-      *)
-        if [ -f "$dir/$choice" ]; then
-          mkdir -p "$(dirname "$FASTFETCH_PHOTO_FILE")"
-          printf '%s\n' "$dir/$choice" >"$FASTFETCH_PHOTO_FILE"
-          notify "Fastfetch" "Pinned $choice"
-        fi
         ;;
     esac
   done

@@ -121,8 +121,8 @@ battery, brightness, notification count, weather, and clock.
 | `brightness` | ±5%, presets |
 | `notifications` | do-not-disturb, show last, clear all |
 | `weather` | current conditions, feels-like, humidity, wind, forecast |
-| `wallpaper` | every image in `~/Pictures/Wallpapers`, thumbnail browser, random, solid black |
-| `fastfetch` | every photo in `~/Pictures/fastfetch` (pins it), thumbnail browser, cycle all photos |
+| `wallpaper` | photo browser over `~/Pictures/Wallpapers`: Fill (crop), Fit (borders), Stretch, Center, Tile, Next/Previous, Random, Solid black |
+| `fastfetch` | photo browser over `~/Pictures/fastfetch`: Set as fastfetch photo, Next/Previous, Random, Cycle all photos |
 | `notes` | `~/.local/share/notes.md` in Neovim |
 | `system` | kernel, CPU, memory, disk, uptime, htop, fastfetch |
 | `clock` | time, date, calendar |
@@ -144,14 +144,20 @@ colour registers, and `~/.Xresources` sets the same values explicitly). The phot
 is fitted to the terminal cell aspect ratio and the fastfetch information
 height, so the info stays beside the photo and the output ends with the info,
 never with the logo below it. **Fastfetch** in the control center lists those
-photos with **Browse photos**, **Cycle all photos** and **Back**.
+photos with the **Fastfetch** photo browser: **Set as fastfetch photo**,
+**Next**, **Previous**, **Random photo**, **Cycle all photos** and **Back**.
 
-**Browse photos** (in both the Fastfetch and Wallpaper menus) shows the
-actual pictures: `scripts/imgpick.sh` opens a thumbnail grid with `nsxiv`
-(arrows or click to move, `m` marks, `Enter` picks the selected photo, `q`
-quits; marked photos print on quit) and falls back to a borderless `feh`
-full-size preview with **Next**/**Previous** browsing when `nsxiv` is not
-installed, so the photos are always visible before choosing. Choosing a photo pins it
+Both photo menus open a visual browser straight away (no name list): each
+photo is shown full-size in a borderless `feh` window while a dmenu offers
+the actions, and **Next**/**Previous** keep flipping through the folder
+(wrapping at the ends), so you can hold the picker and browse with repeated
+presses. In the Wallpaper menu the set actions are **Fill (crop)**,
+**Fit (borders)**, **Stretch**, **Center** and **Tile** (feh bg modes); the
+chosen mode is remembered in `~/.config/sxwm/wallpaper-mode` and reused at
+login by `autostart.sh` and by **Random photo**. In the Fastfetch menu,
+**Set as fastfetch photo** pins the shown photo to
+`~/.config/fastfetch/photo` and **Cycle all photos** removes the pin.
+Choosing a photo pins it
 immediately to `~/.config/fastfetch/photo` and reopens the picker so another
 photo can be selected; **Cycle all photos** removes the pin. No preview window
 is opened.

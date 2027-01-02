@@ -40,7 +40,8 @@ if command -v xinput >/dev/null 2>&1; then
   done
 fi
 
-# Use the last wallpaper chosen in the sxwm menu, else the first image in
+# Use the last wallpaper chosen in the sxwm menu (with its set mode: fill,
+# fit, stretch, center or tile), else the first image in
 # ~/Pictures/Wallpapers, else a solid black root window.
 wallpaper=
 [ -f "$SXWM_DIR/wallpaper" ] && wallpaper=$(cat "$SXWM_DIR/wallpaper")
@@ -49,8 +50,18 @@ if [ -z "$wallpaper" ] || [ ! -f "$wallpaper" ]; then
     \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
     2>/dev/null | sort | head -n 1)
 fi
+mode=fill
+[ -f "$SXWM_DIR/wallpaper-mode" ] && read -r mode <"$SXWM_DIR/wallpaper-mode"
+case "$mode" in
+  fill)    flag=--bg-fill ;;
+  fit)     flag=--bg-max ;;
+  stretch) flag=--bg-scale ;;
+  center)  flag=--bg-center ;;
+  tile)    flag=--bg-tile ;;
+  *)       flag=--bg-fill ;;
+esac
 if [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
-  feh --no-fehbg --bg-fill "$wallpaper"
+  feh --no-fehbg "$flag" "$wallpaper"
 else
   xsetroot -solid '#000000'
 fi
