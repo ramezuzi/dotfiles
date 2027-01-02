@@ -25,7 +25,7 @@ files=$(find "$DIR" -maxdepth 1 -type f -iregex "$REGEX" 2>/dev/null | LC_ALL=C 
 if command -v nsxiv >/dev/null 2>&1; then
   pickfile=$(mktemp) || exit 1
   choice=$(printf '%s\n' "$files" |
-    PICK_FILE="$pickfile" nsxiv -tqo -g "$GEOM" 2>/dev/null | head -n 1)
+    PICK_FILE="$pickfile" nsxiv -tqo -i - -g "$GEOM" 2>/dev/null | head -n 1)
   if [ -z "$choice" ] && [ -s "$pickfile" ]; then
     choice=$(head -n 1 "$pickfile")
   fi
