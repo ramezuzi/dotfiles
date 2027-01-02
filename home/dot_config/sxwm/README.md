@@ -147,20 +147,19 @@ never with the logo below it. **Fastfetch** in the control center lists those
 photos with the **Fastfetch** photo browser: **Set as fastfetch photo**,
 **Next**, **Previous**, **Random photo**, **Cycle all photos** and **Back**.
 
-Both photo menus open a visual browser straight away (no name list): each
-photo is shown full-size in a borderless `feh` window while a dmenu offers
-the actions, and **Next**/**Previous** keep flipping through the folder
-(wrapping at the ends), so you can hold the picker and browse with repeated
-presses. In the Wallpaper menu the set actions are **Fill (crop)**,
+Both photo menus open a thumbnail grid with `nsxiv` (via `scripts/imgpick.sh`):
+one window, **all photos visible at once**, arrows or click to move the
+selection, `m` marks, `Enter` picks the photo, `q` quits. After picking,
+a dmenu offers the set options.
+
+In the Wallpaper menu the set actions are **Fill (crop)**,
 **Fit (borders)**, **Stretch**, **Center** and **Tile** (feh bg modes); the
 chosen mode is remembered in `~/.config/sxwm/wallpaper-mode` and reused at
 login by `autostart.sh` and by **Random photo**. In the Fastfetch menu,
-**Set as fastfetch photo** pins the shown photo to
+**Set as fastfetch photo** pins the chosen photo to
 `~/.config/fastfetch/photo` and **Cycle all photos** removes the pin.
-Choosing a photo pins it
-immediately to `~/.config/fastfetch/photo` and reopens the picker so another
-photo can be selected; **Cycle all photos** removes the pin. No preview window
-is opened.
+Without `nsxiv` it falls back to a borderless `feh` full-size preview with
+**Next**/**Previous** browsing, so the photos are always visible before choosing.
 
 ### Display menu
 

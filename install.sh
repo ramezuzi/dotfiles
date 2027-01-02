@@ -75,7 +75,7 @@ PACMAN_PKGS=(
   xorg-server xorg-xinit xorg-xrdb xorg-xprop xorg-xset xorg-xsetroot
   xorg-setxkbmap xorg-xrandr xorg-server-xephyr xorg-xinput
   libx11 libxi libxinerama libxcursor libxfixes libxft freetype2 fontconfig harfbuzz pkgconf
-  xterm dmenu polybar picom rofi dunst feh nautilus i3lock
+  xterm dmenu polybar picom rofi dunst feh nsxiv nautilus i3lock
   xdotool wmctrl playerctl pavucontrol htop
 )
 
@@ -278,6 +278,31 @@ fi
 log "Refreshing font cache"
 fc-cache -f >/dev/null 2>&1 || true
 
+# nsxiv powers the sxwm photo pickers (Wallpaper/Fastfetch menus). Arch ships
+# nsxiv 34 in extra, but a no-sudo machine can't install pacman packages, so
+# build the pinned release from source into ~/.local.
+NSXIV_VERSION=34
+NSXIV_BIN="$HOME/.local/bin/nsxiv"
+if ! [ -x "$NSXIV_BIN" ] \
+   || [ "$("$NSXIV_BIN" --version 2>/dev/null | head -n 1)" != "nsxiv $NSXIV_VERSION" ]; then
+  log "Installing nsxiv $NSXIV_VERSION (photo thumbnail picker)"
+  nsxiv_tmp="$(mktemp -d)"
+  if curl -fsSL "https://codeberg.org/nsxiv/nsxiv/archive/v${NSXIV_VERSION}.tar.gz" \
+     -o "$nsxiv_tmp/nsxiv.tar.gz" >/dev/null 2>&1 \
+     && tar -xzf "$nsxiv_tmp/nsxiv.tar.gz" -C "$nsxiv_tmp" >/dev/null 2>&1; then
+    nsxiv_src=$(find "$nsxiv_tmp" -maxdepth 1 -type d -name 'nsxiv-*' | head -n 1)
+    if [ -n "$nsxiv_src" ] \
+       && make -C "$nsxiv_src" PREFIX="$HOME/.local" all install >/dev/null 2>&1; then
+      :  # built OK
+    else
+      warn "Could not build nsxiv $NSXIV_VERSION; photo pickers fall back to feh"
+    fi
+  else
+    warn "Could not download nsxiv $NSXIV_VERSION; photo pickers fall back to feh"
+  fi
+  rm -rf "$nsxiv_tmp"
+fi
+
 log "Installing mermaid-cli for Neovim markdown diagrams (mmdc)"
 if command -v npm >/dev/null 2>&1; then
   npm install -g --prefix "$HOME/.local" @mermaid-js/mermaid-cli \
@@ -311,6 +336,7 @@ if (( DO_DOTFILES )); then
     "$HOME/.config/paru" "$HOME/.config/ratspace"
     "$HOME/.config/dwm" "$HOME/.config/rofi"
     "$HOME/.config/sxwm" "$HOME/.config/sxwmrc"
+    "$HOME/.config/nsxiv"
     "$HOME/.Xresources" "$HOME/.xinitrc"
     "$HOME/.config/systemd/user/mpd.service"
     "$HOME/scripts" "$HOME/.local/bin/fastfetch"

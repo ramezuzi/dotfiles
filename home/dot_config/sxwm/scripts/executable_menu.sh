@@ -1254,102 +1254,83 @@ weather() {
   done
 }
 
-# Shared photo browser: shows each photo in a borderless feh window while a
-# dmenu offers actions for it. Next/Previous keep flipping through photos.
-# Emits "<choice>\t<file>" for every action that should be handled by the
-# caller, and handles Next/Previous/Back internally. Exits when Back/Esc.
-photo_browser() {
-  dir=$1
-  pattern=$2
-  prompt=$3
-  shift 3
-
-  files=$(find "$dir" -maxdepth 1 -type f -iregex "$pattern" 2>/dev/null | LC_ALL=C sort)
-  if [ -z "$files" ]; then
-    notify "$prompt" "No photos in $dir"
-    exit 0
-  fi
-  total=$(printf '%s\n' "$files" | wc -l)
-  i=1
-  while :; do
-    file=$(printf '%s\n' "$files" | sed -n "${i}p")
-    name=$(basename "$file")
-    feh -x -g 1020x660 --scale-down --image-bg black "$file" 2>/dev/null &
-    fpid=$!
-    choice=$(printf '%s\n' "$@" |
-      "$DMENU" -p "${prompt} ${i}/${total}: ${name}")
-    kill "$fpid" 2>/dev/null
-    wait "$fpid" 2>/dev/null
-    case "$choice" in
-      ""|Back)          exit 0 ;;
-      *Next*)           i=$(( i % total + 1 )) ;;
-      *Previous*)       i=$(( (i + total - 2) % total + 1 )) ;;
-      *Random*)         i=$(( (RANDOM % total) + 1 )) ;;
-      *)                printf '%s\t%s\n' "$choice" "$file" ;;
-    esac
-  done
+# Shared photo flow: open all photos at once in a thumbnail grid (nsxiv;
+# arrows/click to move, Enter picks the selected photo, q quits) and let the
+# caller ask what to do with the picked file. Back/Esc/q returns to the main
+# menu, so each submenu below loops until a photo is picked or the user goes
+# back one level.
+photo_pick() {
+  picked=$("$IMG_PICK" "$1" "$2" "$3") || back_main
+  printf '%s\n' "$picked"
 }
 
 wallpaper() {
   dir="$HOME/Pictures/Wallpapers"
   while :; do
-    result=$(photo_browser "$dir" '.*\.\(jpe?g\|png\|webp\)' "Wallpaper" \
+    file=$(photo_pick "$dir" '.*\.\(jpe?g\|png\|webp\)')
+    name=$(basename "$file")
+
+    choice=$(printf '%s\n' \
       "󰸉 Fill (crop)" \
       "󰹣 Fit (borders)" \
       "󰉬 Stretch" \
       "󰍟 Center" \
       "󰕮 Tile" \
-      "󰊕 Next" \
-      "󰊔 Previous" \
-      "󰒲 Random photo" \
       "󰗼 Solid black" \
-      "Back")
-    if [ -z "$result" ]; then
-      back_main
-    fi
-    action=${result%%	*}
-    file=${result#*	}
-    case "$action" in
+      "Back to photos" \
+      "Back" |
+      pick "Wallpaper: ${name}")
+
+    case "$choice" in
+      *Back*) back_main ;;
+      *"Back to photos") continue ;;
+      *"Solid black"*)
+        xsetroot -solid '#000000'
+        rm -f "$WALLPAPER_FILE"
+        notify "Wallpaper" "Solid black"
+        back_main
+        ;;
       *"Fill (crop)"*)   apply_wallpaper_mode "$file" fill ;;
       *"Fit (borders)"*) apply_wallpaper_mode "$file" fit ;;
       *Stretch*)         apply_wallpaper_mode "$file" stretch ;;
       *Center*)          apply_wallpaper_mode "$file" center ;;
       *Tile*)            apply_wallpaper_mode "$file" tile ;;
-      *"Solid black"*)
-        xsetroot -solid '#000000'
-        rm -f "$WALLPAPER_FILE"
-        ;;
+      *)                 continue ;;
     esac
+    notify "Wallpaper" "${name} (${choice#* })"
+    back_main
   done
 }
 
 fastfetch_photo() {
   dir="$HOME/Pictures/fastfetch"
+  # Every regular file counts, including photos saved without an extension.
   while :; do
-    # Every regular file counts, including photos saved without an extension.
-    result=$(photo_browser "$dir" '.*' "Fastfetch" \
+    file=$(photo_pick "$dir" '.*' '1200x820')
+    name=$(basename "$file")
+
+    choice=$(printf '%s\n' \
       "󰋩 Set as fastfetch photo" \
-      "󰊕 Next" \
-      "󰊔 Previous" \
-      "󰒲 Random photo" \
       "󰋩 Cycle all photos" \
-      "Back")
-    if [ -z "$result" ]; then
-      back_main
-    fi
-    action=${result%%	*}
-    file=${result#*	}
-    case "$action" in
+      "Back to photos" \
+      "Back" |
+      pick "Fastfetch: ${name}")
+
+    case "$choice" in
+      *Back*) back_main ;;
+      *"Back to photos") continue ;;
       *"Set as fastfetch photo"*)
         mkdir -p "$(dirname "$FASTFETCH_PHOTO_FILE")"
         printf '%s\n' "$file" >"$FASTFETCH_PHOTO_FILE"
-        notify "Fastfetch" "Pinned $(basename "$file")"
+        notify "Fastfetch" "Pinned ${name}"
         ;;
       *"Cycle all photos"*)
         rm -f "$FASTFETCH_PHOTO_FILE"
         notify "Fastfetch" "Cycling all photos"
         ;;
+      *) continue ;;
     esac
+    back_main
   done
 }
 
